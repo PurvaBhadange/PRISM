@@ -1,0 +1,38 @@
+# Data & Models (Strictly ignore all data, datasets, artifacts, and serialized model files)
+data/
+*.pt
+*.pkl
+*.parquet
+*.csv
+*.joblib
+
+# Python & Virtual Environments
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node / Frontend
+node_modules/
+dist/
+.vite/
+*.log
+
+# Environment & Credentials
+.env
+.env.local
+*.key
+*.pem
+credentials.json
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

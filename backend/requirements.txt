@@ -1,0 +1,23 @@
+# PRISM Technology Stack - Python Dependencies
+# Strictly locked to technologies verified in the RUDRA reference stack
+
+pandas>=2.0.0
+numpy>=1.24.0
+networkx>=3.1
+pyarrow>=12.0.0
+fastapi>=0.110.0
+uvicorn[standard]>=0.27.0
+scikit-learn>=1.3.0
+xgboost>=2.0.0
+shap>=0.44.0
+reportlab>=4.0.0
+anthropic>=0.40.0
+google-genai>=2.0.0
+falkordb>=1.8.0
+mcp>=2.0.0
+httpx>=0.27.0
+aiokafka>=0.11.0
+
+# Optional PyTorch & PyTorch Geometric for Graph ML / GNN / TGN
+# torch>=2.2.0
+# torch-geometric>=2.5.0
