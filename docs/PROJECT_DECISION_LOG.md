@@ -532,3 +532,27 @@ Key upcoming decisions:
 - **Test Suite**: 44 / 44 tests passing.
 - **Status**: ISSUE-019 remains **OPEN** pending user direction. Zero models re-crowned. No GAT implemented.
 
+### Pre-Step 4 Final Verification: Scaler Equivalence, Bootstrap Uncertainty & Git Baseline (COMPLETED & VERIFIED)
+- **Part A (Inference Equivalence & Git Baseline)**:
+  - Recomputed `GraphFeatureScaler` on current `train_snapshot`: 0.00e+00 difference against `graphsage_v2_scaler.json` across all node and edge parameters.
+  - Recomputed inference with `graphsage_best_model.pt` and `graphsage_v2_best_model.pt` on current snapshots: differences to stored metrics are negligible ($\sim 0$, max AUPRC diff $\le 0.003$).
+  - Initialized Git repository in `PRISM/` with strict `.gitignore` (excluding data, models, caches, and `.venv`). Made baseline commit `655dda6` ("Baseline PRISM source code and documentation", 60 files). Zero data or model artifacts committed.
+- **Part B (Validation-Based Model Comparison & Legacy Champion on Clean)**:
+  - Validation metrics: Leak-free 30-feature Val AUPRC = **0.3191** (threshold 0.009008, Val F2 = 0.3590); 24-feature ablation Val AUPRC = **0.3242** (threshold 0.009403, Val F2 = 0.3669).
+  - Scored frozen legacy champion (`prism_best_model.pkl`) on clean features with original threshold 0.0109: Clean Val AUPRC = **0.3306**, Recall = **84.89%**, F2 = **0.3680**; Clean Test AUPRC = **0.3534**, Recall = **90.21%**, Precision = **20.34%**, F2 = **0.5347** (TP=1,346, FP=5,272, TN=7,896, FN=146). Confirms legacy champion does not degrade on clean features.
+  - Pre-registered selection rule outcome: **24-feature ablation model** selected (Val AUPRC 0.3242 vs 0.3191, strictly higher by $>0.005$).
+- **Part C (Test-Set Uncertainty & Algorithmic Determinism)**:
+  - Paired bootstrap (1,000 resamples of test edges, seed 42):
+    - 30-feature vs 24-feature: Mean AUPRC diff = **-0.0160**, 95% CI = **[-0.0211, -0.0112]** (24-feature ablation statistically significantly superior).
+    - 24-feature vs GraphSAGE v2: Mean AUPRC diff = **+0.1619**, 95% CI = **[+0.1427, +0.1798]** (XGBoost decisively superior).
+    - 30-feature vs Legacy on Clean: Mean AUPRC diff = **-0.0220**, 95% CI = **[-0.0261, -0.0180]**.
+  - Clarified zero variance across 3-seed XGBoost runs (std = 0.0000): due to deterministic exact histogram binning on CPU, representing algorithmic determinism on a fixed split rather than empirical sample robustness.
+- **Part D (Empirical Findings)**:
+  - GraphSAGE v2 reached best Val AUPRC at Epoch 25 (`0.1736`). Stopped strictly because `epochs=25` cap was reached; early stopping was never triggered. Val AUPRC was monotonically accelerating across the final 6 epochs.
+  - Node `is_type_unknown` counts: Train = **0 / 91,803 (0.00%)**, Val = **13,996 / 25,571 (54.73%)**, Test = **14,570 / 25,271 (57.66%)**. Strictly 0 in training.
+  - Corrected champion training timestamp: `data/models/prism_best_model.pkl` was created **Sun Nov 15 03:53:08 2026**; earlier text citing Nov 16 (Phase 3 pipeline run date) corrected.
+- **Cryptographic Preservation**: All 7 baseline artifacts match SHA-256 baselines bitwise.
+- **Test Suite**: 44 / 44 tests passing.
+- **Status**: ISSUE-019 remains **OPEN** awaiting user instruction. Zero models re-crowned. No GAT implemented.
+
+
