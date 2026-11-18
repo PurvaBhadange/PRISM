@@ -71,6 +71,8 @@ def run_prism_pipeline(
     model_output_dir: str = "PRISM/data/models",
     random_state: int = 42,
     use_existing_model: bool = False,
+    model_bundle_path: Optional[str] = None,
+    feature_columns: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
     """
     Executes the complete Phase 2 and Phase 3 workflow.
@@ -131,18 +133,20 @@ def run_prism_pipeline(
         f"  X_test : {X_test.shape} (Fraud edges: {int(y_test.sum())} / {len(y_test)})"
     )
 
-    bundle_file = os.path.join(model_output_dir, "prism_best_model.pkl")
-    if use_existing_model and os.path.exists(bundle_file):
-        logger.info(f"Loading existing champion model bundle from {bundle_file}...")
-        bundle = load_model_bundle(bundle_file)
+    target_bundle = model_bundle_path or os.path.join(model_output_dir, "prism_best_model.pkl")
+    if (use_existing_model or model_bundle_path is not None) and os.path.exists(target_bundle):
+        logger.info(f"Loading existing model bundle from {target_bundle}...")
+        bundle = load_model_bundle(target_bundle)
         best_model = bundle["model"]
-        best_model_name = "XGBoost_Unweighted"
+        best_model_name = bundle.get("metrics", {}).get("model_name", "XGBoost_Operational" if model_bundle_path else "XGBoost_Unweighted")
         saved_metrics = bundle.get("metrics", {})
-        best_threshold = saved_metrics.get("optimal_threshold", 0.01086969)
+        best_threshold = bundle.get("threshold") or saved_metrics.get("optimal_threshold", 0.01086969)
+        active_features = feature_columns or bundle.get("feature_names", BASELINE_FEATURE_COLUMNS)
         val_eval_results = saved_metrics.get("validation", {})
-        test_metrics = saved_metrics.get("test", {})
+        test_metrics = saved_metrics.get("test", saved_metrics)
         global_importance = []
     else:
+        active_features = feature_columns or BASELINE_FEATURE_COLUMNS
         # -------------------------------------------------------------------------
         # 4. Model Training & Comparison
         # -------------------------------------------------------------------------
@@ -259,9 +263,9 @@ def run_prism_pipeline(
     logger.info(f"        Generated {len(rule_alerts)} rule-based alerts.")
 
     # Score all operational edges with best model
-    logger.info("  [2/4] Scoring operational edges for ML alert generation...")
+    logger.info(f"  [2/4] Scoring operational edges using {len(active_features)} features for ML alert generation...")
     X_full_df = extractor.extract_features(df_clean, full_context)
-    X_full = X_full_df.to_numpy(dtype=float)
+    X_full = X_full_df[active_features].to_numpy(dtype=float)
     full_probs = best_model.predict_proba(X_full)[:, 1]
 
     edge_scores = {edge_key: float(full_probs[i]) for i, edge_key in enumerate(X_full_df.index)}

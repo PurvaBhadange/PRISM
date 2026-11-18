@@ -553,6 +553,27 @@ Key upcoming decisions:
   - Corrected champion training timestamp: `data/models/prism_best_model.pkl` was created **Sun Nov 15 03:53:08 2026**; earlier text citing Nov 16 (Phase 3 pipeline run date) corrected.
 - **Cryptographic Preservation**: All 7 baseline artifacts match SHA-256 baselines bitwise.
 - **Test Suite**: 44 / 44 tests passing.
-- **Status**: ISSUE-019 remains **OPEN** awaiting user instruction. Zero models re-crowned. No GAT implemented.
+- **ISSUE-019 Closure**: Formally **CLOSED** on November 18, 2026.
+  - Designated Operational Model: `prism_xgb_notype_seed0.pkl` (24 features, optimal F2 threshold 0.009403). Metadata and SHA-256 registered in `data/models/OPERATIONAL_MODEL.json`.
+  - Regenerated Phase 3 outputs into `data/processed/pipeline_outputs_v2/`: Total alerts = 39,037 (Tier 1: 1,073, Tier 2: 37,936, Tier 3: 28), Incidents = 25,680, Missing timestamps = 0.
+  - Legacy outputs in `data/processed/pipeline_outputs/` and legacy champion `prism_best_model.pkl` remain frozen and preserved.
+  - Metric gap explanation (GraphSAGE 0.001–0.005): Attributable to Option B cold-start correction changing 6 entity indicator edge features from `[1,0,0]` to `[0,0,0]` for unobserved nodes during inference, plus 4-decimal rounding in stored JSONs. Inference is 100% deterministic (diff = 0.0).
+
+---
+
+## 5. Architectural Scope & Implementation Decisions (Demo-Ready Phase)
+
+### Decision D-003: Scope Adjustments for Production Demo Readiness
+- **Status:** **APPROVED & ENFORCED**
+- **Decisions & Reasons:**
+  1. **FalkorDB Integration Deferred (In-Memory NetworkX Preserved)**:
+     - *Reason*: NetworkX in-memory multigraph queries execute in $< 5\text{ ms}$ for 1–3 hop neighborhood traversals without external container daemon dependencies. FalkorDB is deferred to post-demo distributed scaling.
+  2. **Deep GNN & Ensemble Stacking Deferred**:
+     - *Reason*: Operational XGBoost on 24 deployment-valid features achieves AUPRC 0.3473 vs GraphSAGE v2 at 0.1848 (+79.3% higher) with sub-millisecond scoring latency. Additional GAT layers or meta-learner stacking provide zero benefit for demo operational surveillance and add heavy inference latency.
+  3. **Apache Kafka Streaming Deferred**:
+     - *Reason*: In-process ingestion and high-performance Parquet batch loading provide immediate sub-second throughput for the 100k benchmark dataset without ZooKeeper/Kafka broker operational overhead.
+  4. **Governed AI Narrative Copilot (Deterministic Fallback by Default)**:
+     - *Reason*: To prevent hallucinated accusations and ensure strict regulatory auditability, narrative generation is template-based by default and built strictly from retrieved alert/transaction evidence. LLM reasoning (Gemini/Claude) is placed behind an optional environment flag (`ENABLE_LLM_NARRATIVES=false`) and restricted to advisory summaries with explicit "requires analyst review" caveats.
+
 
 
