@@ -32,7 +32,7 @@
 
 ---
 
-## Live Endpoint Payloads
+## Live Endpoint Payloads (All 16 Application Routes)
 
 ### 1. `GET /health`
 ```json
@@ -2823,13 +2823,13 @@
     "status": "resolved"
   },
   "latest_decision": {
-    "id": 3,
+    "id": 4,
     "incident_id": "INC-25493",
     "alert_id": "ALERT_ML_00001",
-    "action": "dismiss",
-    "note": "Low risk false positive reviewed.",
-    "analyst_id": "analyst_step0",
-    "timestamp": "2026-11-19T21:22:17.228427+00:00"
+    "action": "escalate",
+    "note": "Sample decision note recorded for live documentation.",
+    "analyst_id": "analyst_demo",
+    "timestamp": "2026-11-19T23:15:58.771534+00:00"
   },
   "partition": "test",
   "recurrence_label": "Seen in 3+ windows"
@@ -2838,52 +2838,16 @@
 
 ---
 
-### 5. `GET /api/alerts/ALERT_ML_00001/explanation`
+### 5. `POST /api/alerts/ALERT_ML_00001/decision`
 ```json
 {
+  "id": 6,
+  "incident_id": "INC-25493",
   "alert_id": "ALERT_ML_00001",
-  "entities": [
-    "150240-812D22980",
-    "119-811C597B0"
-  ],
-  "ml_score": 1.0,
-  "confidence": 100.0,
-  "severity": "CRITICAL",
-  "tier": 1,
-  "tier_label": "Tier 1 (Weak Entity-Level Corroboration - Shared Account)",
-  "top_shap_features": [
-    {
-      "feature": "sender_log_out_strength",
-      "importance": 1.3519,
-      "direction": "elevated outgoing flow"
-    },
-    {
-      "feature": "upi_share",
-      "importance": 1.1361,
-      "direction": "high automated instant payment concentration"
-    },
-    {
-      "feature": "log_min_amount",
-      "importance": 0.4104,
-      "direction": "structured minimum transaction threshold"
-    },
-    {
-      "feature": "high_value_rail_share",
-      "importance": 0.3522,
-      "direction": "routing through large-value payment rails"
-    },
-    {
-      "feature": "weekend_ratio",
-      "importance": 0.3378,
-      "direction": "atypical non-business-hours activity"
-    }
-  ],
-  "fired_typology_rules": [
-    "Circular Transaction",
-    "Shell Company Funnel"
-  ],
-  "risk_narrative": "The operational XGBoost model flagged directed counterparty edge 150240-812D22980 -> 119-811C597B0 with an ML risk score of 1.0000 (Confidence: 100.0%). Key risk drivers include elevated transaction velocity and payment channel concentration. The counterparty relationship was corroborated by rule detector(s): Circular Transaction, Shell Company Funnel.",
-  "caveat": "SHAP attributions indicate predictive correlation on historical benchmark data, not causal confirmation of suspicious activity. Requires analyst review."
+  "action": "escalate",
+  "note": "Documented sample decision on alert for SAR review.",
+  "analyst_id": "analyst_docs_demo",
+  "timestamp": "2026-11-19T23:16:40.695272+00:00"
 }
 ```
 
@@ -2939,7 +2903,58 @@
 
 ---
 
-### 7. `GET /api/incidents?page=1&limit=2`
+### 7. `GET /api/alerts/ALERT_ML_00001/explanation`
+```json
+{
+  "alert_id": "ALERT_ML_00001",
+  "entities": [
+    "150240-812D22980",
+    "119-811C597B0"
+  ],
+  "ml_score": 1.0,
+  "confidence": 100.0,
+  "severity": "CRITICAL",
+  "tier": 1,
+  "tier_label": "Tier 1 (Weak Entity-Level Corroboration - Shared Account)",
+  "top_shap_features": [
+    {
+      "feature": "sender_log_out_strength",
+      "importance": 1.3519,
+      "direction": "elevated outgoing flow"
+    },
+    {
+      "feature": "upi_share",
+      "importance": 1.1361,
+      "direction": "high automated instant payment concentration"
+    },
+    {
+      "feature": "log_min_amount",
+      "importance": 0.4104,
+      "direction": "structured minimum transaction threshold"
+    },
+    {
+      "feature": "high_value_rail_share",
+      "importance": 0.3522,
+      "direction": "routing through large-value payment rails"
+    },
+    {
+      "feature": "weekend_ratio",
+      "importance": 0.3378,
+      "direction": "atypical non-business-hours activity"
+    }
+  ],
+  "fired_typology_rules": [
+    "Circular Transaction",
+    "Shell Company Funnel"
+  ],
+  "risk_narrative": "The operational XGBoost model flagged directed counterparty edge 150240-812D22980 -> 119-811C597B0 with an ML risk score of 1.0000 (Confidence: 100.0%). Key risk drivers include elevated transaction velocity and payment channel concentration. The counterparty relationship was corroborated by rule detector(s): Circular Transaction, Shell Company Funnel.",
+  "caveat": "SHAP attributions indicate predictive correlation on historical benchmark data, not causal confirmation of suspicious activity. Requires analyst review."
+}
+```
+
+---
+
+### 8. `GET /api/incidents?page=1&limit=2`
 ```json
 {
   "total": 25683,
@@ -4395,7 +4410,7 @@
 
 ---
 
-### 8. `GET /api/incidents/INC-0001`
+### 9. `GET /api/incidents/INC-0001`
 ```json
 {
   "incident_id": "INC-0001",
@@ -4429,7 +4444,7 @@
       "action": "escalate",
       "note": "Suspicious circular layering structure detected with high out-velocity. Escalating to Senior AML Officer.",
       "analyst_id": "analyst_agent_01",
-      "timestamp": "2026-11-19T21:22:17.046261+00:00"
+      "timestamp": "2026-11-19T23:13:42.265754+00:00"
     },
     {
       "id": 2,
@@ -4438,7 +4453,16 @@
       "action": "needs-info",
       "note": "Requesting additional KYC documentation from sender counterparty.",
       "analyst_id": "analyst_kyc",
-      "timestamp": "2026-11-19T21:22:17.078796+00:00"
+      "timestamp": "2026-11-19T23:13:42.307976+00:00"
+    },
+    {
+      "id": 5,
+      "incident_id": "INC-0001",
+      "alert_id": null,
+      "action": "needs-info",
+      "note": "Sample incident decision recorded for live documentation.",
+      "analyst_id": "analyst_demo",
+      "timestamp": "2026-11-19T23:15:58.787349+00:00"
     }
   ]
 }
@@ -4446,7 +4470,22 @@
 
 ---
 
-### 9. `GET /api/incidents/INC-0001/narrative`
+### 10. `POST /api/incidents/INC-0001/decision`
+```json
+{
+  "id": 7,
+  "incident_id": "INC-0001",
+  "alert_id": null,
+  "action": "needs-info",
+  "note": "Documented sample incident disposition requesting KYC refresh.",
+  "analyst_id": "analyst_docs_demo",
+  "timestamp": "2026-11-19T23:16:40.756683+00:00"
+}
+```
+
+---
+
+### 11. `POST /api/incidents/INC-0001/summary`
 ```json
 {
   "incident_id": "INC-0001",
@@ -4482,7 +4521,43 @@
 
 ---
 
-### 10. `GET /api/accounts/150240-812D22980`
+### 12. `GET /api/incidents/INC-0001/narrative`
+```json
+{
+  "incident_id": "INC-0001",
+  "summary_markdown": "### Investigation Summary for Incident `INC-0001`\n\n**Incident Severity:** `CRITICAL` | **Primary Pattern:** `ML-Detected Anomaly` | **Max ML Risk Score:** `0.9995`\n**Constituent Alerts (4):** `ALERT_ML_00072`, `ALERT_ML_00123`, `ALERT_ML_00131`, `ALERT_ML_00159`\n**Associated Accounts (4):** `123288-80C3B54A0`, `239453-80E57ABE0`, `25637-808FC9C70`, `2843-80FBDD530`\n\n#### 1. Investigative Evidence & Activity Scope\n- **Total Flow Volume:** Approximately **$60,784.36 USD** was transacted across 6 transaction(s).\n- **Observation Window:** Earliest recorded activity began at `2022-09-07 03:44:00`, with latest activity observed at `2022-09-10 22:20:00`.\n- **Corroborated Typologies:** None (ML statistical anomaly only).\n- **Verified Transaction References (6 of 6):** `IBM00078706`, `IBM00015906`, `IBM00016961`, `IBM00043121`, `IBM00044527`, `IBM00036212`\n\n#### 2. Key Statistical Drivers (TreeSHAP & Graph Topology)\n- **High Outgoing Velocity:** Elevated out-strength relative to historical peer baselines.\n- **Counterparty Concentration:** Transactions focused along specific high-risk directed counterparty edges.\n- **Payment Channel Dynamics:** Transactions routed via automated payment rails with atypical temporal frequencies.\n\n#### 3. Methodological Caveats & Governance Safeguards\n- This summary was generated deterministically from laboratory benchmark transactions and edge risk classifications.\n- **Absence of Guilt**: Risk scoring indicates topological anomaly and typology matching; it does not constitute legal proof of money laundering.\n- **Prevalence Note**: Evaluated on an enriched benchmark with a ~5.18% base rate (50x base-rate inflation over raw payment streams).\n\n> **MANDATORY NOTICE:** This case dossier **requires analyst review** prior to any regulatory filing, SAR submission, or account restriction.",
+  "referenced_alert_ids": [
+    "ALERT_ML_00072",
+    "ALERT_ML_00123",
+    "ALERT_ML_00131",
+    "ALERT_ML_00159"
+  ],
+  "referenced_account_ids": [
+    "123288-80C3B54A0",
+    "239453-80E57ABE0",
+    "25637-808FC9C70",
+    "2843-80FBDD530"
+  ],
+  "referenced_transaction_ids": [
+    "IBM00078706",
+    "IBM00015906",
+    "IBM00016961",
+    "IBM00043121",
+    "IBM00044527",
+    "IBM00036212"
+  ],
+  "requires_analyst_review": true,
+  "caveats": [
+    "Generated deterministically from retrieved transaction evidence.",
+    "Prevalence enriched benchmark (~5.18%).",
+    "Requires analyst review before taking action."
+  ]
+}
+```
+
+---
+
+### 13. `GET /api/accounts/150240-812D22980`
 ```json
 {
   "account_id": "150240-812D22980",
@@ -4521,7 +4596,7 @@
 
 ---
 
-### 11. `GET /api/accounts/150240-812D22980/graph?hops=1&max_nodes=5`
+### 14. `GET /api/accounts/150240-812D22980/graph?hops=1&max_nodes=10`
 ```json
 {
   "account_id": "150240-812D22980",
@@ -4530,11 +4605,11 @@
   "edge_count": 16,
   "nodes": [
     {
-      "id": "150240-812D22980",
-      "in_degree": 5,
-      "out_degree": 4,
-      "total_volume": 39080993.5278,
-      "is_target": true,
+      "id": "222-811B83280",
+      "in_degree": 4,
+      "out_degree": 5,
+      "total_volume": 349763.7275,
+      "is_target": false,
       "is_flagged": true
     },
     {
@@ -4546,19 +4621,11 @@
       "is_flagged": true
     },
     {
-      "id": "48309-811C599A0",
+      "id": "150240-812D22980",
       "in_degree": 5,
       "out_degree": 4,
-      "total_volume": 51618822.6052,
-      "is_target": false,
-      "is_flagged": true
-    },
-    {
-      "id": "222-811B83280",
-      "in_degree": 4,
-      "out_degree": 5,
-      "total_volume": 349763.7275,
-      "is_target": false,
+      "total_volume": 39080993.5278,
+      "is_target": true,
       "is_flagged": true
     },
     {
@@ -4568,35 +4635,36 @@
       "total_volume": 66.6729,
       "is_target": false,
       "is_flagged": true
+    },
+    {
+      "id": "48309-811C599A0",
+      "in_degree": 5,
+      "out_degree": 4,
+      "total_volume": 51618822.6052,
+      "is_target": false,
+      "is_flagged": true
     }
   ],
   "links": [
     {
-      "source": "150240-812D22980",
+      "source": "222-811B83280",
       "target": "119-811C597B0",
-      "total_amount": 63278.652200000004,
-      "transaction_count": 7,
+      "total_amount": 59987.695,
+      "transaction_count": 5,
       "is_flagged": false
     },
     {
-      "source": "150240-812D22980",
+      "source": "222-811B83280",
       "target": "150240-812D22980",
-      "total_amount": 19079.2437,
-      "transaction_count": 1,
+      "total_amount": 45472.1015,
+      "transaction_count": 5,
       "is_flagged": false
     },
     {
-      "source": "150240-812D22980",
-      "target": "222-811B83280",
-      "total_amount": 78503.556,
-      "transaction_count": 7,
-      "is_flagged": false
-    },
-    {
-      "source": "150240-812D22980",
+      "source": "222-811B83280",
       "target": "48309-811C599A0",
-      "total_amount": 116896.5275,
-      "transaction_count": 10,
+      "total_amount": 76557.95479999999,
+      "transaction_count": 7,
       "is_flagged": false
     },
     {
@@ -4628,6 +4696,41 @@
       "is_flagged": false
     },
     {
+      "source": "150240-812D22980",
+      "target": "119-811C597B0",
+      "total_amount": 63278.652200000004,
+      "transaction_count": 7,
+      "is_flagged": false
+    },
+    {
+      "source": "150240-812D22980",
+      "target": "150240-812D22980",
+      "total_amount": 19079.2437,
+      "transaction_count": 1,
+      "is_flagged": false
+    },
+    {
+      "source": "150240-812D22980",
+      "target": "222-811B83280",
+      "total_amount": 78503.556,
+      "transaction_count": 7,
+      "is_flagged": false
+    },
+    {
+      "source": "150240-812D22980",
+      "target": "48309-811C599A0",
+      "total_amount": 116896.5275,
+      "transaction_count": 10,
+      "is_flagged": false
+    },
+    {
+      "source": "48211-811EC3910",
+      "target": "150240-812D22980",
+      "total_amount": 41.4774,
+      "transaction_count": 1,
+      "is_flagged": false
+    },
+    {
       "source": "48309-811C599A0",
       "target": "119-811C597B0",
       "total_amount": 5735408.2578,
@@ -4654,34 +4757,6 @@
       "total_amount": 52114.2305,
       "transaction_count": 4,
       "is_flagged": false
-    },
-    {
-      "source": "222-811B83280",
-      "target": "119-811C597B0",
-      "total_amount": 59987.695,
-      "transaction_count": 5,
-      "is_flagged": false
-    },
-    {
-      "source": "222-811B83280",
-      "target": "150240-812D22980",
-      "total_amount": 45472.1015,
-      "transaction_count": 5,
-      "is_flagged": false
-    },
-    {
-      "source": "222-811B83280",
-      "target": "48309-811C599A0",
-      "total_amount": 76557.95479999999,
-      "transaction_count": 7,
-      "is_flagged": false
-    },
-    {
-      "source": "48211-811EC3910",
-      "target": "150240-812D22980",
-      "total_amount": 41.4774,
-      "transaction_count": 1,
-      "is_flagged": false
     }
   ]
 }
@@ -4689,9 +4764,45 @@
 
 ---
 
-### 12. `GET /api/audit/logs?limit=2`
+### 15. `GET /api/audit/logs?limit=2`
 ```json
 [
+  {
+    "id": 7,
+    "incident_id": "INC-0001",
+    "alert_id": null,
+    "action": "needs-info",
+    "note": "Documented sample incident disposition requesting KYC refresh.",
+    "analyst_id": "analyst_docs_demo",
+    "timestamp": "2026-11-19T23:16:40.756683+00:00"
+  },
+  {
+    "id": 6,
+    "incident_id": "INC-25493",
+    "alert_id": "ALERT_ML_00001",
+    "action": "escalate",
+    "note": "Documented sample decision on alert for SAR review.",
+    "analyst_id": "analyst_docs_demo",
+    "timestamp": "2026-11-19T23:16:40.695272+00:00"
+  },
+  {
+    "id": 5,
+    "incident_id": "INC-0001",
+    "alert_id": null,
+    "action": "needs-info",
+    "note": "Sample incident decision recorded for live documentation.",
+    "analyst_id": "analyst_demo",
+    "timestamp": "2026-11-19T23:15:58.787349+00:00"
+  },
+  {
+    "id": 4,
+    "incident_id": "INC-25493",
+    "alert_id": "ALERT_ML_00001",
+    "action": "escalate",
+    "note": "Sample decision note recorded for live documentation.",
+    "analyst_id": "analyst_demo",
+    "timestamp": "2026-11-19T23:15:58.771534+00:00"
+  },
   {
     "id": 3,
     "incident_id": "INC-25493",
@@ -4699,7 +4810,7 @@
     "action": "dismiss",
     "note": "Low risk false positive reviewed.",
     "analyst_id": "analyst_step0",
-    "timestamp": "2026-11-19T21:22:17.228427+00:00"
+    "timestamp": "2026-11-19T23:13:42.511557+00:00"
   },
   {
     "id": 2,
@@ -4708,7 +4819,7 @@
     "action": "needs-info",
     "note": "Requesting additional KYC documentation from sender counterparty.",
     "analyst_id": "analyst_kyc",
-    "timestamp": "2026-11-19T21:22:17.078796+00:00"
+    "timestamp": "2026-11-19T23:13:42.307976+00:00"
   },
   {
     "id": 1,
@@ -4717,14 +4828,14 @@
     "action": "escalate",
     "note": "Suspicious circular layering structure detected with high out-velocity. Escalating to Senior AML Officer.",
     "analyst_id": "analyst_agent_01",
-    "timestamp": "2026-11-19T21:22:17.046261+00:00"
+    "timestamp": "2026-11-19T23:13:42.265754+00:00"
   }
 ]
 ```
 
 ---
 
-### 13. `GET /api/model-card`
+### 16. `GET /api/model-card`
 ```json
 {
   "model_card": {

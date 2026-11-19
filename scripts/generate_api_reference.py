@@ -1,7 +1,7 @@
 """
 PRISM API Reference Documentation Generator
 Queries the live FastAPI application and serializes exact, real JSON response payloads
-into docs/API_REFERENCE.md with zero hand-typed or synthetic mock numbers.
+into docs/API_REFERENCE.md with zero hand-typed or synthetic mock numbers across all 16 application routes.
 """
 
 from __future__ import annotations
@@ -21,16 +21,31 @@ print("Initializing live PRISM DataStore...")
 store.load()
 client = TestClient(app)
 
-print("Querying live endpoints...")
+print("Querying live endpoints for all 16 application routes...")
 resp_health = client.get("/health").json()
 resp_summary = client.get("/api/summary").json()
 resp_alerts = client.get("/api/alerts?page=1&limit=2&partition=test").json()
 resp_alert_detail = client.get("/api/alerts/ALERT_ML_00001").json()
-resp_explanation = client.get("/api/alerts/ALERT_ML_00001/explanation").json()
+resp_alert_decision = client.post("/api/alerts/ALERT_ML_00001/decision", json={
+    "action": "escalate",
+    "note": "Documented sample decision on alert for SAR review.",
+    "analyst_id": "analyst_docs_demo"
+}).json()
 resp_alert_narrative = client.get("/api/alerts/ALERT_ML_00001/narrative").json()
+resp_explanation = client.get("/api/alerts/ALERT_ML_00001/explanation").json()
+
 resp_incidents = client.get("/api/incidents?page=1&limit=2").json()
 resp_incident_detail = client.get("/api/incidents/INC-0001").json()
+resp_incident_decision = client.post("/api/incidents/INC-0001/decision", json={
+    "action": "needs-info",
+    "note": "Documented sample incident disposition requesting KYC refresh.",
+    "analyst_id": "analyst_docs_demo"
+}).json()
+resp_incident_summary_post = client.post("/api/incidents/INC-0001/summary", json={
+    "incident_id": "INC-0001"
+}).json()
 resp_incident_narrative = client.get("/api/incidents/INC-0001/narrative").json()
+
 resp_account = client.get("/api/accounts/150240-812D22980").json()
 resp_graph = client.get("/api/accounts/150240-812D22980/graph?hops=1&max_nodes=10").json()
 resp_audit = client.get("/api/audit/logs?limit=2").json()
@@ -73,7 +88,7 @@ doc_content = f"""# PRISM Financial Crime Intelligence API Reference
 
 ---
 
-## Live Endpoint Payloads
+## Live Endpoint Payloads (All 16 Application Routes)
 
 ### 1. `GET /health`
 ```json
@@ -103,9 +118,9 @@ doc_content = f"""# PRISM Financial Crime Intelligence API Reference
 
 ---
 
-### 5. `GET /api/alerts/ALERT_ML_00001/explanation`
+### 5. `POST /api/alerts/ALERT_ML_00001/decision`
 ```json
-{to_pretty_json(resp_explanation)}
+{to_pretty_json(resp_alert_decision)}
 ```
 
 ---
@@ -117,49 +132,70 @@ doc_content = f"""# PRISM Financial Crime Intelligence API Reference
 
 ---
 
-### 7. `GET /api/incidents?page=1&limit=2`
+### 7. `GET /api/alerts/ALERT_ML_00001/explanation`
+```json
+{to_pretty_json(resp_explanation)}
+```
+
+---
+
+### 8. `GET /api/incidents?page=1&limit=2`
 ```json
 {to_pretty_json(resp_incidents)}
 ```
 
 ---
 
-### 8. `GET /api/incidents/INC-0001`
+### 9. `GET /api/incidents/INC-0001`
 ```json
 {to_pretty_json(resp_incident_detail)}
 ```
 
 ---
 
-### 9. `GET /api/incidents/INC-0001/narrative`
+### 10. `POST /api/incidents/INC-0001/decision`
+```json
+{to_pretty_json(resp_incident_decision)}
+```
+
+---
+
+### 11. `POST /api/incidents/INC-0001/summary`
+```json
+{to_pretty_json(resp_incident_summary_post)}
+```
+
+---
+
+### 12. `GET /api/incidents/INC-0001/narrative`
 ```json
 {to_pretty_json(resp_incident_narrative)}
 ```
 
 ---
 
-### 10. `GET /api/accounts/150240-812D22980`
+### 13. `GET /api/accounts/150240-812D22980`
 ```json
 {to_pretty_json(resp_account)}
 ```
 
 ---
 
-### 11. `GET /api/accounts/150240-812D22980/graph?hops=1&max_nodes=5`
+### 14. `GET /api/accounts/150240-812D22980/graph?hops=1&max_nodes=10`
 ```json
 {to_pretty_json(resp_graph)}
 ```
 
 ---
 
-### 12. `GET /api/audit/logs?limit=2`
+### 15. `GET /api/audit/logs?limit=2`
 ```json
 {to_pretty_json(resp_audit)}
 ```
 
 ---
 
-### 13. `GET /api/model-card`
+### 16. `GET /api/model-card`
 ```json
 {to_pretty_json(resp_model_card)}
 ```
@@ -167,4 +203,4 @@ doc_content = f"""# PRISM Financial Crime Intelligence API Reference
 
 output_path = ROOT / "docs/API_REFERENCE.md"
 output_path.write_text(doc_content, encoding="utf-8")
-print(f"Successfully generated {output_path} ({len(doc_content):,} bytes) from LIVE data.")
+print(f"Successfully generated {output_path} ({len(doc_content):,} bytes) from LIVE data covering all 16 routes.")
