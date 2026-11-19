@@ -8,6 +8,7 @@ data/processed/startup_snapshot_before.pkl
 *.parquet
 *.csv
 *.joblib
+*.zip
 
 # Python & Virtual Environments
 .venv/

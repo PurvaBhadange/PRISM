@@ -106,13 +106,53 @@ def get_surveillance_summary() -> SummaryResponse:
         "total_alert_volume": round(out_of_sample_flow, 2),
     }
 
-    # Exact typology details {name, alerts, candidates_before_cap, cap, selection_order}
+    # Exact typology details {name, alerts, candidates_before_cap, cap, selection_order, badge, search_limit_note}
     typology_details = [
-        {"name": "Circular Transaction", "alerts": 50, "candidates_before_cap": 250, "cap": 50, "selection_order": "first found in graph order"},
-        {"name": "Rapid Layering", "alerts": 18, "candidates_before_cap": 50, "cap": 50, "selection_order": "first found in graph order"},
-        {"name": "Smurfing / Structuring", "alerts": 24, "candidates_before_cap": 24, "cap": 50, "selection_order": "first found in graph order"},
-        {"name": "Shell Company Funnel", "alerts": 50, "candidates_before_cap": 57, "cap": 50, "selection_order": "first found in graph order"},
-        {"name": "Dormant Activation", "alerts": 50, "candidates_before_cap": 1998, "cap": 50, "selection_order": "first found in sender iteration order"},
+        {
+            "name": "Circular Transaction",
+            "alerts": 50,
+            "candidates_before_cap": 250,
+            "cap": 50,
+            "selection_order": "first found in graph order",
+            "badge": "at least 250 found (search limit: 50 emitted)",
+            "search_limit_note": "Early termination once 50 alerts are emitted; SCC component size bound [3, 150], cycle length bound <= 6",
+        },
+        {
+            "name": "Rapid Layering",
+            "alerts": 18,
+            "candidates_before_cap": 50,
+            "cap": 50,
+            "selection_order": "first found in graph order",
+            "badge": "at least 50 found (search limit: 50 emitted)",
+            "search_limit_note": "Limited to inspecting first 500 dual-degree candidate nodes; 18 passed pass-through ratio [50%, 110%]",
+        },
+        {
+            "name": "Smurfing / Structuring",
+            "alerts": 24,
+            "candidates_before_cap": 24,
+            "cap": 50,
+            "selection_order": "first found in graph order",
+            "badge": "all 24 found emitted (search: full graph, uncapped)",
+            "search_limit_note": "Uncapped across entire graph (all 24 found instances emitted; cap of 50 not reached)",
+        },
+        {
+            "name": "Shell Company Funnel",
+            "alerts": 50,
+            "candidates_before_cap": 57,
+            "cap": 50,
+            "selection_order": "first found in graph order",
+            "badge": "at least 57 found (search limit: 50 emitted)",
+            "search_limit_note": "Full graph search; 57 qualified funnels found, capped at 50 emitted",
+        },
+        {
+            "name": "Dormant Activation",
+            "alerts": 50,
+            "candidates_before_cap": 1998,
+            "cap": 50,
+            "selection_order": "first found in sender iteration order",
+            "badge": "at least 1,998 found (search limit: 50 emitted)",
+            "search_limit_note": "Full dataset scan; 1,998 accounts met 7-day dormancy gap with >= $5k post-gap flow, capped at 50 emitted",
+        },
     ]
 
     corroboration_summary = {

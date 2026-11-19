@@ -40,6 +40,16 @@ foreach ($p in $ports) {
     } catch {}
 }
 
+# Wait for sockets to be released by Windows kernel
+foreach ($p in $ports) {
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    while ($sw.Elapsed.TotalSeconds -lt 4) {
+        $conns = Get-NetTCPConnection -LocalPort $p -ErrorAction SilentlyContinue
+        if (-not $conns) { break }
+        Start-Sleep -Milliseconds 250
+    }
+}
+
 if (-not $Quiet) {
     Write-Host "All PRISM backend and frontend processes have been cleanly stopped." -ForegroundColor Green
 }

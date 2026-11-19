@@ -23,13 +23,16 @@ REQUIRED_MODEL_FILES = [
     "data/models/OPERATIONAL_MODEL.json",
     "data/models/prism_xgb_notype_seed0.pkl",
     "data/models/prism_xgb_notype_metrics.json",
+    "data/models/graphsage_v2_best_model.pt",
+    "data/models/graphsage_v2_metrics.json",
+    "data/models/graphsage_v2_scaler.json",
+]
+
+OPTIONAL_LEGACY_FILES = [
     "data/models/prism_best_model.pkl",
     "data/models/prism_best_model_metrics.json",
     "data/models/graphsage_best_model.pt",
     "data/models/graphsage_metrics.json",
-    "data/models/graphsage_v2_best_model.pt",
-    "data/models/graphsage_v2_metrics.json",
-    "data/models/graphsage_v2_scaler.json",
 ]
 
 REQUIRED_FRONTEND_PATHS = [

@@ -146,18 +146,24 @@ python scripts/smoke_demo.py
 - **Node.js 18+** with `npm`
 - **Google Chrome** or **Microsoft Edge** (for automated UI verification)
 
-### Step 1: Install Dependencies
+### Step 1: Install Dependencies & Unpack Demonstration Bundle
 ```powershell
 # Clone or navigate to PRISM root
 cd PRISM
 
-# Install Python requirements
+# Install Python requirements (using pinned dependencies)
 pip install -r requirements.txt
 
-# Install frontend dependencies
+# Install frontend dependencies cleanly from package-lock
 cd frontend
-npm install
+npm ci
 cd ..
+
+# Unpack the portable demonstration bundle (contains git-ignored data and models)
+# If creating the bundle from an existing environment:
+#   ./scripts/export_demo_bundle.ps1
+# On the destination machine, extract into project root:
+Expand-Archive -Path prism_demo_bundle.zip -DestinationPath . -Force
 ```
 
 ### Step 2: Verify Prerequisites

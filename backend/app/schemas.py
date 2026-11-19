@@ -23,6 +23,8 @@ class TypologyInfo(BaseModel):
     candidates_before_cap: int
     cap: int
     selection_order: Optional[str] = "first found in graph order"
+    badge: Optional[str] = None
+    search_limit_note: Optional[str] = None
 
 
 class SummaryResponse(BaseModel):

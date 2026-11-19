@@ -5,8 +5,11 @@ Write-Host "==========================================================" -Foregro
 Write-Host "  PRISM Financial Crime Intelligence Platform Demo Starter" -ForegroundColor Cyan
 Write-Host "==========================================================" -ForegroundColor Cyan
 
+# Resolve Python binary (prefer project .venv if present)
+$pythonExe = if (Test-Path "$PSScriptRoot/.venv/Scripts/python.exe") { "$PSScriptRoot/.venv/Scripts/python.exe" } else { "python" }
+
 # 1. Check Python and Node
-if (-not (Get-Command python -ErrorAction SilentlyContinue)) {
+if (-not (Get-Command $pythonExe -ErrorAction SilentlyContinue) -and -not (Test-Path $pythonExe)) {
     Write-Error "Python is not installed or not in system PATH."
     exit 1
 }
@@ -17,7 +20,7 @@ if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
 
 # 2. Check Prerequisites
 Write-Host "`n[1/4] Checking demonstration prerequisites..." -ForegroundColor Yellow
-python scripts/check_demo_prereqs.py
+& $pythonExe scripts/check_demo_prereqs.py
 if ($LASTEXITCODE -ne 0) {
     Write-Error "Prerequisites check failed. Please resolve missing files."
     exit 1
@@ -29,7 +32,7 @@ Write-Host "`n[2/4] Ensuring clean port status..." -ForegroundColor Yellow
 
 # 4. Start Backend
 Write-Host "`n[3/4] Starting PRISM FastAPI backend on port 8000..." -ForegroundColor Yellow
-$backendProcess = Start-Process -FilePath "python" -ArgumentList "-m uvicorn backend.app.main:app --port 8000" -PassThru -WindowStyle Hidden
+$backendProcess = Start-Process -FilePath $pythonExe -ArgumentList "-m uvicorn backend.app.main:app --port 8000" -WorkingDirectory $PSScriptRoot -RedirectStandardOutput "$PSScriptRoot/backend.log" -RedirectStandardError "$PSScriptRoot/backend_err.log" -PassThru -WindowStyle Hidden
 $backendProcess.Id | Out-File -FilePath "$PSScriptRoot/.prism_backend.pid" -Encoding ascii
 
 # Poll /health with 30s timeout

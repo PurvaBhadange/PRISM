@@ -141,36 +141,91 @@ def run_smoke_test() -> int:
     assert len(graph.get("links", [])) <= 150, "Graph links exceeded display threshold"
     print(f"  [PASS] Ego-Graph verified: {sender} ({len(graph['nodes'])} nodes, {len(graph['links'])} links)")
 
-    # 6. Isolated SQLite Decision Audit Test
-    print("\n[Step 6/7] Testing Decision Audit Service on isolated temporary database...")
+    # 6. Isolated SQLite Decision Audit Test via Real API POST Route
+    print("\n[Step 6/7] Testing Decision Audit Service on isolated temporary database via Real API POST route...")
     import gc
-    from backend.app.services.decision_service import DecisionService
+    import hashlib
+    import subprocess
+    real_db = ROOT_DIR / "data/decisions.db"
+    real_db_hash_before = hashlib.sha256(real_db.read_bytes()).hexdigest() if real_db.exists() else None
+
     tmp_dir = tempfile.mkdtemp()
+    test_proc = None
     try:
         tmp_db = Path(tmp_dir) / "test_decisions.db"
-        orig_db = ROOT_DIR / "data/decisions.db"
-        if orig_db.exists():
-            shutil.copy2(orig_db, tmp_db)
-
-        svc = DecisionService(db_path=str(tmp_db))
-        rec = svc.record_decision(
-            action="escalate",
-            note="Automated smoke test escalation. High-velocity cyclic cluster flagged for SAR draft.",
-            analyst_id="smoke_test_analyst",
-            alert_id=alert_id,
-            incident_id=inc_id,
+        # Launch dedicated isolated test API instance with PRISM_DB_PATH env override on port 8009
+        test_env = os.environ.copy()
+        test_env["PRISM_DB_PATH"] = str(tmp_db)
+        test_port = 8009
+        test_proc = subprocess.Popen(
+            [sys.executable, "-m", "uvicorn", "backend.app.main:app", "--port", str(test_port), "--log-level", "warning"],
+            env=test_env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
         )
+        # Wait for test API readiness
+        test_url = f"http://127.0.0.1:{test_port}"
+        ready = False
+        for _ in range(40):
+            try:
+                with urllib.request.urlopen(f"{test_url}/health", timeout=1) as resp:
+                    if resp.status == 200:
+                        ready = True
+                        break
+            except Exception:
+                time.sleep(0.5)
+        assert ready, "Isolated test API instance failed to start on port 8009"
+
+        # Call the REAL API POST route against the isolated API instance
+        post_data = json.dumps({
+            "action": "escalate",
+            "note": "Automated smoke test escalation. High-velocity cyclic cluster flagged for SAR draft.",
+            "analyst_id": "smoke_test_analyst",
+        }).encode("utf-8")
+        req = urllib.request.Request(
+            f"{test_url}/api/incidents/{inc_id}/decision",
+            data=post_data,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            assert resp.status == 200, f"Decision POST failed with status {resp.status}"
+            rec = json.loads(resp.read().decode("utf-8"))
+
         assert rec["action"] == "escalate", "Recorded decision action mismatch"
         assert rec["analyst_id"] == "smoke_test_analyst", "Analyst ID mismatch"
         assert "timestamp" in rec, "Timestamp missing"
 
-        # Query back
-        audit_logs = svc.get_all_decisions(alert_id=alert_id)
+        # Query back via GET /api/audit/logs
+        with urllib.request.urlopen(f"{test_url}/api/audit/logs?incident_id={inc_id}", timeout=5) as resp:
+            audit_logs = json.loads(resp.read().decode("utf-8"))
         assert any(d["id"] == rec["id"] for d in audit_logs), "Recorded decision not found in audit trail query"
-        print(f"  [PASS] Decision service verified in isolation (Decision ID: {rec['id']}, Timestamp: {rec['timestamp']})")
-        del svc
+
+        # Terminate test process
+        test_proc.terminate()
+        try:
+            test_proc.wait(timeout=5)
+        except Exception:
+            test_proc.kill()
+        test_proc = None
+
+        # Verify temp database exists and has 1 record
+        assert tmp_db.exists(), "Temporary database was not created"
+        from backend.app.services.decision_service import DecisionService
+        temp_svc = DecisionService(db_path=str(tmp_db))
+        records = temp_svc.get_all_decisions()
+        assert len(records) >= 1
+        del temp_svc
         gc.collect()
+
+        # Check real database hash is bitwise unchanged
+        real_db_hash_after = hashlib.sha256(real_db.read_bytes()).hexdigest() if real_db.exists() else None
+        assert real_db_hash_before == real_db_hash_after, "Real decisions.db was modified during isolated test!"
+        print(f"  [PASS] Real API POST /api/incidents/{inc_id}/decision verified against PRISM_DB_PATH isolated instance.")
+        print(f"  [PASS] Real data/decisions.db hash bitwise unchanged: {real_db_hash_before}")
     finally:
+        if test_proc and test_proc.poll() is None:
+            test_proc.kill()
         shutil.rmtree(tmp_dir, ignore_errors=True)
 
     # 7. Safe Language & Legal Non-Guilt Policy Verification

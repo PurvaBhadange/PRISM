@@ -30,12 +30,12 @@ class PRISMDataStore:
         outputs_dir: str = "data/processed/pipeline_outputs_v2",
         transactions_path: str = "data/processed/ibm_aml/transactions.parquet",
         model_card_path: str = "data/models/OPERATIONAL_MODEL.json",
-        db_path: str = "data/decisions.db",
+        db_path: Optional[str] = None,
     ):
         self.outputs_dir = Path(outputs_dir)
         self.transactions_path = Path(transactions_path)
         self.model_card_path = Path(model_card_path)
-        self.db_path = db_path
+        self.db_path = db_path if db_path is not None else os.getenv("PRISM_DB_PATH", "data/decisions.db")
 
         self.summary: Dict[str, Any] = {}
         self.alerts_list: List[Dict[str, Any]] = []
@@ -52,8 +52,19 @@ class PRISMDataStore:
         self.account_to_incidents: Dict[str, List[str]] = {}
         self.account_stats: Dict[str, Dict[str, Any]] = {}
 
-        self.decision_service: DecisionService = DecisionService(db_path=self.db_path)
+        self._decision_service: DecisionService = DecisionService(db_path=self.db_path)
         self.is_loaded: bool = False
+
+    @property
+    def decision_service(self) -> DecisionService:
+        current_env = os.getenv("PRISM_DB_PATH")
+        if current_env and current_env != self._decision_service.db_path:
+            self._decision_service = DecisionService(db_path=current_env)
+        return self._decision_service
+
+    @decision_service.setter
+    def decision_service(self, svc: DecisionService) -> None:
+        self._decision_service = svc
 
     def load(self) -> None:
         """Load all surveillance artifacts and construct graph once at startup."""

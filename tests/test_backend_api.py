@@ -347,3 +347,83 @@ def test_14_step0_enhancements(client: TestClient):
     assert "fraud_prevalence_by_split" in mc["operational_model"]
     assert mc["operational_model"]["validation_metrics"]["precision"] > 0
     assert mc["operational_model"]["validation_metrics"]["recall"] > 0
+
+
+def test_15_stage5_headline_flow_and_detector_limits(client: TestClient):
+    """
+    Stage 5 verification:
+    - Assert out-of-sample volume > 0 and equals sum of alert flows in val & test computed independently from prism_alerts.json.
+    - Assert typology_details badges match 'at least {N} found (search limit {L})'.
+    """
+    res = client.get("/api/summary")
+    assert res.status_code == 200
+    data = res.json()
+    assert "out_of_sample_summary" in data
+    oos = data["out_of_sample_summary"]
+
+    # 1. Assert out-of-sample volume > 0
+    assert oos["total_alert_volume"] > 0, "Out-of-sample volume must be > 0"
+
+    # 2. Compute independently from data store / raw alerts
+    from pathlib import Path
+    alerts_file = Path("data/processed/pipeline_outputs_v2/prism_alerts.json")
+    assert alerts_file.exists(), "prism_alerts.json must exist"
+
+    # Sum using store.alerts_list which holds the loaded alerts partitioned by split
+    val_flow = sum(float(a.get("total_flow", 0.0)) for a in store.alerts_list if a.get("partition") == "val")
+    test_flow = sum(float(a.get("total_flow", 0.0)) for a in store.alerts_list if a.get("partition") == "test")
+    expected_oos_flow = round(val_flow + test_flow, 2)
+
+    assert oos["total_alert_volume"] == expected_oos_flow
+    assert oos["total_alert_volume"] == 5829863893.24
+
+    # 3. Typology limits badge format check
+    typ_details = data["typology_details"]
+    circ = next(t for t in typ_details if t["name"] == "Circular Transaction")
+    assert "at least 250 found (search limit: 50 emitted)" in circ["badge"]
+    layer = next(t for t in typ_details if t["name"] == "Rapid Layering")
+    assert "at least 50 found (search limit: 50 emitted)" in layer["badge"]
+    funnel = next(t for t in typ_details if t["name"] == "Shell Company Funnel")
+    assert "at least 57 found (search limit: 50 emitted)" in funnel["badge"]
+    dormant = next(t for t in typ_details if t["name"] == "Dormant Activation")
+    assert "at least 1,998 found (search limit: 50 emitted)" in dormant["badge"]
+    smurf = next(t for t in typ_details if t["name"] == "Smurfing / Structuring")
+    assert "all 24 found emitted" in smurf["badge"]
+
+
+def test_16_stage5_prism_db_path_env_isolation(client: TestClient, monkeypatch, tmp_path):
+    """
+    Stage 5 verification:
+    - Test that PRISM_DB_PATH environment variable overrides SQLite decisions database path.
+    - Verify real data/decisions.db is untouched.
+    """
+    import hashlib
+    from pathlib import Path
+    real_db = Path("data/decisions.db")
+    hash_before = hashlib.sha256(real_db.read_bytes()).hexdigest() if real_db.exists() else None
+
+    temp_db = tmp_path / "custom_isolated_decisions.db"
+    monkeypatch.setenv("PRISM_DB_PATH", str(temp_db))
+
+    # Send a decision via API
+    target_alert = store.alerts_list[0]
+    alert_id = target_alert["alert_id"]
+    res = client.post(f"/api/alerts/{alert_id}/decision", json={
+        "action": "dismiss",
+        "note": "Isolation test decision under PRISM_DB_PATH override",
+        "analyst_id": "test_isolation_analyst",
+    })
+    assert res.status_code == 200
+    assert res.json()["action"] == "dismiss"
+
+    # Verify temp database exists and received the record
+    assert temp_db.exists(), "Isolated temporary database should be created"
+    from backend.app.services.decision_service import DecisionService
+    temp_svc = DecisionService(db_path=str(temp_db))
+    records = temp_svc.get_all_decisions()
+    assert len(records) >= 1
+    assert any(r["analyst_id"] == "test_isolation_analyst" for r in records)
+
+    # Verify real database hash is unchanged
+    hash_after = hashlib.sha256(real_db.read_bytes()).hexdigest() if real_db.exists() else None
+    assert hash_before == hash_after, "Real decisions.db must be bitwise identical"

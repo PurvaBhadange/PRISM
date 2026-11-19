@@ -656,6 +656,49 @@ Key upcoming decisions:
 8. **Artifact Hash Verification**:
    - All 7 baseline model, metric, and scaler artifacts verified bitwise identical via SHA-256.
 
+---
+
+## 6. Stage 3b & Stage 4 Integration & Workstation Automation (2026-11-19)
+
+### Decisions & Implementation Summary
+1. **Frontend Proving & Visual Proof Suite**:
+   - Built React 19 + Vite 8 + Tailwind 4 workstation UI.
+   - Captured full 26-screenshot verification suite at 1440px and 390px across all 9 pages and 4 edge/feedback states.
+   - Dev-Only Browser Automation Dependency Rationale:
+     - Automated verification script (`scripts/capture_screenshots.py`) utilizes installed Google Chrome in headless mode (`--headless=new`, `--screenshot`, `--window-size`).
+     - Rationale: Provides deterministic, automated regression screenshots and responsive layout verification without manual browser clicking, adhering to zero production runtime bloat.
+2. **Demo Control Harnesses**:
+   - Created `start_demo.ps1`, `stop_demo.ps1`, `reset_audit_log.ps1`, `scripts/check_demo_prereqs.py`, and `scripts/smoke_demo.py`.
+   - Committed git tag `v0.1-demo`.
+
+---
+
+## 7. Stage 5 Close-Out, Fresh-Clone Verification & Decision Isolation (2026-11-19)
+
+### Decisions & Implementation Summary
+1. **Headline Flow Bug Resolution**:
+   - Root Cause: `pipeline_summary.json` lacked `total_alert_volume` and `out_of_sample_summary`. In the original build, the API defaulted to `0.0`.
+   - Resolution: Dynamic calculation in `get_surveillance_summary()` summing `total_flow` across `val` and `test` partitions directly from loaded alerts ($5,829,863,893.24 total out-of-sample volume). Added `formatFlow` in `DashboardPage.jsx` displaying clean `$5.83B` out-of-sample and `$49.84B` total transacted.
+   - Verification: Added regression test `test_15_stage5_headline_flow_and_detector_limits` asserting out-of-sample volume > 0 and equals independent sum from `prism_alerts.json`.
+2. **Detector Search & Enumeration Limits Disambiguation**:
+   - Circular: `nx.strongly_connected_components`, size bound [3, 150], cycle length $\le 6$, stops early when 50 alerts emitted. Total 250 candidate cycles discovered before cap; badge: `"at least 250 found (search limit: 50 emitted)"`.
+   - Rapid Layering: Degree filtered nodes sliced to 500 (`candidates[:500]`). 50 candidate paths inspected, 18 passed pass-through ratio [50%, 110%]; badge: `"at least 50 found (search limit: 50 emitted)"`.
+   - Smurfing / Structuring: Full graph scan, 24 instances found, all 24 emitted (cap of 50 not reached); badge: `"all 24 found emitted (search: full graph, uncapped)"`.
+   - Shell Company Funnel: Full graph scan, 57 instances met criteria, capped at 50 emitted; badge: `"at least 57 found (search limit: 50 emitted)"`.
+   - Dormant Activation: Full dataset scan, 1,998 accounts met 7-day dormancy gap with $\ge \$5\text{k}$ post-gap flow, capped at 50 emitted; badge: `"at least 1,998 found (search limit: 50 emitted)"`.
+   - API schema updated with `badge` and `search_limit_note` on `TypologyInfo`.
+3. **Smoke Test Database Isolation via Environment Override**:
+   - Added `PRISM_DB_PATH` environment variable support to `backend/app/services/decision_service.py` and `backend/app/data_store.py`.
+   - Updated `scripts/smoke_demo.py` Step 6 to spin up a dedicated test API instance configured via `PRISM_DB_PATH` pointing to a temporary SQLite database, call the real API `POST /api/incidents/{id}/decision`, assert 200 OK, verify audit log retrieval, and assert that `data/decisions.db` SHA-256 hash is bitwise identical before and after.
+   - Added pytest `test_16_stage5_prism_db_path_env_isolation`.
+4. **Demo Bundle Packaging & Fresh-Clone Verification**:
+   - Created `scripts/export_demo_bundle.ps1` to zip only the 10 required operational data and model files (~60.5 MB uncompressed, ~13.5 MB compressed), cleanly excluding legacy 30-feature models.
+   - Documented export and unpack workflow in `README.md`.
+5. **Demonstration Walkthrough Polish**:
+   - Updated `docs/DEMO_WALKTHROUGH.md` to describe `ALERT_ML_00001` as "the highest-ranked model alert for review" (not as fraud) and explicitly affirmed that benchmark labels are used only for evaluation and never shown on alert forensics.
+6. **Artifact Hash Verification**:
+   - Verified all 7 baseline model, metric, and scaler artifacts remain 100% bitwise identical via SHA-256.
+
 
 
 

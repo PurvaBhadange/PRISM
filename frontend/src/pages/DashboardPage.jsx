@@ -74,6 +74,13 @@ export default function DashboardPage() {
   const oosTier1 = out_of_sample_summary.tier1 || ((partition_tier_summary.val?.tier1 || 0) + (partition_tier_summary.test?.tier1 || 0));
   const oosFlow = out_of_sample_summary.total_alert_volume || total_alert_volume;
 
+  const formatFlow = (val) => {
+    if (!val || isNaN(val)) return '$0.00';
+    if (val >= 1e9) return `$${(val / 1e9).toFixed(2)}B`;
+    if (val >= 1e6) return `$${(val / 1e6).toFixed(1)}M`;
+    return `$${val.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  };
+
   return (
     <div className="space-y-6">
       {/* Page Title & Scope Banner */}
@@ -117,8 +124,8 @@ export default function DashboardPage() {
         </div>
         <div className="bg-white border border-slate-200 rounded-md p-4">
           <div className="text-xs font-medium text-slate-500">Out-of-Sample Flow</div>
-          <div className="text-2xl font-bold font-mono text-slate-900 mt-1">${(oosFlow / 1e6).toFixed(1)}M</div>
-          <div className="text-xs text-slate-400 mt-1 font-mono">${(total_alert_volume / 1e6).toFixed(1)}M total transacted</div>
+          <div className="text-2xl font-bold font-mono text-slate-900 mt-1">{formatFlow(oosFlow)}</div>
+          <div className="text-xs text-slate-400 mt-1 font-mono">{formatFlow(total_alert_volume)} total transacted</div>
         </div>
       </div>
 
@@ -263,13 +270,11 @@ export default function DashboardPage() {
                   <td className="py-2.5 px-4 text-slate-600">{t.candidates_before_cap.toLocaleString()}</td>
                   <td className="py-2.5 px-4 text-slate-400">{t.cap}</td>
                   <td className="py-2.5 pl-4 font-sans text-slate-500">
-                    {t.candidates_before_cap > t.cap ? (
-                      <span className="text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200/60">
-                        Cap: showing {t.alerts} of {t.candidates_before_cap.toLocaleString()} candidates ({t.selection_order || 'first found in graph order'})
-                      </span>
-                    ) : (
-                      <span className="text-slate-600">All {t.alerts} candidates emitted ({t.selection_order || 'first found in graph order'})</span>
-                    )}
+                    <span className={t.badge?.includes('at least') || t.badge?.includes('search limit') ? "text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200/60" : "text-slate-600"}>
+                      {t.badge || (t.candidates_before_cap > t.cap
+                        ? `Cap: showing ${t.alerts} of ${t.candidates_before_cap.toLocaleString()} candidates (${t.selection_order || 'first found in graph order'})`
+                        : `All ${t.alerts} candidates emitted (${t.selection_order || 'first found in graph order'})`)}
+                    </span>
                   </td>
                 </tr>
               ))}

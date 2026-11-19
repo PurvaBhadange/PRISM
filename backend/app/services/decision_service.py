@@ -16,9 +16,10 @@ from typing import Dict, List, Optional
 class DecisionService:
     """Manages analyst review decisions with an SQLite audit trail."""
 
-    def __init__(self, db_path: str = "data/decisions.db"):
-        self.db_path = db_path
-        Path(db_path).parent.mkdir(parents=True, exist_ok=True)
+    def __init__(self, db_path: Optional[str] = None):
+        import os
+        self.db_path = db_path if db_path is not None else os.getenv("PRISM_DB_PATH", "data/decisions.db")
+        Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
         self._init_db()
 
     def _get_connection(self) -> sqlite3.Connection:

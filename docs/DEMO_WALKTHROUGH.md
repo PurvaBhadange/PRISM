@@ -61,7 +61,7 @@
 > *- **Tier 2 (ML Statistical Anomaly)**: Contains high-probability edge anomalies clearing our calibrated $F_2$ threshold of 0.0094. This threshold is specifically tuned on validation data to achieve ~95% fraud recall, accepting ~11.5% validation precision.*
 > *- **Tier 3 (Rule Typology Only)**: Preserves deterministic regulatory typologies uncorroborated by ML, guaranteeing zero silent omissions.*
 >
-> *Now, let's filter to the **Held-Out Test Partition** and inspect alert `ALERT_ML_00001`."*
+> *Now, let's filter to the **Held-Out Test Partition** and inspect alert `ALERT_ML_00001` — the highest-ranked model alert for review."*
 
 ### Key Talking Points & Caveat Defenses
 - **Why not sum rule counts to get Tier 1?** Summing individual typology counts gives 1,021, not 888. The 133 difference represents multi-typology corroboration on the same entity.
@@ -75,7 +75,7 @@
 - Click on **`ALERT_ML_00001`** in the alerts table (`/alerts/ALERT_ML_00001`).
 
 ### What to Say
-> *"Here in the Alert Forensics view for `ALERT_ML_00001`, we observe a transaction edge between Sender `150240-812D22980` and Receiver `119-811C597B0`.*
+> *"Here in the Alert Forensics view for `ALERT_ML_00001`, the highest-ranked model alert for review, we observe a transaction edge between Sender `150240-812D22980` and Receiver `119-811C597B0`. Benchmark labels are used only for evaluation; the alert detail does not show them.
 >
 > *Notice three critical surveillance signals:*
 > *1. **ML Score**: Operational XGBoost evaluated this edge with a risk score of `1.0000` (well above our `0.0094` threshold).*
@@ -89,6 +89,7 @@
 > *Now, let's click on the parent case: **`INC-0001`**."*
 
 ### Key Talking Points & Caveat Defenses
+- **Are benchmark labels visible to the analyst?** No. Benchmark labels are used only for evaluation; the alert detail does not show them, preventing confirmation bias during investigation.
 - **Are SHAP values legal proof?** No. SHAP values explain model feature importance relative to the base margin; human analysts verify bank statements and business context.
 - **Why neutral recurrence labels?** Prevents prejudicial bias before human verification.
 
