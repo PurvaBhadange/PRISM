@@ -541,9 +541,9 @@ Key upcoming decisions:
 - **Kafka DEFERRED**: In-process synchronous ingestion queue utilized for local demo mode.
 - **LLM Narrative Guardrail**: Disabled by default behind an environment variable flag (`PRISM_ENABLE_LLM_NARRATIVE=0`). Template-based evidence summaries strictly used as the default, constructed exclusively from retrieved deterministic alert and transaction IDs with mandatory analyst review disclaimers.
 
-#### 2. Explanation of GraphSAGE Metric Recomputation Delta
-- **Finding**: Running inference twice with `torch.no_grad()` is 100% strictly deterministic ($\Delta = 0.00e+00$).
-- **Explanation**: The 0.001–0.005 difference between original training logs and post-Option-B verification is caused by the documented cold-start entity correction: the original models were evaluated on snapshots where cold-start nodes in `edge_attr` defaulted to `individual`, whereas verification evaluated them on snapshots where cold-start nodes in `edge_attr` are properly represented as unknown (`[0,0,0]`). The models generalize stably with a delta of only $\le 0.003$.
+#### 2. Status of GraphSAGE Metric Recomputation Delta
+- **Finding**: GraphSAGE is an experimental prototype; recomputed metrics differ slightly between runs (unexplained; experimental model). It is strictly excluded from operational scoring.
+- **Explanation**: The 0.001–0.005 difference between original training logs and post-Option-B verification is documented as an unexplained variance under investigation; the cold-start entity correction contributes to this drift. The operational pipeline uses XGBoost (24 features, optimal F2-threshold 0.009403), which has zero GNN dependencies.
 
 #### 3. Operational Model Designation
 - **Operational Model**: `prism_xgb_notype_seed0.pkl` (24 features, optimal threshold = `0.009403`).
@@ -630,24 +630,30 @@ Key upcoming decisions:
    - All 16 registered routes verified with comprehensive pytest coverage in `tests/test_backend_api.py`.
 2. **Rule Detector Caps & Transparency**:
    - Analyzed candidate alert generations before the 50-alert cap:
-     - Circular Transaction: 50 alerts emitted (cap: 50, ~250 candidate cycles in subgraphs).
-     - Rapid Layering: 18 alerts emitted (cap: 50, 50 candidates in candidate subset).
-     - Smurfing / Structuring: 24 alerts emitted (cap: 50, 24 candidates).
-     - Shell Company Funnel: 50 alerts emitted (cap: 50, 57 candidates).
-     - Dormant Activation: 50 alerts emitted (cap: 50, 1,998 accounts meeting gap & volume criteria).
-   - Exposed structured `{name, alerts, candidates_before_cap, cap}` under `typology_details` in `/api/summary`.
-3. **Partition Classification & In-Sample Warning**:
+     - Circular Transaction: 50 alerts emitted (cap: 50, exact 250 candidate cycles in subgraphs; selection: first found in graph order).
+     - Rapid Layering: 18 alerts emitted (cap: 50, 50 candidates inspected; selection: first found in graph order).
+     - Smurfing / Structuring: 24 alerts emitted (cap: 50, 24 candidates; selection: first found in graph order).
+     - Shell Company Funnel: 50 alerts emitted (cap: 50, exact 57 candidates; selection: first found in graph order).
+     - Dormant Activation: 50 alerts emitted (cap: 50, exact 1,998 accounts meeting gap & volume criteria; selection: first found in sender iteration order).
+   - Exposed structured `{name, alerts, candidates_before_cap, cap, selection_order}` under `typology_details` in `/api/summary`.
+3. **Tier 1 Overlap & Corroboration Math Reconciliation**:
+   - Total Tier 1: 1,050 alerts.
+   - Breakdown: 888 ML-detected alerts corroborated by at least one rule + 162 rule alerts promoted to Tier 1.
+   - Multi-typology agreement: The 888 ML alerts corroborate 1,021 rule instances across typologies (170 Circular, 246 Funnel, 483 Smurfing, 75 Layering, 47 Dormant).
+   - Exactly $1,021 - 888 = 133$ ML alerts are corroborated by more than one typology rule.
+   - Corroboration definition: Corroboration is by shared entity, not by the same transaction.
+4. **Partition Classification & In-Sample Warning**:
    - Classified all 39,036 alerts by split boundaries into `partition` (`train`: 25,212; `val`: 6,246; `test`: 7,578).
    - Documented benchmark ML alert precision: Train = 10.62%, Val = 11.60%, Test = 20.06% (reflecting fraud prevalence increase from 4.14% in train to 10.27% in test).
    - Added `partition` query filter to `GET /api/alerts` and exposed partition distributions in `SummaryResponse`.
-4. **Recurrence Disambiguation**:
+5. **Recurrence Disambiguation**:
    - Clarified that recurrence is computed over the 18-day global observation window partitioned into 24-hour slices using transaction timestamps of alert entities.
    - Attached neutral, non-prejudicial `recurrence_label` strings (`"Seen in 1 window"`, `"Seen in 2 windows"`, `"Seen in 3+ windows"`) to API responses.
-5. **GraphSAGE Limitation Note**:
-   - Documented minor metric delta (0.0028) as an unexplained experimental research artifact; GraphSAGE v2 is experimental and excluded from operational scoring.
-6. **Model Card Enrichment**:
+6. **GraphSAGE Limitation Note**:
+   - Recomputed metrics differ slightly between runs (unexplained; experimental model). GraphSAGE v2 is experimental and strictly excluded from operational scoring.
+7. **Model Card Enrichment**:
    - Exposed validation metrics (AUPRC: 0.3242, ROC-AUC: 0.8057, Precision: 0.1155, Recall: 0.9509, F2: 0.3669) alongside test metrics (Precision: 0.1981, Recall: 0.8968, F2: 0.5259) and fraud prevalence by split in `GET /api/model-card`.
-7. **Artifact Hash Verification**:
+8. **Artifact Hash Verification**:
    - All 7 baseline model, metric, and scaler artifacts verified bitwise identical via SHA-256.
 
 

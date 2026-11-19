@@ -22,6 +22,10 @@ export default function ModelCardPage() {
   const testMetrics = operational_model.test_metrics || {};
   const prevSplits = operational_model.fraud_prevalence_by_split || {};
 
+  const trainRate = prevSplits.train?.rate ? (prevSplits.train.rate * 100).toFixed(2) + '%' : '4.14%';
+  const valRate = prevSplits.val?.rate ? (prevSplits.val.rate * 100).toFixed(2) + '%' : '4.91%';
+  const testRate = prevSplits.test?.rate ? (prevSplits.test.rate * 100).toFixed(2) + '%' : '10.27%';
+
   return (
     <div className="space-y-6">
       <div>
@@ -35,8 +39,8 @@ export default function ModelCardPage() {
       <div className="p-4 bg-slate-900 text-white rounded-md space-y-2 text-xs">
         <div className="font-semibold text-sm">Critical Performance Notice: Prevalence Dependency</div>
         <p className="text-slate-300 leading-relaxed font-sans">
-          Fraud prevalence is about <strong>4.14% in training</strong>, <strong>4.91% in validation</strong>, and{' '}
-          <strong>10.27% in test</strong>, so test precision looks higher than validation precision. Precision depends
+          Fraud prevalence is about <strong>{trainRate} in training</strong>, <strong>{valRate} in validation</strong>, and{' '}
+          <strong>{testRate} in test</strong>, so test precision looks higher than validation precision. Precision depends
           on prevalence and will differ on real data. In raw non-enriched bank streams (~0.1% base rate), precision will
           be significantly lower.
         </p>
@@ -53,7 +57,7 @@ export default function ModelCardPage() {
             </span>
           </div>
           <div className="text-xs text-slate-500">
-            Prevalence: <strong className="font-mono text-slate-800">4.91%</strong> ({prevSplits.val?.fraud_count} / {prevSplits.val?.total_records} txns)
+            Prevalence: <strong className="font-mono text-slate-800">{valRate}</strong> ({prevSplits.val?.fraud_count?.toLocaleString()} / {prevSplits.val?.total_records?.toLocaleString()} txns)
           </div>
 
           <div className="grid grid-cols-2 gap-2 text-xs font-mono">
@@ -93,7 +97,7 @@ export default function ModelCardPage() {
             </span>
           </div>
           <div className="text-xs text-slate-500">
-            Prevalence: <strong className="font-mono text-slate-800">10.27%</strong> ({prevSplits.test?.fraud_count} / {prevSplits.test?.total_records} txns)
+            Prevalence: <strong className="font-mono text-slate-800">{testRate}</strong> ({prevSplits.test?.fraud_count?.toLocaleString()} / {prevSplits.test?.total_records?.toLocaleString()} txns)
           </div>
 
           <div className="grid grid-cols-2 gap-2 text-xs font-mono">
@@ -133,27 +137,27 @@ export default function ModelCardPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
           <div className="p-3 bg-slate-50 rounded space-y-1">
             <div className="font-semibold text-slate-900">Synthetic Enriched Benchmark</div>
-            <div className="text-slate-600">{governance_limits.synthetic_benchmark} Overall base rate is ~5.18%, roughly 50x higher than production payment rails.</div>
+            <div className="text-slate-600">{governance_limits.synthetic_benchmark || 'Overall benchmark fraud rate is enriched relative to raw production rails.'}</div>
           </div>
           <div className="p-3 bg-slate-50 rounded space-y-1">
             <div className="font-semibold text-slate-900">TreeSHAP Interpretability</div>
-            <div className="text-slate-600">{governance_limits.shap_caveat}</div>
+            <div className="text-slate-600">{governance_limits.shap_caveat || 'SHAP values reflect tree attribution, not causal proof.'}</div>
           </div>
           <div className="p-3 bg-slate-50 rounded space-y-1">
             <div className="font-semibold text-slate-900">Rule Typology Caps</div>
-            <div className="text-slate-600">{governance_limits.rule_caps} Rule alerts serve as contextual signals, not independent legal proof.</div>
+            <div className="text-slate-600">The rule detectors are capped; their counts are not prevalence. {governance_limits.rule_caps || 'Rule alerts serve as contextual signals, not independent legal proof.'}</div>
           </div>
           <div className="p-3 bg-slate-50 rounded space-y-1">
             <div className="font-semibold text-slate-900">Tier 1 Corroboration Caveat</div>
-            <div className="text-slate-600">Tier 1 corroboration is entity-level (shared account) and weaker than edge-level topological agreement.</div>
+            <div className="text-slate-600">Tier 1 corroboration is entity-level (shared account) and weaker than edge-level topological agreement. Corroboration is by shared entity, not by the same transaction.</div>
           </div>
           <div className="p-3 bg-slate-50 rounded space-y-1">
             <div className="font-semibold text-slate-900">Experimental GNN Status</div>
-            <div className="text-slate-600">{governance_limits.graphsage_status}</div>
+            <div className="text-slate-600">GraphSAGE v2 is experimental and NOT part of operational scoring. Recomputed metrics differ slightly between runs (unexplained; experimental model). {governance_limits.graphsage_status}</div>
           </div>
           <div className="p-3 bg-slate-50 rounded space-y-1">
             <div className="font-semibold text-slate-900">Surveillance Operational Mode</div>
-            <div className="text-slate-600">{governance_limits.surveillance_mode} Decision-support tool strictly requiring human compliance analyst review.</div>
+            <div className="text-slate-600">{governance_limits.surveillance_mode || 'Decision-support tool strictly requiring human compliance analyst review.'}</div>
           </div>
         </div>
       </div>

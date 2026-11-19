@@ -72,7 +72,7 @@ export default function Layout({ children }) {
             </div>
             <div className="flex items-center text-xs text-slate-500">
               <span className="inline-flex items-center px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono">
-                Model: XGB_NoType_Seed_0 (F2: 0.0094)
+                Model: XGB_NoType_Seed_0 (Operational)
               </span>
             </div>
           </div>

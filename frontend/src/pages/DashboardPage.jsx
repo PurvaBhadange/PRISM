@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../services/api';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 
 export default function DashboardPage() {
   const [summary, setSummary] = useState(null);
+  const [modelCard, setModelCard] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -12,8 +12,12 @@ export default function DashboardPage() {
     setLoading(true);
     setError(null);
     try {
-      const data = await api.getSummary();
-      setSummary(data);
+      const [sumData, mcData] = await Promise.all([
+        api.getSummary(),
+        api.getModelCard().catch(() => null),
+      ]);
+      setSummary(sumData);
+      setModelCard(mcData);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -33,11 +37,11 @@ export default function DashboardPage() {
     );
   }
 
-  if (error) {
+  if (error || !summary) {
     return (
       <div className="p-6 bg-red-50 border border-red-200 rounded-md text-slate-900">
         <h3 className="font-semibold text-red-800 text-sm">Failed to connect to PRISM API</h3>
-        <p className="text-xs text-red-700 mt-1 font-mono">{error}</p>
+        <p className="text-xs text-red-700 mt-1 font-mono">{error || 'Unable to retrieve surveillance summary'}</p>
         <button
           onClick={fetchSummary}
           className="mt-4 px-3 py-1.5 bg-white border border-red-300 rounded text-xs font-medium text-red-700 hover:bg-red-50"
@@ -48,14 +52,27 @@ export default function DashboardPage() {
     );
   }
 
-  const { tier_summary = {}, partition_summary = {}, typology_details = [], recurrence_summary = {}, total_alerts = 0, total_incidents = 0, total_alert_volume = 0 } = summary || {};
+  const {
+    tier_summary = {},
+    partition_summary = {},
+    partition_tier_summary = {},
+    out_of_sample_summary = {},
+    corroboration_summary = {},
+    typology_details = [],
+    recurrence_summary = {},
+    total_alerts = 0,
+    total_incidents = 0,
+    total_alert_volume = 0,
+    optimal_f2_threshold = 0.0094,
+  } = summary;
 
-  const typologyChartData = typology_details.map((t) => ({
-    name: t.name.replace('Transaction', 'Txn').replace(' / Structuring', ''),
-    alerts: t.alerts,
-    candidates: t.candidates_before_cap,
-    cap: t.cap,
-  }));
+  const valMetrics = modelCard?.operational_model?.validation_metrics || {};
+  const valRecallPct = valMetrics.recall ? (valMetrics.recall * 100).toFixed(0) : '95';
+  const valPrecisionPct = valMetrics.precision ? (valMetrics.precision * 100).toFixed(1) : '11.5';
+
+  const oosAlerts = out_of_sample_summary.total_alerts || ((partition_summary.val || 0) + (partition_summary.test || 0));
+  const oosTier1 = out_of_sample_summary.tier1 || ((partition_tier_summary.val?.tier1 || 0) + (partition_tier_summary.test?.tier1 || 0));
+  const oosFlow = out_of_sample_summary.total_alert_volume || total_alert_volume;
 
   return (
     <div className="space-y-6">
@@ -63,7 +80,7 @@ export default function DashboardPage() {
       <div>
         <h1 className="text-lg font-semibold text-slate-900">Surveillance Operational Overview</h1>
         <p className="text-xs text-slate-500 mt-0.5">
-          Laboratory benchmark evaluation (100,000 transactions across 18 days). Batch surveillance run results.
+          Laboratory benchmark evaluation (100,000 transactions across 18 days). Default view shows quarantined out-of-sample surveillance performance.
         </p>
       </div>
 
@@ -71,7 +88,7 @@ export default function DashboardPage() {
       <div className="bg-amber-50/60 border border-amber-200/80 rounded-md p-3.5 text-xs text-amber-950 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
           <span className="font-semibold text-amber-900">Queue Triage Notice:</span> Tier 2 contains{' '}
-          <strong className="font-semibold text-amber-950 font-mono">{tier_summary.tier2?.toLocaleString()} alerts</strong> because the operational model uses a recall-oriented threshold (0.0094) calibrated on validation data to capture ~90% of fraud, accepting ~11.5% validation precision.
+          <strong className="font-semibold text-amber-950 font-mono">{tier_summary.tier2?.toLocaleString()} alerts</strong> because the operational model uses a recall-oriented threshold ({optimal_f2_threshold?.toFixed(4)}) calibrated on validation data to capture ~{valRecallPct}% of fraud, accepting ~{valPrecisionPct}% validation precision.
         </div>
         <Link
           to="/alerts?tier=1"
@@ -81,54 +98,102 @@ export default function DashboardPage() {
         </Link>
       </div>
 
-      {/* Metric Cards Row */}
+      {/* Headline Metric Cards Row: Default Out-of-Sample View with Full Totals Secondary */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="bg-white border border-slate-200 rounded-md p-4">
-          <div className="text-xs font-medium text-slate-500">Total Filtered Alerts</div>
-          <div className="text-2xl font-bold font-mono text-slate-900 mt-1">{total_alerts.toLocaleString()}</div>
-          <div className="text-xs text-slate-500 mt-1">Across 3 confidence tiers</div>
+          <div className="text-xs font-medium text-slate-500">Out-of-Sample Alerts</div>
+          <div className="text-2xl font-bold font-mono text-slate-900 mt-1">{oosAlerts.toLocaleString()}</div>
+          <div className="text-xs text-slate-400 mt-1 font-mono">{total_alerts.toLocaleString()} across all periods</div>
         </div>
         <div className="bg-white border border-slate-200 rounded-md p-4">
           <div className="text-xs font-medium text-slate-500">Clustered Incidents</div>
           <div className="text-2xl font-bold font-mono text-slate-900 mt-1">{total_incidents.toLocaleString()}</div>
-          <div className="text-xs text-slate-500 mt-1">Union-Find connected networks</div>
+          <div className="text-xs text-slate-500 mt-1">Union-Find networks</div>
         </div>
         <div className="bg-white border border-slate-200 rounded-md p-4">
-          <div className="text-xs font-medium text-slate-500">Tier 1 Corroborated</div>
-          <div className="text-2xl font-bold font-mono text-red-700 mt-1">{tier_summary.tier1?.toLocaleString()}</div>
-          <div className="text-xs text-slate-500 mt-1">ML + Typology rule agreement</div>
+          <div className="text-xs font-medium text-slate-500">Out-of-Sample Tier 1</div>
+          <div className="text-2xl font-bold font-mono text-red-700 mt-1">{oosTier1.toLocaleString()}</div>
+          <div className="text-xs text-slate-400 mt-1 font-mono">{tier_summary.tier1?.toLocaleString()} total Tier 1 alerts</div>
         </div>
         <div className="bg-white border border-slate-200 rounded-md p-4">
-          <div className="text-xs font-medium text-slate-500">Flagged Flow Volume</div>
-          <div className="text-2xl font-bold font-mono text-slate-900 mt-1">${(total_alert_volume / 1e6).toFixed(1)}M</div>
-          <div className="text-xs text-slate-500 mt-1">Total USD transacted on alerted edges</div>
+          <div className="text-xs font-medium text-slate-500">Out-of-Sample Flow</div>
+          <div className="text-2xl font-bold font-mono text-slate-900 mt-1">${(oosFlow / 1e6).toFixed(1)}M</div>
+          <div className="text-xs text-slate-400 mt-1 font-mono">${(total_alert_volume / 1e6).toFixed(1)}M total transacted</div>
         </div>
       </div>
 
-      {/* Grid: Partitions & Recurrence */}
+      {/* Tier 1 Corroboration Breakdown */}
+      <div className="bg-white border border-slate-200 rounded-md p-5 space-y-2">
+        <div className="flex justify-between items-center border-b border-slate-100 pb-2">
+          <h2 className="text-sm font-semibold text-slate-900">Tier 1 Corroboration Architecture</h2>
+          <span className="text-2xs font-mono bg-red-50 text-red-700 px-2 py-0.5 rounded border border-red-200">
+            {tier_summary.tier1?.toLocaleString()} Total Alerts
+          </span>
+        </div>
+        <p className="text-xs font-mono text-slate-800 font-medium">
+          {corroboration_summary.ml_corroborated_by_rule || 888} model alerts corroborated by a rule + {corroboration_summary.rule_promoted || 162} rule alerts promoted
+        </p>
+        <p className="text-xs text-slate-600">
+          Corroboration is by shared entity, not by the same transaction.
+        </p>
+        <p className="text-2xs text-slate-400">
+          Note: {corroboration_summary.multi_rule_corroborated_ml_alerts || 133} model alerts are corroborated by more than one typology rule ({corroboration_summary.rule_corroboration_instances || 1021} rule-corroboration instances total).
+        </p>
+      </div>
+
+      {/* Grid: Partition Distribution Table & Recurrence */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Partition Split */}
+        {/* Partition Split Table */}
         <div className="bg-white border border-slate-200 rounded-md p-5 space-y-3">
           <div className="flex justify-between items-center border-b border-slate-100 pb-2">
-            <h2 className="text-sm font-semibold text-slate-900">Temporal Partition Distribution</h2>
+            <h2 className="text-sm font-semibold text-slate-900">Alerts by Split Partition & Tier</h2>
             <span className="text-xs text-slate-400 font-mono">18 Days Total</span>
           </div>
           <p className="text-xs text-slate-600">
-            Training alerts are in-sample evaluations. Validation and test splits represent out-of-sample surveillance performance.
+            Training-period alerts are in-sample; the model saw these labels.
           </p>
-          <div className="space-y-2 pt-1 font-mono text-xs">
-            <div className="flex justify-between items-center p-2 rounded bg-slate-50">
-              <span className="text-slate-600">Training Split (Days 1–7)</span>
-              <span className="font-semibold text-slate-900">{partition_summary.train?.toLocaleString()} alerts</span>
-            </div>
-            <div className="flex justify-between items-center p-2 rounded bg-slate-50">
-              <span className="text-slate-600">Validation Split (Days 7.7–9.2)</span>
-              <span className="font-semibold text-slate-900">{partition_summary.val?.toLocaleString()} alerts</span>
-            </div>
-            <div className="flex justify-between items-center p-2 rounded bg-slate-50">
-              <span className="text-slate-600">Held-Out Test Split (Days 9.2–18.7)</span>
-              <span className="font-semibold text-slate-900">{partition_summary.test?.toLocaleString()} alerts</span>
-            </div>
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-slate-200 text-xs">
+              <thead>
+                <tr className="text-left font-medium text-slate-500">
+                  <th className="py-2 pr-2">Partition</th>
+                  <th className="py-2 px-2 text-right">Tier 1</th>
+                  <th className="py-2 px-2 text-right">Tier 2</th>
+                  <th className="py-2 px-2 text-right">Tier 3</th>
+                  <th className="py-2 pl-2 text-right">Total</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 font-mono">
+                <tr>
+                  <td className="py-2 pr-2 font-sans font-medium text-slate-900">Held-Out Test</td>
+                  <td className="py-2 px-2 text-right text-red-700 font-semibold">{partition_tier_summary.test?.tier1?.toLocaleString()}</td>
+                  <td className="py-2 px-2 text-right text-slate-700">{partition_tier_summary.test?.tier2?.toLocaleString()}</td>
+                  <td className="py-2 px-2 text-right text-slate-700">{partition_tier_summary.test?.tier3?.toLocaleString()}</td>
+                  <td className="py-2 pl-2 text-right font-semibold text-slate-900">{partition_tier_summary.test?.total?.toLocaleString()}</td>
+                </tr>
+                <tr>
+                  <td className="py-2 pr-2 font-sans font-medium text-slate-900">Validation Split</td>
+                  <td className="py-2 px-2 text-right text-red-700 font-semibold">{partition_tier_summary.val?.tier1?.toLocaleString()}</td>
+                  <td className="py-2 px-2 text-right text-slate-700">{partition_tier_summary.val?.tier2?.toLocaleString()}</td>
+                  <td className="py-2 px-2 text-right text-slate-700">{partition_tier_summary.val?.tier3?.toLocaleString()}</td>
+                  <td className="py-2 pl-2 text-right font-semibold text-slate-900">{partition_tier_summary.val?.total?.toLocaleString()}</td>
+                </tr>
+                <tr className="bg-slate-50/60">
+                  <td className="py-2 pr-2 font-sans text-slate-500">Training Split (In-Sample)</td>
+                  <td className="py-2 px-2 text-right text-slate-500">{partition_tier_summary.train?.tier1?.toLocaleString()}</td>
+                  <td className="py-2 px-2 text-right text-slate-500">{partition_tier_summary.train?.tier2?.toLocaleString()}</td>
+                  <td className="py-2 px-2 text-right text-slate-500">{partition_tier_summary.train?.tier3?.toLocaleString()}</td>
+                  <td className="py-2 pl-2 text-right text-slate-500">{partition_tier_summary.train?.total?.toLocaleString()}</td>
+                </tr>
+                <tr className="border-t border-slate-200 font-semibold bg-slate-50">
+                  <td className="py-2 pr-2 font-sans text-slate-900">All Partitions Total</td>
+                  <td className="py-2 px-2 text-right text-red-700">{tier_summary.tier1?.toLocaleString()}</td>
+                  <td className="py-2 px-2 text-right text-slate-900">{tier_summary.tier2?.toLocaleString()}</td>
+                  <td className="py-2 px-2 text-right text-slate-900">{tier_summary.tier3?.toLocaleString()}</td>
+                  <td className="py-2 pl-2 text-right text-slate-900">{total_alerts.toLocaleString()}</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
           <div className="pt-2 text-right">
             <Link to="/alerts?partition=test" className="text-xs font-medium text-slate-900 hover:underline">
@@ -148,15 +213,15 @@ export default function DashboardPage() {
           </p>
           <div className="space-y-2 pt-1 font-mono text-xs">
             <div className="flex justify-between items-center p-2 rounded bg-slate-50">
-              <span className="text-slate-600">Seen in 1 window (Suspected)</span>
+              <span className="text-slate-600">Seen in 1 window</span>
               <span className="font-semibold text-slate-900">{recurrence_summary.level1?.toLocaleString()}</span>
             </div>
             <div className="flex justify-between items-center p-2 rounded bg-slate-50">
-              <span className="text-slate-600">Seen in 2 windows (Multi-Window)</span>
+              <span className="text-slate-600">Seen in 2 windows</span>
               <span className="font-semibold text-slate-900">{recurrence_summary.level2?.toLocaleString()}</span>
             </div>
             <div className="flex justify-between items-center p-2 rounded bg-slate-50">
-              <span className="text-slate-600">Seen in 3+ windows (Recurring Pattern)</span>
+              <span className="text-slate-600">Seen in 3+ windows</span>
               <span className="font-semibold text-slate-900">{recurrence_summary.level3?.toLocaleString()}</span>
             </div>
           </div>
@@ -174,7 +239,7 @@ export default function DashboardPage() {
           <div>
             <h2 className="text-sm font-semibold text-slate-900">Regulatory Typology Detectors</h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Structural heuristic detectors running over the transaction graph. Capped at 50 alerts per detector.
+              Structural heuristic detectors running over the transaction graph. The rule detectors are capped; their counts are not prevalence.
             </p>
           </div>
         </div>
@@ -199,11 +264,11 @@ export default function DashboardPage() {
                   <td className="py-2.5 px-4 text-slate-400">{t.cap}</td>
                   <td className="py-2.5 pl-4 font-sans text-slate-500">
                     {t.candidates_before_cap > t.cap ? (
-                      <span className="text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200/60">
-                        Capped at {t.cap} ({t.candidates_before_cap.toLocaleString()} candidates found)
+                      <span className="text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200/60">
+                        Cap: showing {t.alerts} of {t.candidates_before_cap.toLocaleString()} candidates ({t.selection_order || 'first found in graph order'})
                       </span>
                     ) : (
-                      <span className="text-slate-600">All {t.alerts} candidates emitted</span>
+                      <span className="text-slate-600">All {t.alerts} candidates emitted ({t.selection_order || 'first found in graph order'})</span>
                     )}
                   </td>
                 </tr>

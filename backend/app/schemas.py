@@ -22,6 +22,7 @@ class TypologyInfo(BaseModel):
     alerts: int
     candidates_before_cap: int
     cap: int
+    selection_order: Optional[str] = "first found in graph order"
 
 
 class SummaryResponse(BaseModel):
@@ -34,6 +35,9 @@ class SummaryResponse(BaseModel):
     typology_summary: Dict[str, int] = Field(default_factory=dict)
     typology_details: List[TypologyInfo] = Field(default_factory=list)
     partition_summary: Dict[str, int] = Field(default_factory=dict)
+    partition_tier_summary: Dict[str, Dict[str, int]] = Field(default_factory=dict)
+    out_of_sample_summary: Dict[str, Any] = Field(default_factory=dict)
+    corroboration_summary: Dict[str, Any] = Field(default_factory=dict)
     total_incidents: int
     total_alert_volume: float = 0.0
     model_info: Dict[str, Any] = Field(default_factory=dict)

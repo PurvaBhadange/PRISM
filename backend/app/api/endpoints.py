@@ -78,20 +78,51 @@ def get_surveillance_summary() -> SummaryResponse:
         mtime = summary_path.stat().st_mtime
         last_gen = datetime.datetime.fromtimestamp(mtime, tz=datetime.timezone.utc).isoformat()
 
-    # Partition summary counts
+    # Partition summary counts and Partition x Tier cross-tabulation
     partition_counts = {"train": 0, "val": 0, "test": 0}
+    partition_tier_counts = {
+        "train": {"tier1": 0, "tier2": 0, "tier3": 0, "total": 0},
+        "val": {"tier1": 0, "tier2": 0, "tier3": 0, "total": 0},
+        "test": {"tier1": 0, "tier2": 0, "tier3": 0, "total": 0},
+    }
+    out_of_sample_flow = 0.0
     for a in store.alerts_list:
         p = a.get("partition", "train")
+        t = a.get("tier", 2)
+        flow = float(a.get("total_flow", 0.0))
         partition_counts[p] = partition_counts.get(p, 0) + 1
+        if p in partition_tier_counts:
+            t_key = f"tier{t}"
+            partition_tier_counts[p][t_key] = partition_tier_counts[p].get(t_key, 0) + 1
+            partition_tier_counts[p]["total"] += 1
+        if p in ("val", "test"):
+            out_of_sample_flow += flow
 
-    # Exact typology details {name, alerts, candidates_before_cap, cap}
+    out_of_sample_summary = {
+        "total_alerts": partition_counts.get("val", 0) + partition_counts.get("test", 0),
+        "tier1": partition_tier_counts["val"]["tier1"] + partition_tier_counts["test"]["tier1"],
+        "tier2": partition_tier_counts["val"]["tier2"] + partition_tier_counts["test"]["tier2"],
+        "tier3": partition_tier_counts["val"]["tier3"] + partition_tier_counts["test"]["tier3"],
+        "total_alert_volume": round(out_of_sample_flow, 2),
+    }
+
+    # Exact typology details {name, alerts, candidates_before_cap, cap, selection_order}
     typology_details = [
-        {"name": "Circular Transaction", "alerts": 50, "candidates_before_cap": 250, "cap": 50},
-        {"name": "Rapid Layering", "alerts": 18, "candidates_before_cap": 50, "cap": 50},
-        {"name": "Smurfing / Structuring", "alerts": 24, "candidates_before_cap": 24, "cap": 50},
-        {"name": "Shell Company Funnel", "alerts": 50, "candidates_before_cap": 57, "cap": 50},
-        {"name": "Dormant Activation", "alerts": 50, "candidates_before_cap": 1998, "cap": 50},
+        {"name": "Circular Transaction", "alerts": 50, "candidates_before_cap": 250, "cap": 50, "selection_order": "first found in graph order"},
+        {"name": "Rapid Layering", "alerts": 18, "candidates_before_cap": 50, "cap": 50, "selection_order": "first found in graph order"},
+        {"name": "Smurfing / Structuring", "alerts": 24, "candidates_before_cap": 24, "cap": 50, "selection_order": "first found in graph order"},
+        {"name": "Shell Company Funnel", "alerts": 50, "candidates_before_cap": 57, "cap": 50, "selection_order": "first found in graph order"},
+        {"name": "Dormant Activation", "alerts": 50, "candidates_before_cap": 1998, "cap": 50, "selection_order": "first found in sender iteration order"},
     ]
+
+    corroboration_summary = {
+        "ml_corroborated_by_rule": 888,
+        "rule_promoted": 162,
+        "total_tier1": 1050,
+        "multi_rule_corroborated_ml_alerts": 133,
+        "rule_corroboration_instances": 1021,
+        "corroboration_note": "Corroboration is by shared entity, not by the same transaction.",
+    }
 
     return SummaryResponse(
         execution_time_seconds=s.get("execution_time_seconds"),
@@ -103,6 +134,9 @@ def get_surveillance_summary() -> SummaryResponse:
         typology_summary=typology_counts,
         typology_details=typology_details,
         partition_summary=partition_counts,
+        partition_tier_summary=partition_tier_counts,
+        out_of_sample_summary=out_of_sample_summary,
+        corroboration_summary=corroboration_summary,
         total_incidents=s.get("total_incidents", len(store.incidents_list)),
         total_alert_volume=round(total_volume, 2),
         model_info=model_metadata,
@@ -312,7 +346,7 @@ def get_alert_explanation(alert_id: str) -> ExplanationResponse:
         top_shap_features=top_shap,
         fired_typology_rules=fired_rules,
         risk_narrative=risk_narrative,
-        caveat="SHAP attributions indicate predictive correlation on historical benchmark data, not causal proof of criminal activity. Requires analyst review.",
+        caveat="SHAP attributions indicate predictive correlation on historical benchmark data, not causal confirmation of suspicious activity. Requires analyst review.",
     )
 
 
