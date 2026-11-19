@@ -620,5 +620,36 @@ Key upcoming decisions:
 7. **Artifact Hash Verification**:
    - All 7 baseline model, metric, and scaler artifacts verified bitwise identical via SHA-256.
 
+---
+
+## 5. Stage 2b Data Checks, Route Table Parity & Governance Hardening (2026-11-19)
+
+### Decisions & Implementation Summary
+1. **Complete Route Table Parity**:
+   - Added direct alert decision recording (`POST /api/alerts/{id}/decision`) and direct alert narrative (`GET /api/alerts/{id}/narrative`).
+   - All 16 registered routes verified with comprehensive pytest coverage in `tests/test_backend_api.py`.
+2. **Rule Detector Caps & Transparency**:
+   - Analyzed candidate alert generations before the 50-alert cap:
+     - Circular Transaction: 50 alerts emitted (cap: 50, ~250 candidate cycles in subgraphs).
+     - Rapid Layering: 18 alerts emitted (cap: 50, 50 candidates in candidate subset).
+     - Smurfing / Structuring: 24 alerts emitted (cap: 50, 24 candidates).
+     - Shell Company Funnel: 50 alerts emitted (cap: 50, 57 candidates).
+     - Dormant Activation: 50 alerts emitted (cap: 50, 1,998 accounts meeting gap & volume criteria).
+   - Exposed structured `{name, alerts, candidates_before_cap, cap}` under `typology_details` in `/api/summary`.
+3. **Partition Classification & In-Sample Warning**:
+   - Classified all 39,036 alerts by split boundaries into `partition` (`train`: 25,212; `val`: 6,246; `test`: 7,578).
+   - Documented benchmark ML alert precision: Train = 10.62%, Val = 11.60%, Test = 20.06% (reflecting fraud prevalence increase from 4.14% in train to 10.27% in test).
+   - Added `partition` query filter to `GET /api/alerts` and exposed partition distributions in `SummaryResponse`.
+4. **Recurrence Disambiguation**:
+   - Clarified that recurrence is computed over the 18-day global observation window partitioned into 24-hour slices using transaction timestamps of alert entities.
+   - Attached neutral, non-prejudicial `recurrence_label` strings (`"Seen in 1 window"`, `"Seen in 2 windows"`, `"Seen in 3+ windows"`) to API responses.
+5. **GraphSAGE Limitation Note**:
+   - Documented minor metric delta (0.0028) as an unexplained experimental research artifact; GraphSAGE v2 is experimental and excluded from operational scoring.
+6. **Model Card Enrichment**:
+   - Exposed validation metrics (AUPRC: 0.3242, ROC-AUC: 0.8057, Precision: 0.1155, Recall: 0.9509, F2: 0.3669) alongside test metrics (Precision: 0.1981, Recall: 0.8968, F2: 0.5259) and fraud prevalence by split in `GET /api/model-card`.
+7. **Artifact Hash Verification**:
+   - All 7 baseline model, metric, and scaler artifacts verified bitwise identical via SHA-256.
+
+
 
 

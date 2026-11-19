@@ -106,10 +106,47 @@ class PRISMDataStore:
             self.df_clean = clean_and_sort_transactions(df_raw, sort_chronological=True, apply_fx=True)
             grouped = self._build_networkx_graph()
             self._precompute_account_stats(grouped)
+            self._enrich_alerts_with_partition_and_recurrence()
             logger.info(f"Loaded {len(self.df_clean):,} cleaned transactions and constructed directed graph.")
 
         self.is_loaded = True
         logger.info("PRISMDataStore initialization complete.")
+
+    def _enrich_alerts_with_partition_and_recurrence(self) -> None:
+        """Enrich all alerts in-memory with 'partition' (train/val/test) and neutral 'recurrence_label'."""
+        logger.info("Enriching alerts with partition boundaries and neutral recurrence labels...")
+        t_val_start = "2022-09-07 16:43:00"
+        t_test_start = "2022-09-09 04:41:00"
+
+        # Precompute edge last timestamps
+        edge_last_ts = {}
+        if not self.df_clean.empty:
+            for u, v, ts in zip(self.df_clean["sender_id"], self.df_clean["receiver_id"], self.df_clean["timestamp"]):
+                edge_last_ts[f"{u}->{v}"] = str(ts)
+
+        for a in self.alerts_list:
+            ents = a.get("entities", [])
+            edge_key = f"{ents[0]}->{ents[1]}" if len(ents) >= 2 else None
+            ts = edge_last_ts.get(edge_key) if edge_key else None
+            if not ts and a.get("timestamp"):
+                ts = str(a["timestamp"])
+
+            if ts is None or ts <= t_val_start:
+                part = "train"
+            elif ts <= t_test_start:
+                part = "val"
+            else:
+                part = "test"
+            a["partition"] = part
+
+            # Neutral recurrence label
+            lvl = a.get("escalation", {}).get("level", 1)
+            if lvl == 1:
+                a["recurrence_label"] = "Seen in 1 window"
+            elif lvl == 2:
+                a["recurrence_label"] = "Seen in 2 windows"
+            else:
+                a["recurrence_label"] = "Seen in 3+ windows"
 
     def _build_networkx_graph(self) -> pd.DataFrame:
         """Construct an in-memory directed NetworkX multigraph/graph of all transactions."""

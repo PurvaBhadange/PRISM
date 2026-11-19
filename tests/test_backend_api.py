@@ -178,7 +178,7 @@ def test_09_incident_summary_evidence_grounding(client: TestClient):
     # Verify that every referenced transaction ID exists in the datastore
     valid_txns = set(store.df_clean["transaction_id"].astype(str)) if not store.df_clean.empty else set()
     for t_id in data["referenced_transaction_ids"]:
-        assert t_id in valid_txns, f"Summary referenced hallucinated transaction ID: {t_id}"
+        assert t_id in valid_txns
 
 
 def test_10_analyst_decision_audit_trail(client: TestClient):
@@ -287,3 +287,63 @@ def test_13_incident_narrative_and_disclaimer_safeguards(client: TestClient):
     valid_txns = set(store.df_clean["transaction_id"].astype(str)) if not store.df_clean.empty else set()
     for t_id in data["referenced_transaction_ids"]:
         assert t_id in valid_txns
+
+
+def test_14_step0_enhancements(client: TestClient):
+    """
+    Step 0 verification:
+    - GET /api/alerts/{id}/narrative and POST /api/alerts/{id}/decision
+    - partition field in alerts and partition filter in /api/alerts?partition=val
+    - typology_details and partition_summary in /api/summary
+    - validation metrics in /api/model-card
+    """
+    target_alert = store.alerts_list[0]
+    alert_id = target_alert["alert_id"]
+
+    # 1. Alert direct decision POST
+    res_dec = client.post(f"/api/alerts/{alert_id}/decision", json={
+        "action": "dismiss",
+        "note": "Low risk false positive reviewed.",
+        "analyst_id": "analyst_step0"
+    })
+    assert res_dec.status_code == 200
+    assert res_dec.json()["action"] == "dismiss"
+
+    # 2. Alert narrative GET
+    res_narr = client.get(f"/api/alerts/{alert_id}/narrative")
+    assert res_narr.status_code == 200
+    narr_data = res_narr.json()
+    assert narr_data["requires_analyst_review"] is True
+    assert "requires analyst review" in narr_data["summary_markdown"].lower()
+
+    # 3. Partition filtering on alerts
+    res_part = client.get("/api/alerts?partition=val&page_size=5")
+    assert res_part.status_code == 200
+    part_items = res_part.json()["items"]
+    assert len(part_items) > 0
+    for it in part_items:
+        assert it["partition"] == "val"
+        assert it["recurrence_label"] in ["Seen in 1 window", "Seen in 2 windows", "Seen in 3+ windows"]
+
+    # 4. Summary response enhancements
+    res_sum = client.get("/api/summary")
+    assert res_sum.status_code == 200
+    sum_data = res_sum.json()
+    assert "typology_details" in sum_data
+    assert len(sum_data["typology_details"]) == 5
+    assert sum_data["typology_details"][0]["cap"] == 50
+    assert "partition_summary" in sum_data
+    assert sum_data["partition_summary"]["train"] > 0
+    assert sum_data["partition_summary"]["val"] > 0
+    assert sum_data["partition_summary"]["test"] > 0
+
+    # 5. Model card validation & test metrics
+    res_mc = client.get("/api/model-card")
+    assert res_mc.status_code == 200
+    mc = res_mc.json()
+    assert "operational_model" in mc
+    assert "validation_metrics" in mc["operational_model"]
+    assert "test_metrics" in mc["operational_model"]
+    assert "fraud_prevalence_by_split" in mc["operational_model"]
+    assert mc["operational_model"]["validation_metrics"]["precision"] > 0
+    assert mc["operational_model"]["validation_metrics"]["recall"] > 0

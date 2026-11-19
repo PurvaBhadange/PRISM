@@ -17,6 +17,13 @@ class HealthResponse(BaseModel):
     operational_model: str = "XGB_NoType_Seed_0"
 
 
+class TypologyInfo(BaseModel):
+    name: str
+    alerts: int
+    candidates_before_cap: int
+    cap: int
+
+
 class SummaryResponse(BaseModel):
     execution_time_seconds: Optional[float] = None
     selected_model: str
@@ -25,6 +32,8 @@ class SummaryResponse(BaseModel):
     tier_summary: Dict[str, int]
     recurrence_summary: Dict[str, int]
     typology_summary: Dict[str, int] = Field(default_factory=dict)
+    typology_details: List[TypologyInfo] = Field(default_factory=list)
+    partition_summary: Dict[str, int] = Field(default_factory=dict)
     total_incidents: int
     total_alert_volume: float = 0.0
     model_info: Dict[str, Any] = Field(default_factory=dict)
@@ -63,6 +72,8 @@ class AlertItem(BaseModel):
     corroboration_caveat: Optional[str] = None
     escalation: Optional[EscalationInfo] = None
     latest_decision: Optional[DecisionRecord] = None
+    partition: str = "train"
+    recurrence_label: str = "Seen in 1 window"
 
 
 class PaginatedAlertsResponse(BaseModel):

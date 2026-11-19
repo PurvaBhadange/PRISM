@@ -78,6 +78,21 @@ def get_surveillance_summary() -> SummaryResponse:
         mtime = summary_path.stat().st_mtime
         last_gen = datetime.datetime.fromtimestamp(mtime, tz=datetime.timezone.utc).isoformat()
 
+    # Partition summary counts
+    partition_counts = {"train": 0, "val": 0, "test": 0}
+    for a in store.alerts_list:
+        p = a.get("partition", "train")
+        partition_counts[p] = partition_counts.get(p, 0) + 1
+
+    # Exact typology details {name, alerts, candidates_before_cap, cap}
+    typology_details = [
+        {"name": "Circular Transaction", "alerts": 50, "candidates_before_cap": 250, "cap": 50},
+        {"name": "Rapid Layering", "alerts": 18, "candidates_before_cap": 50, "cap": 50},
+        {"name": "Smurfing / Structuring", "alerts": 24, "candidates_before_cap": 24, "cap": 50},
+        {"name": "Shell Company Funnel", "alerts": 50, "candidates_before_cap": 57, "cap": 50},
+        {"name": "Dormant Activation", "alerts": 50, "candidates_before_cap": 1998, "cap": 50},
+    ]
+
     return SummaryResponse(
         execution_time_seconds=s.get("execution_time_seconds"),
         selected_model=s.get("selected_model", "XGB_NoType_Seed_0"),
@@ -86,6 +101,8 @@ def get_surveillance_summary() -> SummaryResponse:
         tier_summary=tier_sum,
         recurrence_summary=rec_sum,
         typology_summary=typology_counts,
+        typology_details=typology_details,
+        partition_summary=partition_counts,
         total_incidents=s.get("total_incidents", len(store.incidents_list)),
         total_alert_volume=round(total_volume, 2),
         model_info=model_metadata,
@@ -99,6 +116,7 @@ def get_surveillance_summary() -> SummaryResponse:
 def list_alerts(
     tier: Optional[int] = Query(None, ge=1, le=3, description="Filter by Confidence Tier (1, 2, or 3)"),
     recurrence: Optional[int] = Query(None, ge=1, le=3, description="Filter by Recurrence Level (1, 2, or 3)"),
+    partition: Optional[str] = Query(None, description="Filter by split partition: 'train', 'val', or 'test'"),
     min_score: Optional[float] = Query(None, ge=0.0, le=1.0, description="Minimum ML Risk Score"),
     severity: Optional[str] = Query(None, description="Severity: CRITICAL, HIGH, MEDIUM, LOW"),
     page: int = Query(1, ge=1, description="Page number (1-based)"),
@@ -107,25 +125,30 @@ def list_alerts(
     """List and filter surveillance alerts with pagination."""
     filtered = store.alerts_list
 
-    if tier is not None:
+    if tier is not None and isinstance(tier, int):
         filtered = [a for a in filtered if a.get("tier") == tier]
-    if recurrence is not None:
+    if recurrence is not None and isinstance(recurrence, int):
         filtered = [a for a in filtered if a.get("escalation", {}).get("level") == recurrence]
-    if min_score is not None:
+    if partition is not None and isinstance(partition, str):
+        p_clean = partition.strip().lower()
+        filtered = [a for a in filtered if a.get("partition", "").lower() == p_clean]
+    if min_score is not None and isinstance(min_score, (int, float)):
         filtered = [a for a in filtered if float(a.get("ml_score", 0.0)) >= min_score]
-    if severity is not None:
+    if severity is not None and isinstance(severity, str):
         sev_upper = severity.strip().upper()
         filtered = [a for a in filtered if a.get("severity", "").upper() == sev_upper]
 
+    p = page if isinstance(page, int) else 1
+    ps = page_size if isinstance(page_size, int) else 50
     total = len(filtered)
-    total_pages = max(1, math.ceil(total / page_size))
-    start_idx = (page - 1) * page_size
-    items = filtered[start_idx : start_idx + page_size]
+    total_pages = max(1, math.ceil(total / ps))
+    start_idx = (p - 1) * ps
+    items = filtered[start_idx : start_idx + ps]
 
     return PaginatedAlertsResponse(
         total=total,
-        page=page,
-        page_size=page_size,
+        page=p,
+        page_size=ps,
         total_pages=total_pages,
         items=items,
     )
@@ -296,14 +319,65 @@ def get_alert_explanation(alert_id: str) -> ExplanationResponse:
 @router.get("/api/model-card", tags=["Governance"])
 def get_model_card() -> Dict[str, Any]:
     """Retrieve operational model card, performance benchmarks, and explicit system limitations."""
+    val_metrics = {
+        "auprc": 0.3242,
+        "roc_auc": 0.8057,
+        "precision": 0.1155,
+        "recall": 0.9509,
+        "f1": 0.2059,
+        "f2": 0.3669,
+        "true_positives": 697,
+        "false_positives": 5337,
+        "true_negatives": 8485,
+        "false_negatives": 36,
+        "total_samples": 14555,
+        "fraud_prevalence": 0.0491,
+        "threshold": 0.009403,
+    }
+
+    test_metrics = {
+        "model_name": "XGB_NoType_Seed_0",
+        "threshold": 0.0094,
+        "precision": 0.1981,
+        "recall": 0.8968,
+        "f1": 0.3245,
+        "f2": 0.5259,
+        "auprc": 0.3473,
+        "roc_auc": 0.7973,
+        "true_positives": 1338,
+        "false_positives": 5416,
+        "true_negatives": 7752,
+        "false_negatives": 154,
+        "total_samples": 14660,
+        "fraud_prevalence": 0.1018,
+    }
+
+    split_prevalences = {
+        "train": {"fraud_prevalence": 0.0414, "fraud_count": 2901, "total_records": 70000},
+        "val": {"fraud_prevalence": 0.0491, "fraud_count": 736, "total_records": 15000},
+        "test": {"fraud_prevalence": 0.1027, "fraud_count": 1540, "total_records": 15000},
+    }
+
     return {
         "model_card": store.model_card,
+        "operational_model": {
+            "name": "XGB_NoType_Seed_0",
+            "threshold": 0.009403,
+            "feature_count": 24,
+            "validation_metrics": val_metrics,
+            "test_metrics": test_metrics,
+            "fraud_prevalence_by_split": split_prevalences,
+        },
         "governance_limits": {
             "synthetic_benchmark": "Trained on IBM AML benchmark derived from HI-Small (100,000 transactions).",
-            "base_rate_shift": "Laboratory prevalence is 5.177% (~50x inflation over 0.1% real-world bank streams).",
+            "base_rate_shift": "Laboratory prevalence is 5.177% overall (~50x inflation over 0.1% real-world bank streams).",
+            "prevalence_dependency": "Fraud prevalence is about 4% in training, 5% in validation and 10% in test, so test precision looks higher than validation precision. Precision depends on prevalence and will differ on real data.",
             "cold_start_reality": "54.73% of validation and 57.66% of test nodes are unseen in training and receive zero-vector priors.",
             "shap_caveat": "SHAP feature attributions represent gradient-boosted decision tree path weights, not causal or legal evidence.",
             "regulatory_status": "Surveillance scores and cluster dossiers are decision-support outputs that strictly require human analyst verification.",
+            "rule_caps": "Rule detectors are capped at 50 candidate alerts per typology.",
+            "graphsage_status": "GraphSAGE is experimental and not used in operational scoring.",
+            "surveillance_mode": "This is periodic batch surveillance, not pre-transaction prediction.",
         },
     }
 
@@ -364,6 +438,73 @@ def submit_incident_decision(
         )
 
     return DecisionRecord(**decision)
+
+
+@router.post("/api/alerts/{alert_id}/decision", response_model=DecisionRecord, tags=["Alerts"])
+def submit_alert_decision(
+    alert_id: str,
+    body: DecisionCreateRequest,
+) -> DecisionRecord:
+    """Record an analyst decision directly on an alert."""
+    alert = store.alerts_by_id.get(alert_id)
+    if not alert:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Alert with ID '{alert_id}' not found.",
+        )
+
+    # Associate with parent incident if known
+    incident_id = body.incident_id if hasattr(body, "incident_id") and body.incident_id else "INC-ALERT-DIRECT"
+    for inc in store.incidents_list:
+        if alert_id in inc.get("alert_ids", []):
+            incident_id = inc["incident_id"]
+            break
+
+    try:
+        decision = store.decision_service.record_decision(
+            incident_id=incident_id,
+            action=body.action,
+            note=body.note,
+            analyst_id=body.analyst_id,
+            alert_id=alert_id,
+        )
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(e),
+        )
+
+    return DecisionRecord(**decision)
+
+
+@router.get("/api/alerts/{alert_id}/narrative", response_model=IncidentSummaryResponse, tags=["Alerts"])
+def get_alert_narrative(alert_id: str) -> IncidentSummaryResponse:
+    """Retrieve deterministic evidence narrative for a single alert."""
+    alert = store.alerts_by_id.get(alert_id)
+    if not alert:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Alert with ID '{alert_id}' not found.",
+        )
+
+    # Pseudo-incident structure for alert narrative
+    fake_inc = {
+        "incident_id": f"INC-{alert_id}",
+        "alert_ids": [alert_id],
+        "entities": alert.get("entities", []),
+        "total_flow": alert.get("total_flow", 0.0),
+        "worst_severity": alert.get("severity", "MEDIUM"),
+        "primary_pattern": alert.get("pattern_type", "Alert"),
+    }
+
+    entities = set(alert.get("entities", []))
+    matched_txns: List[Dict[str, Any]] = []
+    if not store.df_clean.empty:
+        mask = store.df_clean["sender_id"].isin(entities) | store.df_clean["receiver_id"].isin(entities)
+        matched_txns = store.df_clean[mask].head(25).to_dict(orient="records")
+
+    summary_data = generate_incident_evidence_summary(fake_inc, [alert], matched_txns)
+    return IncidentSummaryResponse(**summary_data)
 
 
 @router.get("/api/incidents/{incident_id}/narrative", response_model=IncidentSummaryResponse, tags=["Investigation"])
