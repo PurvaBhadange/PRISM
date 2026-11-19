@@ -1,0 +1,70 @@
+# start_demo.ps1
+# PRISM Demonstration Workstation Startup Automation Script
+
+Write-Host "==========================================================" -ForegroundColor Cyan
+Write-Host "  PRISM Financial Crime Intelligence Platform Demo Starter" -ForegroundColor Cyan
+Write-Host "==========================================================" -ForegroundColor Cyan
+
+# 1. Check Python and Node
+if (-not (Get-Command python -ErrorAction SilentlyContinue)) {
+    Write-Error "Python is not installed or not in system PATH."
+    exit 1
+}
+if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
+    Write-Error "Node.js is not installed or not in system PATH."
+    exit 1
+}
+
+# 2. Check Prerequisites
+Write-Host "`n[1/4] Checking demonstration prerequisites..." -ForegroundColor Yellow
+python scripts/check_demo_prereqs.py
+if ($LASTEXITCODE -ne 0) {
+    Write-Error "Prerequisites check failed. Please resolve missing files."
+    exit 1
+}
+
+# 3. Clean any existing processes
+Write-Host "`n[2/4] Ensuring clean port status..." -ForegroundColor Yellow
+& "$PSScriptRoot/stop_demo.ps1" -Quiet
+
+# 4. Start Backend
+Write-Host "`n[3/4] Starting PRISM FastAPI backend on port 8000..." -ForegroundColor Yellow
+$backendProcess = Start-Process -FilePath "python" -ArgumentList "-m uvicorn backend.app.main:app --port 8000" -PassThru -WindowStyle Hidden
+$backendProcess.Id | Out-File -FilePath "$PSScriptRoot/.prism_backend.pid" -Encoding ascii
+
+# Poll /health with 30s timeout
+$ready = $false
+$sw = [System.Diagnostics.Stopwatch]::StartNew()
+while ($sw.Elapsed.TotalSeconds -lt 30) {
+    try {
+        $res = Invoke-RestMethod -Uri "http://127.0.0.1:8000/health" -TimeoutSec 1 -ErrorAction Stop
+        if ($res.status -eq "healthy") {
+            $ready = $true
+            break
+        }
+    } catch {
+        Start-Sleep -Milliseconds 800
+    }
+}
+
+if (-not $ready) {
+    Write-Error "Backend failed to become healthy within 30 seconds."
+    & "$PSScriptRoot/stop_demo.ps1"
+    exit 1
+}
+Write-Host "  Backend is healthy and ready on http://127.0.0.1:8000" -ForegroundColor Green
+
+# 5. Start Frontend
+Write-Host "`n[4/4] Starting PRISM React frontend on port 5173..." -ForegroundColor Yellow
+$frontendProcess = Start-Process -FilePath "npm" -ArgumentList "run dev -- --port 5173" -WorkingDirectory "$PSScriptRoot/frontend" -PassThru -WindowStyle Hidden
+$frontendProcess.Id | Out-File -FilePath "$PSScriptRoot/.prism_frontend.pid" -Encoding ascii
+
+Start-Sleep -Seconds 2
+Write-Host "`n==========================================================" -ForegroundColor Green
+Write-Host "  PRISM DEMO SYSTEM IS OPERATIONAL" -ForegroundColor Green
+Write-Host "==========================================================" -ForegroundColor Green
+Write-Host "  Surveillance Workstation UI:  http://localhost:5173" -ForegroundColor White
+Write-Host "  Intelligence REST API:        http://127.0.0.1:8000" -ForegroundColor White
+Write-Host "  Interactive OpenAPI Docs:     http://127.0.0.1:8000/docs" -ForegroundColor White
+Write-Host "`n  To stop all services, run:    ./stop_demo.ps1" -ForegroundColor Yellow
+Write-Host "==========================================================" -ForegroundColor Green

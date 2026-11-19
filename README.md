@@ -1,47 +1,251 @@
-# PRISM — Predictive Risk Intelligence & Suspicious Transaction Monitoring
+# PRISM: Predictive Risk Intelligence & Suspicious Transaction Monitoring
 
-PRISM is an independent, **ML-first financial crime intelligence and investigation platform** designed to identify suspicious transactions, evaluate multi-dimensional financial risk, uncover complex laundering networks, and provide evidence-grounded AI assistance for financial crime investigators.
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.135.1-009688.svg)](https://fastapi.tiangolo.com/)
+[![React 19](https://img.shields.io/badge/React-19.3.1-61DAFB.svg)](https://react.dev/)
+[![TailwindCSS v4](https://img.shields.io/badge/TailwindCSS-v4.3.5-38B2AC.svg)](https://tailwindcss.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+**PRISM** is an evidentiary financial crime surveillance and triage platform engineered for high-velocity payment rails and compliance operations. It combines leak-free machine learning, graph topology analysis, regulatory heuristic typologies, and an auditable Human-in-the-Loop decision workstation.
 
 ---
 
-## Workspace Architecture
+## 1. Scope & Operating Philosophy
+
+### What PRISM Is
+- **An Analyst Decision-Support Workstation**: Fuses machine learning anomaly probabilities with deterministic AML typologies into an auditable 3-tier confidence hierarchy.
+- **An Evidentiary Case-Clustering Engine**: Groups transaction-level alerts into multi-entity investigative Incidents using weakly connected component clustering (Union-Find).
+- **A Leakage-Isolated Benchmark Platform**: Evaluated across an 18-day chronological window (100,000 transactions, 118,911 unique accounts) with strict cross-partition quarantine between Training (Days 1–7), Validation (Days 7.7–9.2), and Held-Out Test (Days 9.2–18.7).
+- **A Tamper-Evident Audit System**: Records every analyst review action, note, and escalation in an append-only SQLite database with ISO-8601 UTC timestamps.
+
+### What PRISM Is Not
+- **NOT an Automated SAR Filing System**: PRISM strictly enforces human compliance officer review; it does not and will never auto-file Suspicious Activity Reports (SARs) or close cases without human adjudication.
+- **NOT a Trier of Fact**: PRISM outputs are calibrated probabilistic risk scores and structural indicators, not judicial determinations of guilt or criminal conduct.
+
+---
+
+## 2. System Architecture
 
 ```text
-PRISM-Workspace/
-│
-├── reference/
-│   └── RUDRA/       # Original reference repository (read-only reference)
-│
-└── PRISM/           # Our independent project
-    ├── backend/     # Independent FastAPI application
-    ├── frontend/    # Independent React + Vite + Tailwind interface
-    ├── ml/          # Complete ML lifecycle (EDA, features, models, evaluation, SHAP)
-    ├── graph/       # Graph analytics, Cypher queries, topology algorithms
-    ├── ai/          # Evidence-grounded AI agent, MCP server, policy enforcement
-    ├── data/        # Raw, processed, synthetic, and reference data
-    ├── experiments/ # Model experimentation notebooks and logs
-    ├── tests/       # Unit, integration, and contract tests
-    ├── scripts/     # Utility and automation scripts
-    └── docs/        # Architectural, analytical, and requirement documentation
+                               ┌────────────────────────────────────────────────────────┐
+                               │       IBM AML Synthetic Transaction Stream             │
+                               │        (100,000 Transactions / 18 Days)                │
+                               └──────────────────────────┬─────────────────────────────┘
+                                                          │
+                               ┌──────────────────────────┴─────────────────────────────┐
+                               │   Chronological Splitter & Ingestion Pipeline          │
+                               │   Train: Days 1–7 | Val: 7.7–9.2 | Test: 9.2–18.7      │
+                               └──────────┬───────────────────────────────┬─────────────┘
+                                          │                               │
+                ┌─────────────────────────┴─────────────┐   ┌─────────────┴─────────────┐
+                │   Leak-Free Feature Extractor         │   │  NetworkX Directed Graph  │
+                │   (24 Deployment-Valid Features)      │   │  (118,911 Accounts)       │
+                └─────────────────────────┬─────────────┘   └─────────────┬─────────────┘
+                                          │                               │
+                               ┌──────────┴─────────────┐   ┌─────────────┴─────────────┐
+                               │  Operational XGBoost   │   │  5 Typology Detectors     │
+                               │  (Optimal F2 = 0.0094) │   │  (50 Alert Hard Cap)      │
+                               └──────────┬─────────────┘   └─────────────┬─────────────┘
+                                          │                               │
+                                          └───────────────┬───────────────┘
+                                                          ▼
+                               ┌────────────────────────────────────────────────────────┐
+                               │            3-Tier Surveillance Hierarchy               │
+                               │  Tier 1: Dual Corroboration (888 ML + 162 Promoted)    │
+                               │  Tier 2: ML Statistical Anomalies (Recall = ~95%)      │
+                               │  Tier 3: Uncorroborated Rule Detections (30 Alerts)    │
+                               └──────────────────────────┬─────────────────────────────┘
+                                                          │
+                               ┌──────────────────────────┴─────────────────────────────┐
+                               │       Incident Clustering Engine (Union-Find)          │
+                               │            25,683 Multi-Entity Cases                   │
+                               └──────────────────────────┬─────────────────────────────┘
+                                                          │
+                               ┌──────────────────────────┴─────────────────────────────┐
+                               │      FastAPI Serving Engine & SQLite Decision Store     │
+                               │  Sub-millisecond queries | SHA-256 Audit Trails        │
+                               └──────────────────────────┬─────────────────────────────┘
+                                                          │
+                               ┌──────────────────────────┴─────────────────────────────┐
+                               │       PRISM Surveillance Workstation (React 19)        │
+                               │  Dashboard | Alert Triage | Ego Graph | Case Audit     │
+                               └────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## Technical Pillars
+## 3. Benchmark Results & Verification
 
-1. **60% Machine Learning & Data Science**: Leakage-free feature engineering, temporal validation, class imbalance management, operational XGBoost (24 deployment-valid features, optimal F2-threshold = 0.009403), and SHAP-based local explainability. Note: Direction-Preserving Inductive GraphSAGE is an experimental research model and is NOT part of operational scoring.
-2. **25% AI & Generative AI**: Evidence-grounded investigator assistance with deterministic template generation anchored strictly to verified IDs, and Human-in-the-Loop approval workflows.
-3. **15% Graph Analytics**: In-memory NetworkX directed graph analysis (FalkorDB integration deferred), temporal-causal fund-flow tracing, cyclic round-tripping, and shared-identifier collusion detection.
+All figures reflect the frozen operational champion pipeline evaluated on the held-out test partition.
+
+### A. Operational Model vs. Experimental Research Prototype
+
+| Model Identifier | Architecture | Operational Status | Val AUPRC | Val ROC-AUC | Test AUPRC | Test ROC-AUC | Test Recall | Test Precision | Test $F_2$ |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **`prism_xgb_notype_seed0`** | **XGBoost (24 Features)** | **Operational Champion** | **0.3242** | **0.8057** | **0.3473** | **0.8143** | **89.68%** | **19.81%** | **0.5259** |
+| `graphsage_v2_best_model` | Direction-Preserving GNN | Experimental Prototype | 0.1736 | 0.7719 | 0.1983 | 0.7766 | N/A | N/A | N/A |
+
+> [!NOTE]
+> **Operational Designation**: `prism_xgb_notype_seed0.pkl` was selected because it is trained and evaluated strictly on 24 deployment-valid features with zero entity-type look-ahead leakage, sub-millisecond CPU inference, and 100% deterministic prediction outputs. GraphSAGE v2 is an experimental research model and is **strictly excluded from operational scoring**.
+
+### B. Regulatory Typology Rule Detectors
+
+Each heuristic detector runs over the in-memory directed transaction multigraph. Detectors are subject to an operational safety cap of 50 alerts per batch run to prevent queue flooding.
+
+| Typology Detector | Direct Alerts Emitted | Candidates Before Cap | Configured Cap | Candidate Selection Order | Operational Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Circular Transaction** | 50 | 250 | 50 | First found in graph order | Active (Capped) |
+| **Rapid Layering** | 18 | 50 | 50 | First found in graph order | Active (Uncapped) |
+| **Smurfing / Structuring** | 24 | 24 | 50 | First found in graph order | Active (Uncapped) |
+| **Shell Company Funnel** | 50 | 57 | 50 | First found in graph order | Active (Capped) |
+| **Dormant Activation** | 50 | 1,998 | 50 | First found in sender order | Active (Capped) |
+
+> [!IMPORTANT]
+> **Prevalence Caveat**: Rule detector counts reflect heuristic filter triggers under bounded operational caps; they do **not** represent true empirical crime prevalence.
+
+### C. Confidence Tier Hierarchy & Corroboration Breakdown
+
+Across the 18-day benchmark, PRISM generated **39,036 total alerts** across 25,683 clustered incidents:
+- **Tier 1 (Dual Corroboration)**: **1,050 alerts**.
+  - **888 model alerts** corroborated by at least one typology rule on a shared entity.
+  - **162 rule alerts** promoted directly into Tier 1 due to high structural confidence.
+  - *Note on multi-rule agreement*: The 888 ML alerts corroborate 1,021 rule instances across the 5 typologies; exactly **133 model alerts** are corroborated by more than one typology rule ($1,021 - 888 = 133$). Corroboration is established by **shared entity**, not necessarily by the same individual transaction.
+- **Tier 2 (ML Anomaly Only)**: **37,956 alerts**. Anomaly probabilities clearing the recall-calibrated threshold of `0.009403` (calibrated on validation data to capture ~95% of fraud, accepting ~11.5% validation precision).
+- **Tier 3 (Rule Typology Only)**: **30 alerts**. Deterministic heuristic rule detections uncorroborated by ML, preserved to prevent silent omission of known laundering mechanics.
 
 ---
 
-## Documentation
+## 4. Test Suite Inventory
 
-Detailed specifications and architectural blueprints:
-- [Technology Stack Lock](docs/TECH_STACK_LOCK.md)
-- [Complete RUDRA Study](docs/reference-analysis/RUDRA_COMPLETE_STUDY.md)
-- [PRISM Product Requirements](docs/PRISM_PRODUCT_REQUIREMENTS.md)
-- [RUDRA vs PRISM Differentiation](docs/reference-analysis/RUDRA_VS_PRISM.md)
-- [Data Inventory](docs/reference-analysis/DATA_INVENTORY.md)
-- [PRISM System Architecture](docs/architecture/PRISM_ARCHITECTURE.md)
-- [Implementation Roadmap](docs/IMPLEMENTATION_ROADMAP.md)
+The platform is guarded by a comprehensive 3-tier testing harness:
+
+| Test Area | Scope | Test File | Test Count | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| **Data Leakage & Priors** | Option B decoupling, torch-free priors, unknown cold-start handling | `tests/test_issue_019_regression.py` | 14 | **PASS** |
+| **ML Model Integrity** | XGBoost training, serialization, evaluation metrics, CPU determinism | `tests/test_models.py` | 11 | **PASS** |
+| **Pipeline Runner** | End-to-end pipeline execution, feature alignment, output schema | `tests/test_pipelines.py` | 9 | **PASS** |
+| **GNN Architecture** | Inductive dataset splitting, PyG snapshot construction, GraphSAGE v2 | `tests/test_gnn_dataset.py`, `tests/test_graphsage.py` | 10 | **PASS** |
+| **FastAPI Backend** | 16 route handlers, pagination, filters, TreeSHAP, audit logging | `tests/test_backend_api.py` | 14 | **PASS** |
+| **End-to-End Smoke** | Macro summary parity, test-partition alert, ego graph, isolated audit | `scripts/smoke_demo.py` | 7 Stages | **PASS** |
+
+### Running the Test Suite
+```powershell
+# 1. Run all unit and regression tests
+python -m pytest tests/test_backend_api.py tests/test_issue_019_regression.py -v
+
+# 2. Run the end-to-end smoke verification
+python scripts/smoke_demo.py
+```
+
+---
+
+## 5. Quick-Start Guide (Windows Local Demonstration)
+
+### Prerequisites
+- **Python 3.10+** (64-bit) with `pip`
+- **Node.js 18+** with `npm`
+- **Google Chrome** or **Microsoft Edge** (for automated UI verification)
+
+### Step 1: Install Dependencies
+```powershell
+# Clone or navigate to PRISM root
+cd PRISM
+
+# Install Python requirements
+pip install -r requirements.txt
+
+# Install frontend dependencies
+cd frontend
+npm install
+cd ..
+```
+
+### Step 2: Verify Prerequisites
+```powershell
+python scripts/check_demo_prereqs.py
+```
+
+### Step 3: Launch Demonstration Environment
+```powershell
+# Start FastAPI backend (port 8000) and React frontend (port 5173)
+./start_demo.ps1
+```
+
+Once running, access:
+- **Surveillance Workstation UI**: [http://localhost:5173](http://localhost:5173)
+- **Interactive REST API Documentation**: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+- **Service Health Endpoint**: [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health)
+
+### Step 4: Run Smoke Test & Reset
+```powershell
+# In a separate terminal, execute end-to-end smoke verification
+python scripts/smoke_demo.py
+
+# To reset analyst audit database before a live presentation
+./reset_audit_log.ps1
+
+# To cleanly shut down all services
+./stop_demo.ps1
+```
+
+---
+
+## 6. Demonstration Walkthrough
+
+For a step-by-step 5-minute compliance demonstration script using verified live IDs (`ALERT_ML_00001`, `INC-0001`, `150240-812D22980`), see:
+📄 **[`docs/DEMO_WALKTHROUGH.md`](docs/DEMO_WALKTHROUGH.md)**
+
+High-resolution screenshots for 1440px desktop and 390px mobile viewports are archived in:
+📁 **[`docs/screenshots/`](docs/screenshots/)**
+
+---
+
+## 7. Known Limitations & Methodological Constraints
+
+1. **Prevalence Shift Dependency**: Benchmark fraud prevalence rises chronologically from 4.14% in Training to 4.91% in Validation and 10.27% in Test. Consequently, test precision (19.81%) is higher than validation precision (11.55%). On raw production rails where base fraud rates approximate ~0.1%, precision will be substantially lower.
+2. **GraphSAGE v2 Metric Drift**: While GraphSAGE v2 inference with fixed weights and seeds executes deterministically, recomputed metrics exhibit minor run-to-run drift ($\Delta \approx 0.001 - 0.003$). This variance is documented as an unexplained limitation under investigation; GraphSAGE v2 is strictly segregated as an experimental prototype.
+3. **Synthetic Data Provenance**: Derived from the IBM AML synthetic dataset benchmark. Synthetic generators produce predictable topology that does not fully exhibit real-world adversarial obfuscation or cross-border jurisdictional friction.
+4. **TreeSHAP Interpretability**: SHAP attribution values reflect conditional tree attributions on historical training distributions; they do not establish causation or physical intent.
+
+---
+
+## 8. Deferred Capabilities & Architectural Decisions
+
+To preserve sub-millisecond query performance, determinism, and strict regulatory auditability, the following capabilities were deliberately deferred:
+
+| Deferred Component | Architecture Substituted | Regulatory / Technical Justification |
+| :--- | :--- | :--- |
+| **Distributed FalkorDB / Neo4j** | In-memory NetworkX directed multigraph | Avoids external database latency and connection overhead during local review; subgraphs render in <5ms. |
+| **Kafka Streaming Ingestion** | Vectorized chronological batch ingestion | Enables deterministic evaluation across fixed temporal partitions without race conditions or ingestion jitter. |
+| **Real-Time GNN Embeddings** | Frozen 24-feature XGBoost champion | GraphSAGE edge MLPs incur higher inference latency and exhibit minor metric variance; XGBoost is faster and 100% deterministic. |
+| **Automated SAR Filing** | Human-in-the-Loop decision logging | Automated filing violates regulatory compliance policies; human analyst review is mandatory. |
+| **Unconstrained LLM Narratives** | Grounded deterministic template summaries | Eliminates LLM hallucination risks in compliance documentation; narrative templates anchor strictly to verified IDs. |
+
+---
+
+## 9. Compliance Policy & Legal Non-Guilt Language
+
+PRISM strictly complies with regulatory guidelines governing the non-prejudicial treatment of financial actors:
+
+> [!CAUTION]
+> **Mandatory Non-Guilt Standard**: All system narratives, explanations, and visual interfaces are strictly bounded to non-prejudicial terminology.
+> - **Approved Terminology**: *"suspicious transaction indicator"*, *"elevated anomaly score"*, *"corroborated typology"*, *"requires analyst review"*, *"escalated for compliance investigation"*.
+> - **Prohibited Terminology**: The platform programmatically forbids the terms `"guilty"`, `"criminal"`, `"convicted"`, and `"proven"`.
+> - Every narrative summary and explanation carries the mandatory disclaimer:  
+>   `"Requires analyst review. Predictive correlations do not constitute causal proof of unlawful activity."`
+
+---
+
+## 10. Preserved Baseline Artifact Hashes (SHA-256)
+
+PRISM enforces cryptographic defensibility by continuously verifying that core model artifacts and evaluation benchmarks remain bitwise identical to verified baselines:
+
+```text
+data/models/prism_best_model.pkl:          d4512bdfeff2fffab937e8f49cbf46bcee8b27fb91dff53fcb89a2b480ee2148
+data/models/prism_best_model_metrics.json:  acaf123cb6c8c5fbcd74779f5d18cbcc07064ed23aa67b077ef6657b9a9021a0
+data/models/graphsage_best_model.pt:        43034cf77c53c092897edaece2ae54c55ecbc5383f78268340b0bfac72300df5
+data/models/graphsage_metrics.json:         20f34c760138d6937602f2771610b6060110fa795e41260aac920e229d21c6f2
+data/models/graphsage_v2_best_model.pt:     f3ae2e1a6b1bf81874ef800785944922420752093381f7e5c2d63b8cce27029f
+data/models/graphsage_v2_metrics.json:      8d5458b15fbedc462386ff7070b4695c087727c63ca5dc4c4527814b9d80f560
+data/models/graphsage_v2_scaler.json:       8402edb2ce6ee05c9b30da5708d0ded1ce05b1c0bfe89381a67fbaa2c54cc9ea
+```
