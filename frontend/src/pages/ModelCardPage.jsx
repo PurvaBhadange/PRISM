@@ -148,6 +148,14 @@ export default function ModelCardPage() {
             <div className="text-slate-600">The rule detectors are capped; their counts are not prevalence. {governance_limits.rule_caps || 'Rule alerts serve as contextual signals, not independent legal proof.'}</div>
           </div>
           <div className="p-3 bg-slate-50 rounded space-y-1">
+            <div className="font-semibold text-slate-900">Rapid Layering Search Limit</div>
+            <div className="text-slate-600">This detector inspects only part of the graph; its counts are not prevalence. Evaluates paths from the first 500 dual-degree nodes in graph order out of 24,336 eligible nodes.</div>
+          </div>
+          <div className="p-3 bg-slate-50 rounded space-y-1">
+            <div className="font-semibold text-slate-900">Circular Transaction Search Limit</div>
+            <div className="text-slate-600">This detector inspects only part of the graph; its counts are not prevalence. Search is restricted to SCCs between 3 and 150 nodes (excluding 118,629 SCCs) and halts at 50 emitted alerts after examining 183 cycles.</div>
+          </div>
+          <div className="p-3 bg-slate-50 rounded space-y-1">
             <div className="font-semibold text-slate-900">Tier 1 Corroboration Caveat</div>
             <div className="text-slate-600">Tier 1 corroboration is entity-level (shared account) and weaker than edge-level topological agreement. Corroboration is by shared entity, not by the same transaction.</div>
           </div>

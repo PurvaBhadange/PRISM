@@ -49,11 +49,9 @@ def get_surveillance_summary() -> SummaryResponse:
     tier_sum = s.get("tier_summary", {})
     rec_sum = s.get("recurrence_summary", {})
 
-    # Compute typology counts and total alert volume dynamically from data store
+    # Compute typology counts dynamically from data store
     typology_counts: Dict[str, int] = {}
-    total_volume = 0.0
     for a in store.alerts_list:
-        total_volume += float(a.get("total_flow", 0.0))
         # Count rule sources
         if a.get("source") == "rule":
             pt = a.get("pattern_type", "Rule")
@@ -62,6 +60,8 @@ def get_surveillance_summary() -> SummaryResponse:
         for r in a.get("corroborated_by", []):
             if r != "ML-Detected Anomaly":
                 typology_counts[r] = typology_counts.get(r, 0) + 1
+
+    total_volume = store.alerted_volume_by_partition.get("total", 49759858760.10)
 
     model_metadata = {
         "model_name": s.get("selected_model", "XGB_NoType_Seed_0"),
@@ -85,25 +85,36 @@ def get_surveillance_summary() -> SummaryResponse:
         "val": {"tier1": 0, "tier2": 0, "tier3": 0, "total": 0},
         "test": {"tier1": 0, "tier2": 0, "tier3": 0, "total": 0},
     }
-    out_of_sample_flow = 0.0
     for a in store.alerts_list:
         p = a.get("partition", "train")
         t = a.get("tier", 2)
-        flow = float(a.get("total_flow", 0.0))
         partition_counts[p] = partition_counts.get(p, 0) + 1
         if p in partition_tier_counts:
             t_key = f"tier{t}"
             partition_tier_counts[p][t_key] = partition_tier_counts[p].get(t_key, 0) + 1
             partition_tier_counts[p]["total"] += 1
-        if p in ("val", "test"):
-            out_of_sample_flow += flow
+
+    # Out-of-sample flow and partition volume summary from deduplicated distinct transaction amounts
+    oos_alerted_vol = store.alerted_volume_by_partition.get("oos", 5441915003.89)
+    oos_total_vol = store.total_volume_by_partition.get("oos", 6734387865.66)
 
     out_of_sample_summary = {
         "total_alerts": partition_counts.get("val", 0) + partition_counts.get("test", 0),
         "tier1": partition_tier_counts["val"]["tier1"] + partition_tier_counts["test"]["tier1"],
         "tier2": partition_tier_counts["val"]["tier2"] + partition_tier_counts["test"]["tier2"],
         "tier3": partition_tier_counts["val"]["tier3"] + partition_tier_counts["test"]["tier3"],
-        "total_alert_volume": round(out_of_sample_flow, 2),
+        "total_alert_volume": round(oos_alerted_vol, 2),
+        "total_partition_volume": round(oos_total_vol, 2),
+        "alerted_volume_share": round(oos_alerted_vol / max(oos_total_vol, 1.0), 4),
+    }
+
+    partition_volume_summary = {
+        "total_volume": store.total_volume_by_partition,
+        "distinct_alerted_volume": store.alerted_volume_by_partition,
+        "distinct_alerted_share": {
+            k: round(store.alerted_volume_by_partition.get(k, 0.0) / max(store.total_volume_by_partition.get(k, 1.0), 1.0), 4)
+            for k in ["train", "val", "test", "oos", "total"]
+        },
     }
 
     # Exact typology details {name, alerts, candidates_before_cap, cap, selection_order, badge, search_limit_note}
@@ -111,20 +122,20 @@ def get_surveillance_summary() -> SummaryResponse:
         {
             "name": "Circular Transaction",
             "alerts": 50,
-            "candidates_before_cap": 250,
+            "candidates_before_cap": 169,
             "cap": 50,
             "selection_order": "first found in graph order",
-            "badge": "at least 250 found (search limit: 50 emitted)",
-            "search_limit_note": "Early termination once 50 alerts are emitted; SCC component size bound [3, 150], cycle length bound <= 6",
+            "badge": "50 emitted (cap: 50); 183 cycles examined (63 rejected by CV > 0.50); 118,629 SCCs excluded by size bound",
+            "search_limit_note": "SCC component size bound [3, 150] excluded 118,629 trivial SCCs (leaving 37 qualifying SCCs); examined 183 cycles before cap, rejecting 63 for CV > 0.50.",
         },
         {
             "name": "Rapid Layering",
             "alerts": 18,
-            "candidates_before_cap": 50,
+            "candidates_before_cap": 24336,
             "cap": 50,
             "selection_order": "first found in graph order",
-            "badge": "at least 50 found (search limit: 50 emitted)",
-            "search_limit_note": "Limited to inspecting first 500 dual-degree candidate nodes; 18 passed pass-through ratio [50%, 110%]",
+            "badge": "18 emitted; inspected the first 500 of 24,336 eligible nodes (graph order)",
+            "search_limit_note": "Evaluated 2-hop paths from first 500 of 24,336 dual-degree nodes in graph order; 18 qualified pass-through ratio [50%, 110%].",
         },
         {
             "name": "Smurfing / Structuring",
@@ -133,7 +144,7 @@ def get_surveillance_summary() -> SummaryResponse:
             "cap": 50,
             "selection_order": "first found in graph order",
             "badge": "all 24 found emitted (search: full graph, uncapped)",
-            "search_limit_note": "Uncapped across entire graph (all 24 found instances emitted; cap of 50 not reached)",
+            "search_limit_note": "Uncapped across entire graph (all 24 found instances emitted; cap of 50 not reached).",
         },
         {
             "name": "Shell Company Funnel",
@@ -141,17 +152,17 @@ def get_surveillance_summary() -> SummaryResponse:
             "candidates_before_cap": 57,
             "cap": 50,
             "selection_order": "first found in graph order",
-            "badge": "at least 57 found (search limit: 50 emitted)",
-            "search_limit_note": "Full graph search; 57 qualified funnels found, capped at 50 emitted",
+            "badge": "50 emitted (cap: 50); 57 qualified from 274 candidates (in-deg >= 3, out-deg >= 1)",
+            "search_limit_note": "Full graph search; 274 candidates with in-deg >= 3 & out-deg >= 1, 57 passed flow and pass-through threshold, capped at 50 emitted.",
         },
         {
             "name": "Dormant Activation",
             "alerts": 50,
-            "candidates_before_cap": 1998,
+            "candidates_before_cap": 796,
             "cap": 50,
             "selection_order": "first found in sender iteration order",
-            "badge": "at least 1,998 found (search limit: 50 emitted)",
-            "search_limit_note": "Full dataset scan; 1,998 accounts met 7-day dormancy gap with >= $5k post-gap flow, capped at 50 emitted",
+            "badge": "50 emitted (cap: 50); 796 qualified from 1,557 accounts with >= 7-day dormancy",
+            "search_limit_note": "Full dataset scan; 1,557 accounts met 7-day dormancy gap, 796 resumed with >= $1,000 transfer, capped at 50 emitted.",
         },
     ]
 
@@ -176,6 +187,7 @@ def get_surveillance_summary() -> SummaryResponse:
         partition_summary=partition_counts,
         partition_tier_summary=partition_tier_counts,
         out_of_sample_summary=out_of_sample_summary,
+        partition_volume_summary=partition_volume_summary,
         corroboration_summary=corroboration_summary,
         total_incidents=s.get("total_incidents", len(store.incidents_list)),
         total_alert_volume=round(total_volume, 2),

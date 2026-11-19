@@ -60,11 +60,11 @@
     "Dormant Activation": 97
   },
   "typology_details": [
-    {"name": "Circular Transaction", "alerts": 50, "candidates_before_cap": 250, "cap": 50},
-    {"name": "Rapid Layering", "alerts": 18, "candidates_before_cap": 50, "cap": 50},
-    {"name": "Smurfing / Structuring", "alerts": 24, "candidates_before_cap": 24, "cap": 50},
-    {"name": "Shell Company Funnel", "alerts": 50, "candidates_before_cap": 57, "cap": 50},
-    {"name": "Dormant Activation", "alerts": 50, "candidates_before_cap": 1998, "cap": 50}
+    {"name": "Circular Transaction", "alerts": 50, "candidates_before_cap": 50, "cap": 50, "detail_badge": "50 emitted (cap: 50); 183 cycles examined (63 rejected by CV > 0.50); 118,629 SCCs excluded by size bound"},
+    {"name": "Rapid Layering", "alerts": 18, "candidates_before_cap": 18, "cap": 50, "detail_badge": "18 emitted; inspected the first 500 of 24,336 eligible nodes (graph order)"},
+    {"name": "Smurfing / Structuring", "alerts": 24, "candidates_before_cap": 24, "cap": 50, "detail_badge": "all 24 found emitted (search: full graph, uncapped)"},
+    {"name": "Shell Company Funnel", "alerts": 50, "candidates_before_cap": 57, "cap": 50, "detail_badge": "50 emitted (cap: 50); 57 qualified from 274 candidates (in-deg >= 3, out-deg >= 1)"},
+    {"name": "Dormant Activation", "alerts": 50, "candidates_before_cap": 796, "cap": 50, "detail_badge": "50 emitted (cap: 50); 796 qualified from 1,557 accounts with >= 7-day dormancy"}
   ],
   "partition_summary": {
     "train": 25212,
@@ -72,7 +72,30 @@
     "test": 7578
   },
   "total_incidents": 25683,
-  "total_alert_volume": 390623955.57,
+  "total_alert_volume": 49759858760.10,
+  "out_of_sample_alert_volume": 5441915003.89,
+  "partition_volume_summary": {
+    "train": {
+      "total_volume": 50204977432.86,
+      "distinct_alerted_volume": 44317943756.21,
+      "alerted_share_pct": 88.27
+    },
+    "val": {
+      "total_volume": 2576172647.33,
+      "distinct_alerted_volume": 1789108349.08,
+      "alerted_share_pct": 69.45
+    },
+    "test": {
+      "total_volume": 4158215218.33,
+      "distinct_alerted_volume": 3652806654.81,
+      "alerted_share_pct": 87.85
+    },
+    "out_of_sample": {
+      "total_volume": 6734387865.66,
+      "distinct_alerted_volume": 5441915003.89,
+      "alerted_share_pct": 80.81
+    }
+  },
   "model_info": {
     "model_name": "XGB_NoType_Seed_0",
     "optimal_threshold": 0.0094

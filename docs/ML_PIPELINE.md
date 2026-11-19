@@ -44,7 +44,7 @@ flowchart TD
 ## 2. Ingestion and Preprocessing
 
 The preprocessing module preserves raw input records while applying four essential transformations:
-1. **Currency Normalization**: Converts all non-USD amounts to USD using locked reference exchange rates (`FX_USD`). Warns when unsupported currency codes are encountered and falls back to a 1.0 parity rate.
+1. **Currency Normalization**: Converts all non-USD amounts to USD using static conversion factors from the reference configuration (`FX_USD`). Warns when unsupported currency codes are encountered and falls back to a 1.0 parity rate.
 2. **Zero-Variance Column Pruning**: Automatically drops columns with zero variance across the dataset (`purpose_code`, `sender_product`, `receiver_product`) to prevent matrix singularity and eliminate redundant inputs.
 3. **Target Leakage Quarantine**: Permanently quarantines `fraud_pattern` and `fraud_case_id`. As proven in empirical audits, both columns have a 100% 1-to-1 correlation with the label `is_fraud` and represent ground-truth contamination.
 4. **Chronological Sorting**: Enforces monotonic ascending sorting by transaction timestamp (`pd.to_datetime(timestamp)`).

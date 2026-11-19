@@ -39,6 +39,7 @@ class SummaryResponse(BaseModel):
     partition_summary: Dict[str, int] = Field(default_factory=dict)
     partition_tier_summary: Dict[str, Dict[str, int]] = Field(default_factory=dict)
     out_of_sample_summary: Dict[str, Any] = Field(default_factory=dict)
+    partition_volume_summary: Dict[str, Any] = Field(default_factory=dict)
     corroboration_summary: Dict[str, Any] = Field(default_factory=dict)
     total_incidents: int
     total_alert_volume: float = 0.0

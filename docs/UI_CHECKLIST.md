@@ -82,3 +82,19 @@
 ## 4. Responsive & Ergonomic Verification
 - [x] Tested down to 390px mobile viewport: navigation stacks cleanly, tables scroll horizontally without breaking layout.
 - [x] High contrast ratios: black text on white/slate surfaces; dark gray badges; red badges with dark borders.
+
+---
+
+## 5. WCAG 2.1 Contrast Ratio Verification (Stage 6 Empirical Audit)
+
+Calculated using standard relative luminance formula $L = 0.2126 R + 0.7152 G + 0.0722 B$ and contrast ratio $(L_1 + 0.05) / (L_2 + 0.05)$:
+
+| Element / Color | Foreground | Background | Contrast Ratio | WCAG Compliance | Notes |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Primary Text** | `#0f172a` (Slate-900) | `#ffffff` (White) | **17.85 : 1** | **Pass (AAA)** | Default headings and body text |
+| **Secondary Text** | `#475569` (Slate-600) | `#ffffff` (White) | **7.58 : 1** | **Pass (AAA)** | Metadata, sub-captions, timestamps |
+| **Accent Red** | `#b91c1c` (Red-700) | `#ffffff` (White) | **6.47 : 1** | **Pass (AA)** | Critical risk flags, Tier 1 badges |
+| **Amber Callout (Base)** | `#78350f` (Amber-900) | `#fffbeb` (Amber-50) | **8.75 : 1** | **Pass (AAA)** | Queue triage callout box text |
+| **Amber Callout (Deep)** | `#451a03` (Amber-950) | `#fffbeb` (Amber-50) | **14.44 : 1** | **Pass (AAA)** | Queue triage callout bold highlights |
+
+All critical text and alert indicators achieve WCAG AA compliance (minimum 4.5:1), with primary, secondary, and amber callout text exceeding WCAG AAA (7.0:1).

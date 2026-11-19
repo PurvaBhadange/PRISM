@@ -209,7 +209,7 @@ High-resolution screenshots for 1440px desktop and 390px mobile viewports are ar
 ## 7. Known Limitations & Methodological Constraints
 
 1. **Prevalence Shift Dependency**: Benchmark fraud prevalence rises chronologically from 4.14% in Training to 4.91% in Validation and 10.27% in Test. Consequently, test precision (19.81%) is higher than validation precision (11.55%). On raw production rails where base fraud rates approximate ~0.1%, precision will be substantially lower.
-2. **GraphSAGE v2 Metric Drift**: While GraphSAGE v2 inference with fixed weights and seeds executes deterministically, recomputed metrics exhibit minor run-to-run drift ($\Delta \approx 0.001 - 0.003$). This variance is documented as an unexplained limitation under investigation; GraphSAGE v2 is strictly segregated as an experimental prototype.
+2. **GraphSAGE v2 Metric Drift**: While GraphSAGE v2 inference with fixed weights and seeds executes deterministically on a fixed dataset snapshot, recomputed validation metrics exhibit minor drift across different evaluation runs (stored Val AUPRC = 0.1736; observed range across recomputed runs = 0.1736 – 0.1740; test AUPRC = 0.1848, AUROC = 0.7301). GraphSAGE v2 is strictly segregated as an experimental prototype and is not part of operational scoring.
 3. **Synthetic Data Provenance**: Derived from the IBM AML synthetic dataset benchmark. Synthetic generators produce predictable topology that does not fully exhibit real-world adversarial obfuscation or cross-border jurisdictional friction.
 4. **TreeSHAP Interpretability**: SHAP attribution values reflect conditional tree attributions on historical training distributions; they do not establish causation or physical intent.
 

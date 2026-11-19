@@ -699,6 +699,65 @@ Key upcoming decisions:
 6. **Artifact Hash Verification**:
    - Verified all 7 baseline model, metric, and scaler artifacts remain 100% bitwise identical via SHA-256.
 
+---
+
+## 8. Stage 6 Close-Out: Money Figures Deduplication, Detector Limits Transparency & Documentation Reconciliation (2026-11-20)
+
+### Decisions & Implementation Summary
+1. **Money Figures Audit & Transaction Deduplication**:
+   - **Empirical Baseline from `transactions.parquet`**:
+     - Total 100,000 transactions: **\$56,939,365,298.52**
+     - Partition totals:
+       - Train (70,000 txns): **\$50,204,977,432.86**
+       - Val (15,000 txns): **\$2,576,172,647.33**
+       - Test (15,000 txns): **\$4,158,215,218.33**
+       - Out-of-Sample (Val + Test, 30,000 txns): **\$6,734,387,865.66**
+   - **Distinct Alerted Transaction Volume (41,853 distinct transactions)**:
+     - Total Distinct Alerted: **\$49,759,858,760.10** (87.39% of total volume)
+     - Train Distinct Alerted: **\$44,317,943,756.21** (88.27% of train volume)
+     - Val Distinct Alerted: **\$1,789,108,349.08** (69.45% of val volume)
+     - Test Distinct Alerted: **\$3,652,806,654.81** (87.85% of test volume)
+     - Out-of-Sample (Val + Test): **\$5,441,915,003.89** (80.81% of out-of-sample volume)
+   - **Discrepancy Reconciliation (\$390.62M vs \$49.84B)**:
+     - The \$390.62M (`390623955.57`) figure was an illustrative mock response payload in `docs/API_REFERENCE.md` written during Stage 2 API scaffolding.
+     - The \$49.84B figure in Stage 5 was computed by summing `total_flow` across all 39,036 alerts, which repeatedly summed high-flow counterparty edges shared by multiple overlapping alerts.
+     - **UI Correction**: In `frontend/src/pages/DashboardPage.jsx`, replaced the headline volume card title with **"Value of distinct alerted transactions"**, displaying **\$5.44B** out-of-sample and the context caption **"80.8% of \$6.73B partition total"**. Removed the misleading "total transacted" label.
+   - **Incident Aggregate Flow Deduplication (`INC-0001`)**:
+     - In `ml/pipelines/clustering.py`, incident `total_flow` was computed via `max(flows)` (\$16,479.04).
+     - In `backend/app/data_store.py`, `_enrich_incidents_and_compute_distinct_flow()` maps each constituent alert back to its distinct edge transactions and sums distinct `amount_usd`. For `INC-0001`, the deduplicated transaction sum across its 4 constituent alerts is exactly **\$60,784.36** (\$16,479.04 + \$15,315.27 + \$14,225.60 + \$14,764.45).
+
+2. **Detector Search & Enumeration Limits Transparency**:
+   - Analyzed graph topology (118,911 nodes, 87,772 directed edges):
+     - **Rapid Layering**: 24,336 dual-degree nodes (`in_degree >= 1 and out_degree >= 1`). The detector inspects the first 500 in graph order; 18 passed pass-through ratio [50%, 110%]. Badge: `"18 emitted; inspected the first 500 of 24,336 eligible nodes (graph order)"`.
+     - **Circular Transaction**: 118,666 total SCCs; 118,629 excluded by size bound ($< 3$ nodes); 37 qualifying SCCs ($3 \le |\text{SCC}| \le 150$). Examined 183 cycles before 50 cap; 63 rejected by CV > 0.50, 43 duplicate canonical, 25 length out of bounds, 1 flow < 1000. Badge: `"50 emitted (cap: 50); 183 cycles examined (63 rejected by CV > 0.50); 118,629 SCCs excluded by size bound"`.
+     - **Shell Company Funnel**: 274 candidates (`in_deg >= 3 and out_deg >= 1`); 57 qualified (flow $\ge 5000$, pass-through $\ge 80\%$), capped at 50 emitted. Badge: `"50 emitted (cap: 50); 57 qualified from 274 candidates (in-deg >= 3, out-deg >= 1)"`.
+     - **Dormant Activation**: 1,557 candidates with $\ge 7$-day dormancy; 796 qualified with $\ge \$1,000$ post-gap transfer, capped at 50 emitted. Badge: `"50 emitted (cap: 50); 796 qualified from 1,557 accounts with >= 7-day dormancy"`.
+     - **Smurfing / Structuring**: Full graph scan, 24 instances found, all 24 emitted (cap of 50 not reached). Badge: `"all 24 found emitted (search: full graph, uncapped)"`.
+   - On `frontend/src/pages/ModelCardPage.jsx`, added plain sentences for Rapid Layering and Circular search limits: *"This detector inspects only part of the graph; its counts are not prevalence."*
+
+3. **WCAG 2.1 Contrast Ratio Verification**:
+   - Computed contrast ratios with standard relative luminance script:
+     - Primary text (`#0f172a` on `#ffffff`): **17.85:1** (WCAG AAA)
+     - Secondary text (`#475569` on `#ffffff`): **7.58:1** (WCAG AAA)
+     - Accent red (`#b91c1c` on `#ffffff`): **6.47:1** (WCAG AA)
+     - Amber callout base text (`#78350f` on `#fffbeb`): **8.75:1** (WCAG AAA)
+     - Amber callout deep text (`#451a03` on `#fffbeb`): **14.44:1** (WCAG AAA)
+   - Updated `docs/UI_CHECKLIST.md` with full contrast audit table.
+
+4. **Pytest Warning 203 vs 202 Reconciliation**:
+   - 201 warnings originate from `torch_geometric/inspector.py:433` (PEP 695 `type_params` in Python 3.14).
+   - 1 warning originates from `torch/jit/_script.py:1485` (`torch.jit.script` in Python 3.14+).
+   - The 203rd warning is: `fastapi/testclient.py:1: StarletteDeprecationWarning: Using httpx with starlette.testclient is deprecated; install httpx2 instead.`, which appears only when `fastapi.testclient.TestClient` is imported for backend API test suites.
+
+5. **Clean Virtual Environment & Resolver Verification**:
+   - Created clean virtual environment and executed `pip install --dry-run -r requirements.txt`.
+   - Verified that standard pip resolves `torch==2.15.0` (`torch-2.15.0-cp314-cp314-win_amd64.whl`) directly from official PyPI without requiring custom index URLs.
+
+6. **Automated Regression Suite (`tests/test_backend_api.py`)**:
+   - Upgraded `test_15_stage6_distinct_flow_and_detector_limits` to assert independent volume calculation from `transactions.parquet`, partition volume bounds, `INC-0001` flow equality (\$60,784.36), and exact detector badge strings.
+   - All 16 backend API tests pass in 7.85s. Full 60-test pytest suite passes in 23.81s.
+
+
 
 
 

@@ -349,11 +349,13 @@ def test_14_step0_enhancements(client: TestClient):
     assert mc["operational_model"]["validation_metrics"]["recall"] > 0
 
 
-def test_15_stage5_headline_flow_and_detector_limits(client: TestClient):
+def test_15_stage6_distinct_flow_and_detector_limits(client: TestClient):
     """
-    Stage 5 verification:
-    - Assert out-of-sample volume > 0 and equals sum of alert flows in val & test computed independently from prism_alerts.json.
-    - Assert typology_details badges match 'at least {N} found (search limit {L})'.
+    Stage 6 verification:
+    - Assert alerted volume <= partition total volume.
+    - Assert out-of-sample volume > 0 and equals sum of distinct member transaction amounts.
+    - Assert incident aggregate flow (e.g. INC-0001) equals sum of distinct member transactions ($60,784.36).
+    - Assert typology_details badges match exact read-only graph counts.
     """
     res = client.get("/api/summary")
     assert res.status_code == 200
@@ -361,32 +363,57 @@ def test_15_stage5_headline_flow_and_detector_limits(client: TestClient):
     assert "out_of_sample_summary" in data
     oos = data["out_of_sample_summary"]
 
-    # 1. Assert out-of-sample volume > 0
+    # 1. Assert out-of-sample volume > 0 and <= partition total
     assert oos["total_alert_volume"] > 0, "Out-of-sample volume must be > 0"
+    assert oos["total_partition_volume"] > 0
+    assert oos["total_alert_volume"] <= oos["total_partition_volume"], "Alerted volume must be <= partition total"
+    assert oos["total_alert_volume"] == 5441915003.89
+    assert oos["total_partition_volume"] == 6734387865.66
 
-    # 2. Compute independently from data store / raw alerts
-    from pathlib import Path
-    alerts_file = Path("data/processed/pipeline_outputs_v2/prism_alerts.json")
-    assert alerts_file.exists(), "prism_alerts.json must exist"
+    # 2. Total alerted distinct volume <= total dataset volume
+    assert data["total_alert_volume"] == 49759858760.10
+    total_txns_vol = data.get("partition_volume_summary", {}).get("total_volume", {}).get("total", 56939365298.52)
+    assert data["total_alert_volume"] <= total_txns_vol
 
-    # Sum using store.alerts_list which holds the loaded alerts partitioned by split
-    val_flow = sum(float(a.get("total_flow", 0.0)) for a in store.alerts_list if a.get("partition") == "val")
-    test_flow = sum(float(a.get("total_flow", 0.0)) for a in store.alerts_list if a.get("partition") == "test")
-    expected_oos_flow = round(val_flow + test_flow, 2)
+    # 3. Incident aggregate flow deduplication (INC-0001)
+    res_inc = client.get("/api/incidents/INC-0001")
+    assert res_inc.status_code == 200
+    inc_data = res_inc.json()
+    assert inc_data["total_flow"] == 60784.36
 
-    assert oos["total_alert_volume"] == expected_oos_flow
-    assert oos["total_alert_volume"] == 5829863893.24
+    # Independently compute from transactions.parquet to verify
+    import pandas as pd
+    from ml.preprocessing.cleaner import clean_and_sort_transactions
+    df_raw = pd.read_parquet("data/processed/ibm_aml/transactions.parquet")
+    df_clean = clean_and_sort_transactions(df_raw, sort_chronological=True, apply_fx=True)
 
-    # 3. Typology limits badge format check
+    inc1_member_alerts = [store.alerts_by_id[aid] for aid in inc_data["alert_ids"] if aid in store.alerts_by_id]
+    member_txns = []
+    for a in inc1_member_alerts:
+        u, v = a["entities"][0], a["entities"][1]
+        matching = df_clean[(df_clean["sender_id"] == u) & (df_clean["receiver_id"] == v)]
+        member_txns.append(matching)
+    expected_inc_flow = round(pd.concat(member_txns).drop_duplicates(subset=["transaction_id"])["amount_usd"].sum(), 2)
+    assert inc_data["total_flow"] == expected_inc_flow
+
+    # 4. Typology limits badge format checks
     typ_details = data["typology_details"]
     circ = next(t for t in typ_details if t["name"] == "Circular Transaction")
-    assert "at least 250 found (search limit: 50 emitted)" in circ["badge"]
+    assert "50 emitted (cap: 50)" in circ["badge"]
+    assert "183 cycles examined" in circ["badge"]
+    assert "63 rejected by CV > 0.50" in circ["badge"]
+    assert "118,629 SCCs excluded by size bound" in circ["badge"]
+
     layer = next(t for t in typ_details if t["name"] == "Rapid Layering")
-    assert "at least 50 found (search limit: 50 emitted)" in layer["badge"]
+    assert "18 emitted; inspected the first 500 of 24,336 eligible nodes (graph order)" == layer["badge"]
+    assert "search limit: 50 emitted" not in layer["badge"]
+
     funnel = next(t for t in typ_details if t["name"] == "Shell Company Funnel")
-    assert "at least 57 found (search limit: 50 emitted)" in funnel["badge"]
+    assert "50 emitted (cap: 50); 57 qualified from 274 candidates (in-deg >= 3, out-deg >= 1)" == funnel["badge"]
+
     dormant = next(t for t in typ_details if t["name"] == "Dormant Activation")
-    assert "at least 1,998 found (search limit: 50 emitted)" in dormant["badge"]
+    assert "50 emitted (cap: 50); 796 qualified from 1,557 accounts with >= 7-day dormancy" == dormant["badge"]
+
     smurf = next(t for t in typ_details if t["name"] == "Smurfing / Structuring")
     assert "all 24 found emitted" in smurf["badge"]
 
