@@ -75,6 +75,10 @@ export default function DashboardPage() {
   const oosPartitionTotal = out_of_sample_summary.total_partition_volume || 6734387865.66;
   const oosAlertedSharePct = out_of_sample_summary.alerted_volume_share ? (out_of_sample_summary.alerted_volume_share * 100).toFixed(1) : '80.8';
 
+  const volSummary = summary.partition_volume_summary || {};
+  const t1OosFlow = volSummary.tier1_distinct_volume?.oos || 183674531.02;
+  const t1OosSharePct = volSummary.tier1_distinct_share?.oos ? (volSummary.tier1_distinct_share.oos * 100).toFixed(1) : '2.7';
+
   const formatFlow = (val) => {
     if (!val || isNaN(val)) return '$0.00';
     if (val >= 1e9) return `$${(val / 1e9).toFixed(2)}B`;
@@ -88,15 +92,16 @@ export default function DashboardPage() {
       <div>
         <h1 className="text-lg font-semibold text-slate-900">Surveillance Operational Overview</h1>
         <p className="text-xs text-slate-500 mt-0.5">
-          Laboratory benchmark evaluation (100,000 transactions across 18 days). Default view shows quarantined out-of-sample surveillance performance.
+          Laboratory benchmark evaluation (100,000 transactions across 18 days). Default view shows quarantined out-of-sample surveillance performance. Alerts are triage candidates. At {valPrecisionPct}% validation precision, most are expected to be benign.
         </p>
       </div>
 
       {/* Critical Queue Callout */}
       <div className="bg-amber-50/60 border border-amber-200/80 rounded-md p-3.5 text-xs text-amber-950 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
-          <span className="font-semibold text-amber-900">Queue Triage Notice:</span> Tier 2 contains{' '}
-          <strong className="font-semibold text-amber-950 font-mono">{tier_summary.tier2?.toLocaleString()} alerts</strong> because the operational model uses a recall-oriented threshold ({optimal_f2_threshold?.toFixed(4)}) calibrated on validation data to capture ~{valRecallPct}% of fraud, accepting ~{valPrecisionPct}% validation precision.
+          <span className="font-semibold text-amber-900">Queue Triage Notice:</span> Alerts are triage candidates. At{' '}
+          <strong className="font-semibold text-amber-950 font-mono">{valPrecisionPct}%</strong> validation precision, most are expected to be benign. Tier 2 contains{' '}
+          <strong className="font-semibold text-amber-950 font-mono">{tier_summary.tier2?.toLocaleString()} alerts</strong> because the operational model uses a recall-oriented threshold ({optimal_f2_threshold?.toFixed(4)}) calibrated on validation data to capture ~{valRecallPct}% of fraud.
         </div>
         <Link
           to="/alerts?tier=1"
@@ -124,9 +129,10 @@ export default function DashboardPage() {
           <div className="text-xs text-slate-400 mt-1 font-mono">{tier_summary.tier1?.toLocaleString()} total Tier 1 alerts</div>
         </div>
         <div className="bg-white border border-slate-200 rounded-md p-4">
-          <div className="text-xs font-medium text-slate-500">Value of distinct alerted transactions</div>
+          <div className="text-xs font-medium text-slate-500">Value of transactions on alerted edges</div>
           <div className="text-2xl font-bold font-mono text-slate-900 mt-1">{formatFlow(oosFlow)}</div>
           <div className="text-xs text-slate-500 mt-1 font-mono">{oosAlertedSharePct}% of {formatFlow(oosPartitionTotal)} partition total</div>
+          <div className="text-2xs text-slate-400 mt-1 font-mono">Tier 1 alone: {formatFlow(t1OosFlow)} ({t1OosSharePct}% of partition)</div>
         </div>
       </div>
 

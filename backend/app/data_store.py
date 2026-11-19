@@ -56,6 +56,7 @@ class PRISMDataStore:
         # Deduplicated distinct alerted volumes and partition totals
         self.distinct_alerted_txn_ids: Set[str] = set()
         self.alerted_volume_by_partition: Dict[str, float] = {}
+        self.tier1_volume_by_partition: Dict[str, float] = {}
         self.total_volume_by_partition: Dict[str, float] = {}
 
         self._decision_service: DecisionService = DecisionService(db_path=self.db_path)
@@ -265,7 +266,24 @@ class PRISMDataStore:
                 alerted_v["oos"] += amt
         self.alerted_volume_by_partition = {k: round(v, 2) for k, v in alerted_v.items()}
 
-        # 4. Deduplicate incident total_flow across constituent member transactions
+        # 4. Compute Tier 1 distinct alerted volume per partition
+        t1_txns: Dict[str, Tuple[float, str]] = {}
+        for a in self.alerts_list:
+            if a.get("tier") == 1:
+                ents = a.get("entities", [])
+                if len(ents) >= 2:
+                    for tid, amt, part in edge_txns.get((ents[0], ents[1]), []):
+                        t1_txns[tid] = (amt, part)
+
+        t1_v = {"train": 0.0, "val": 0.0, "test": 0.0, "oos": 0.0, "total": 0.0}
+        for tid, (amt, part) in t1_txns.items():
+            t1_v[part] += amt
+            t1_v["total"] += amt
+            if part in ("val", "test"):
+                t1_v["oos"] += amt
+        self.tier1_volume_by_partition = {k: round(v, 2) for k, v in t1_v.items()}
+
+        # 5. Deduplicate incident total_flow across constituent member transactions
         for inc in self.incidents_list:
             inc_txns: Dict[str, float] = {}
             for aid in inc.get("alert_ids", []):

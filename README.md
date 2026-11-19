@@ -92,13 +92,13 @@ All figures reflect the frozen operational champion pipeline evaluated on the he
 
 Each heuristic detector runs over the in-memory directed transaction multigraph. Detectors are subject to an operational safety cap of 50 alerts per batch run to prevent queue flooding.
 
-| Typology Detector | Direct Alerts Emitted | Candidates Before Cap | Configured Cap | Candidate Selection Order | Operational Status |
+| Typology Detector | Direct Alerts Emitted | Search Scope & Candidate Bounds | Configured Cap | Candidate Selection Order | Operational Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Circular Transaction** | 50 | 250 | 50 | First found in graph order | Active (Capped) |
-| **Rapid Layering** | 18 | 50 | 50 | First found in graph order | Active (Uncapped) |
-| **Smurfing / Structuring** | 24 | 24 | 50 | First found in graph order | Active (Uncapped) |
-| **Shell Company Funnel** | 50 | 57 | 50 | First found in graph order | Active (Capped) |
-| **Dormant Activation** | 50 | 1,998 | 50 | First found in sender order | Active (Capped) |
+| **Circular Transaction** | 50 | 183 cycles examined (118,629 SCCs excluded by size) | 50 | First found in graph order | Active (Capped) |
+| **Rapid Layering** | 18 | First 500 of 24,336 dual-degree nodes (50 met $1k floor) | 50 | First found in graph order | Active (Search-bounded: 18 of 50 qualified) |
+| **Smurfing / Structuring** | 24 | 24 found (122 candidates with >= 4 senders in $5k-$10k band) | 50 | Full graph scan (uncapped) | Active (Uncapped) |
+| **Shell Company Funnel** | 50 | 57 qualified from 274 candidates (in-deg >= 3, out-deg >= 1) | 50 | First found in graph order | Active (Capped) |
+| **Dormant Activation** | 50 | 389 qualified at >= $5k post-gap flow from 1,557 dormant accounts | 50 | First found in sender order | Active (Capped) |
 
 > [!IMPORTANT]
 > **Prevalence Caveat**: Rule detector counts reflect heuristic filter triggers under bounded operational caps; they do **not** represent true empirical crime prevalence.
@@ -125,7 +125,7 @@ The platform is guarded by a comprehensive 3-tier testing harness:
 | **ML Model Integrity** | XGBoost training, serialization, evaluation metrics, CPU determinism | `tests/test_models.py` | 11 | **PASS** |
 | **Pipeline Runner** | End-to-end pipeline execution, feature alignment, output schema | `tests/test_pipelines.py` | 9 | **PASS** |
 | **GNN Architecture** | Inductive dataset splitting, PyG snapshot construction, GraphSAGE v2 | `tests/test_gnn_dataset.py`, `tests/test_graphsage.py` | 10 | **PASS** |
-| **FastAPI Backend** | 16 route handlers, pagination, filters, TreeSHAP, audit logging | `tests/test_backend_api.py` | 14 | **PASS** |
+| **FastAPI Backend** | 16 route handlers, pagination, filters, TreeSHAP, audit logging | `tests/test_backend_api.py` | 16 | **PASS** |
 | **End-to-End Smoke** | Macro summary parity, test-partition alert, ego graph, isolated audit | `scripts/smoke_demo.py` | 7 Stages | **PASS** |
 
 ### Running the Test Suite
@@ -209,7 +209,7 @@ High-resolution screenshots for 1440px desktop and 390px mobile viewports are ar
 ## 7. Known Limitations & Methodological Constraints
 
 1. **Prevalence Shift Dependency**: Benchmark fraud prevalence rises chronologically from 4.14% in Training to 4.91% in Validation and 10.27% in Test. Consequently, test precision (19.81%) is higher than validation precision (11.55%). On raw production rails where base fraud rates approximate ~0.1%, precision will be substantially lower.
-2. **GraphSAGE v2 Metric Drift**: While GraphSAGE v2 inference with fixed weights and seeds executes deterministically on a fixed dataset snapshot, recomputed validation metrics exhibit minor drift across different evaluation runs (stored Val AUPRC = 0.1736; observed range across recomputed runs = 0.1736 – 0.1740; test AUPRC = 0.1848, AUROC = 0.7301). GraphSAGE v2 is strictly segregated as an experimental prototype and is not part of operational scoring.
+2. **GraphSAGE v2 Metric Variance**: GraphSAGE v2 exhibits minor run-to-run differences across evaluation runs (validation AUPRC: 0.1736 stored, 0.1740, 0.1764 observed; test AUPRC: 0.1848 stored, 0.1850, 0.1852 observed). These run-to-run differences are unexplained; GraphSAGE v2 is strictly segregated as an experimental prototype and is not part of operational scoring.
 3. **Synthetic Data Provenance**: Derived from the IBM AML synthetic dataset benchmark. Synthetic generators produce predictable topology that does not fully exhibit real-world adversarial obfuscation or cross-border jurisdictional friction.
 4. **TreeSHAP Interpretability**: SHAP attribution values reflect conditional tree attributions on historical training distributions; they do not establish causation or physical intent.
 

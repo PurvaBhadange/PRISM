@@ -405,17 +405,25 @@ def test_15_stage6_distinct_flow_and_detector_limits(client: TestClient):
     assert "118,629 SCCs excluded by size bound" in circ["badge"]
 
     layer = next(t for t in typ_details if t["name"] == "Rapid Layering")
-    assert "18 emitted; inspected the first 500 of 24,336 eligible nodes (graph order)" == layer["badge"]
+    assert "18 emitted; inspected first 500 of 24,336 eligible nodes" in layer["badge"]
+    assert "50 met $1k floor, 18 passed 50%-110% ratio" in layer["badge"]
     assert "search limit: 50 emitted" not in layer["badge"]
 
     funnel = next(t for t in typ_details if t["name"] == "Shell Company Funnel")
     assert "50 emitted (cap: 50); 57 qualified from 274 candidates (in-deg >= 3, out-deg >= 1)" == funnel["badge"]
 
     dormant = next(t for t in typ_details if t["name"] == "Dormant Activation")
-    assert "50 emitted (cap: 50); 796 qualified from 1,557 accounts with >= 7-day dormancy" == dormant["badge"]
+    assert "50 emitted (cap: 50); 389 qualified at >= $5k post-gap flow from 1,557 accounts with >= 7-day dormancy" == dormant["badge"]
 
     smurf = next(t for t in typ_details if t["name"] == "Smurfing / Structuring")
     assert "all 24 found emitted" in smurf["badge"]
+    assert "min 4 senders in $5k-$10k band" in smurf["badge"]
+
+    # 5. Tier 1 volume summary check
+    vol_summary = data.get("partition_volume_summary", {})
+    t1_distinct_vol = vol_summary.get("tier1_distinct_volume", {})
+    assert t1_distinct_vol.get("oos") == 183674531.02
+    assert vol_summary.get("tier1_distinct_share", {}).get("oos") == 0.0273
 
 
 def test_16_stage5_prism_db_path_env_isolation(client: TestClient, monkeypatch, tmp_path):

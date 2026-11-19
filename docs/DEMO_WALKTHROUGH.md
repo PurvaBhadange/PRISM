@@ -39,7 +39,7 @@
 >
 > *In the **Temporal Partition Distribution** table, our 18-day transaction window is cleanly partitioned into Training (Days 1–7; in-sample), Validation (Days 7.7–9.2; threshold calibration), and Held-Out Test (Days 9.2–18.7; quarantined evaluation).*
 >
-> *At the bottom, our **Regulatory Typology Detectors** table shows our five core heuristic rules. Notice the explicit cap notice: each detector is capped at 50 alerts in iteration order. For instance, Dormant Activation identified 1,998 accounts meeting the reactivation threshold, but capped emission at 50. These rule detections are contextual heuristic signals, not empirical prevalence metrics."*
+> *At the bottom, our **Regulatory Typology Detectors** table shows our five core heuristic rules. Notice the explicit cap notice: each detector is capped at 50 alerts in iteration order. For instance, Dormant Activation identified 389 accounts meeting the $5,000 post-gap reactivation threshold (from 1,557 accounts with >= 7-day dormancy), but capped emission at 50. Rapid Layering evaluated the first 500 eligible dual-degree nodes in graph order and emitted 18 qualifying chains. These rule detections are contextual heuristic signals, not empirical prevalence metrics."*
 
 ### Key Talking Points & Caveat Defenses
 - **Why out-of-sample by default?** Prevents data science optimism; compliance committees require evaluation on unseen data.

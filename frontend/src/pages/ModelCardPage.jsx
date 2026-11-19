@@ -3,13 +3,17 @@ import { api } from '../services/api';
 
 export default function ModelCardPage() {
   const [modelCard, setModelCard] = useState(null);
+  const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
     setLoading(true);
-    api.getModelCard()
-      .then(setModelCard)
+    Promise.all([api.getModelCard(), api.getSummary()])
+      .then(([card, summ]) => {
+        setModelCard(card);
+        setSummary(summ);
+      })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
   }, []);
@@ -25,6 +29,11 @@ export default function ModelCardPage() {
   const trainRate = prevSplits.train?.rate ? (prevSplits.train.rate * 100).toFixed(2) + '%' : '4.14%';
   const valRate = prevSplits.val?.rate ? (prevSplits.val.rate * 100).toFixed(2) + '%' : '4.91%';
   const testRate = prevSplits.test?.rate ? (prevSplits.test.rate * 100).toFixed(2) + '%' : '10.27%';
+
+  const rapidDetails = summary?.typology_details?.find((t) => t.name === 'Rapid Layering');
+  const rapidEligible = rapidDetails?.candidates_before_cap || 24336;
+  const rapidInspected = 500;
+  const rapidPct = ((rapidInspected / rapidEligible) * 100).toFixed(1);
 
   return (
     <div className="space-y-6">
@@ -149,7 +158,7 @@ export default function ModelCardPage() {
           </div>
           <div className="p-3 bg-slate-50 rounded space-y-1">
             <div className="font-semibold text-slate-900">Rapid Layering Search Limit</div>
-            <div className="text-slate-600">This detector inspects only part of the graph; its counts are not prevalence. Evaluates paths from the first 500 dual-degree nodes in graph order out of 24,336 eligible nodes.</div>
+            <div className="text-slate-600">This detector inspects only part of the graph; its counts are not prevalence. Rapid Layering inspects {rapidInspected} of {rapidEligible.toLocaleString()} eligible nodes ({rapidPct}%).</div>
           </div>
           <div className="p-3 bg-slate-50 rounded space-y-1">
             <div className="font-semibold text-slate-900">Circular Transaction Search Limit</div>

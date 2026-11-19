@@ -115,6 +115,11 @@ def get_surveillance_summary() -> SummaryResponse:
             k: round(store.alerted_volume_by_partition.get(k, 0.0) / max(store.total_volume_by_partition.get(k, 1.0), 1.0), 4)
             for k in ["train", "val", "test", "oos", "total"]
         },
+        "tier1_distinct_volume": store.tier1_volume_by_partition,
+        "tier1_distinct_share": {
+            k: round(store.tier1_volume_by_partition.get(k, 0.0) / max(store.total_volume_by_partition.get(k, 1.0), 1.0), 4)
+            for k in ["train", "val", "test", "oos", "total"]
+        },
     }
 
     # Exact typology details {name, alerts, candidates_before_cap, cap, selection_order, badge, search_limit_note}
@@ -122,11 +127,11 @@ def get_surveillance_summary() -> SummaryResponse:
         {
             "name": "Circular Transaction",
             "alerts": 50,
-            "candidates_before_cap": 169,
+            "candidates_before_cap": 183,
             "cap": 50,
             "selection_order": "first found in graph order",
-            "badge": "50 emitted (cap: 50); 183 cycles examined (63 rejected by CV > 0.50); 118,629 SCCs excluded by size bound",
-            "search_limit_note": "SCC component size bound [3, 150] excluded 118,629 trivial SCCs (leaving 37 qualifying SCCs); examined 183 cycles before cap, rejecting 63 for CV > 0.50.",
+            "badge": "50 emitted (cap: 50); 183 cycles examined (63 rejected by CV > 0.50, 43 duplicate canonical, 25 length bound, 1 flow < $1k, 1 cap-terminating); 118,629 SCCs excluded by size bound",
+            "search_limit_note": "SCC component size bound [3, 150] excluded 118,629 trivial SCCs (leaving 37 qualifying SCCs); examined 183 cycles before cap (50 emitted + 63 CV > 0.50 + 43 duplicate + 25 length + 1 flow < $1,000 + 1 cap-terminating cycle = 183).",
         },
         {
             "name": "Rapid Layering",
@@ -134,8 +139,8 @@ def get_surveillance_summary() -> SummaryResponse:
             "candidates_before_cap": 24336,
             "cap": 50,
             "selection_order": "first found in graph order",
-            "badge": "18 emitted; inspected the first 500 of 24,336 eligible nodes (graph order)",
-            "search_limit_note": "Evaluated 2-hop paths from first 500 of 24,336 dual-degree nodes in graph order; 18 qualified pass-through ratio [50%, 110%].",
+            "badge": "18 emitted; inspected first 500 of 24,336 eligible nodes (50 met $1k floor, 18 passed 50%-110% ratio)",
+            "search_limit_note": "Evaluated 2-hop paths from first 500 of 24,336 dual-degree nodes in graph order; 50 candidate paths passed $1,000 floor on both hops, 18 passed pass-through ratio [50%, 110%] (32 failed ratio).",
         },
         {
             "name": "Smurfing / Structuring",
@@ -143,8 +148,8 @@ def get_surveillance_summary() -> SummaryResponse:
             "candidates_before_cap": 24,
             "cap": 50,
             "selection_order": "first found in graph order",
-            "badge": "all 24 found emitted (search: full graph, uncapped)",
-            "search_limit_note": "Uncapped across entire graph (all 24 found instances emitted; cap of 50 not reached).",
+            "badge": "all 24 found emitted (search: full graph, uncapped; min 4 senders in $5k-$10k band)",
+            "search_limit_note": "Uncapped across entire graph (122 accounts with >= 4 senders, 24 met structuring criteria of >= 4 senders in $5,000-$10,000 band, all 24 emitted).",
         },
         {
             "name": "Shell Company Funnel",
@@ -153,16 +158,16 @@ def get_surveillance_summary() -> SummaryResponse:
             "cap": 50,
             "selection_order": "first found in graph order",
             "badge": "50 emitted (cap: 50); 57 qualified from 274 candidates (in-deg >= 3, out-deg >= 1)",
-            "search_limit_note": "Full graph search; 274 candidates with in-deg >= 3 & out-deg >= 1, 57 passed flow and pass-through threshold, capped at 50 emitted.",
+            "search_limit_note": "Full graph search; 274 candidates with in-deg >= 3 & out-deg >= 1, 57 passed $5,000 flow floor and 80% pass-through threshold, capped at 50 emitted.",
         },
         {
             "name": "Dormant Activation",
             "alerts": 50,
-            "candidates_before_cap": 796,
+            "candidates_before_cap": 389,
             "cap": 50,
             "selection_order": "first found in sender iteration order",
-            "badge": "50 emitted (cap: 50); 796 qualified from 1,557 accounts with >= 7-day dormancy",
-            "search_limit_note": "Full dataset scan; 1,557 accounts met 7-day dormancy gap, 796 resumed with >= $1,000 transfer, capped at 50 emitted.",
+            "badge": "50 emitted (cap: 50); 389 qualified at >= $5k post-gap flow from 1,557 accounts with >= 7-day dormancy",
+            "search_limit_note": "Full dataset scan; 1,557 accounts met 7-day dormancy gap; 796 had post-gap flow >= $1,000 and 389 met code threshold >= $5,000 post-gap flow, capped at 50 emitted (early exploratory count of 1,998 was un-deduplicated).",
         },
     ]
 

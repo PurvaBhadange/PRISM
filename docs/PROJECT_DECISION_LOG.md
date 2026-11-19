@@ -718,10 +718,12 @@ Key upcoming decisions:
      - Val Distinct Alerted: **\$1,789,108,349.08** (69.45% of val volume)
      - Test Distinct Alerted: **\$3,652,806,654.81** (87.85% of test volume)
      - Out-of-Sample (Val + Test): **\$5,441,915,003.89** (80.81% of out-of-sample volume)
-   - **Discrepancy Reconciliation (\$390.62M vs \$49.84B)**:
-     - The \$390.62M (`390623955.57`) figure was an illustrative mock response payload in `docs/API_REFERENCE.md` written during Stage 2 API scaffolding.
-     - The \$49.84B figure in Stage 5 was computed by summing `total_flow` across all 39,036 alerts, which repeatedly summed high-flow counterparty edges shared by multiple overlapping alerts.
-     - **UI Correction**: In `frontend/src/pages/DashboardPage.jsx`, replaced the headline volume card title with **"Value of distinct alerted transactions"**, displaying **\$5.44B** out-of-sample and the context caption **"80.8% of \$6.73B partition total"**. Removed the misleading "total transacted" label.
+   - **Discrepancy Reconciliation (\$390.62M Mock vs Real Double Counting)**:
+     - The "127x" gap was purely the mock literal in `docs/API_REFERENCE.md` (`390623955.57`) written during Stage 2 API scaffolding; it was not caused by double counting.
+     - Real double counting from summing per-alert `total_flow` across overlapping alerts inflated the flow by:
+       - **~0.17% across all alerts**: Un-deduplicated sum was **\$49,844,287,143.90** vs deduplicated distinct volume **\$49,759,858,760.10** (an inflation of \$84,428,383.80 or **0.17%**).
+       - **~7.13% (about 7%) across out-of-sample alerts (validation + test)**: Un-deduplicated sum was **\$5,829,863,893.24** vs deduplicated distinct volume **\$5,441,915,003.89** (an inflation of \$387,948,889.35 or **7.13%**).
+     - **UI Correction**: In `frontend/src/pages/DashboardPage.jsx`, renamed the headline volume card title to **"Value of transactions on alerted edges"**, displaying **\$5.44B** out-of-sample with the context caption **"80.8% of \$6.73B partition total"** and showing Tier 1 distinct volume alone (**\$183.7M**, 2.7% of partition value). Removed the misleading "total transacted" label.
    - **Incident Aggregate Flow Deduplication (`INC-0001`)**:
      - In `ml/pipelines/clustering.py`, incident `total_flow` was computed via `max(flows)` (\$16,479.04).
      - In `backend/app/data_store.py`, `_enrich_incidents_and_compute_distinct_flow()` maps each constituent alert back to its distinct edge transactions and sums distinct `amount_usd`. For `INC-0001`, the deduplicated transaction sum across its 4 constituent alerts is exactly **\$60,784.36** (\$16,479.04 + \$15,315.27 + \$14,225.60 + \$14,764.45).
@@ -756,6 +758,44 @@ Key upcoming decisions:
 6. **Automated Regression Suite (`tests/test_backend_api.py`)**:
    - Upgraded `test_15_stage6_distinct_flow_and_detector_limits` to assert independent volume calculation from `transactions.parquet`, partition volume bounds, `INC-0001` flow equality (\$60,784.36), and exact detector badge strings.
    - All 16 backend API tests pass in 7.85s. Full 60-test pytest suite passes in 23.81s.
+
+---
+
+## 9. Stage 7 Close-Out: Final Accuracy Pass, Authoritative Detector Audit & Real API Documentation (2026-11-20)
+
+### Decisions & Implementation Summary
+1. **Regeneration of `docs/API_REFERENCE.md` from Live Data**:
+   - Replaced all hand-typed or synthetic mock numbers with exact JSON payloads queried from the running FastAPI application via `scripts/generate_api_reference.py`.
+   - Populated complete response examples for all 13 active endpoints (previously only `/api/summary` and `/api/model-card` had mock snippets; the other 11 endpoints had no example payloads).
+   - Eliminated all occurrences of the legacy mock volume figure `$390.62M` (`390623955.57`).
+
+2. **Money Figures & Real Double-Counting Precision**:
+   - Corrected documentation regarding the historical 127x discrepancy:
+     - The "127x" gap was the mock literal in `API_REFERENCE.md` (`390623955.57`), not caused by data double counting.
+     - Real double counting from summing per-alert `total_flow` across overlapping alerts inflated the volume by:
+       - **~0.17% across all alerts**: Un-deduplicated sum was **\$49,844,287,143.90** vs deduplicated distinct volume **\$49,759,858,760.10** (\$84.4M inflation).
+       - **~7.13% (about 7%) across out-of-sample alerts**: Un-deduplicated sum was **\$5,829,863,893.24** vs deduplicated distinct volume **\$5,441,915,003.89** (\$387.9M inflation).
+     - Headline card in `frontend/src/pages/DashboardPage.jsx` renamed to **"Value of transactions on alerted edges"** displaying **\$5.44B** (80.8% of \$6.73B partition total) and showing Tier 1 distinct volume alone (**\$183.7M**, 2.7% of partition value).
+     - Added dynamic triage sentence: *"Alerts are triage candidates. At {val_precision}% validation precision, most are expected to be benign."*
+
+3. **Detector Audit as the Single Source of Truth (`docs/DETECTOR_AUDIT.md`)**:
+   - Codified exact threshold constants read from `ml/pipelines/rule_detectors.py`:
+     - **Smurfing**: `fan_threshold = 4` (min 4 senders, not 3), amount band `[$5,000, $10,000]`. Emitted all 24 qualifying instances found across full graph (uncapped).
+     - **Dormant Activation**: `gap_days_threshold = 7.0`, code post-gap threshold `post_flow >= 5000.0` (L264). Out of 1,557 accounts with $\ge 7$-day dormancy, 796 resumed with $\ge \$1\text{k}$ transfer, and 389 met the actual code threshold $\ge \$5\text{k}$. Capped at 50 emitted. (1,998 was an early un-deduplicated exploratory count).
+     - **Circular Transactions**: 183 cycles examined before cap. Search terminates at 50 emitted alerts: 50 emitted + 63 rejected by CV > 0.50 + 43 duplicate canonical + 25 length bound + 1 flow < \$1k + 1 cap-terminating cycle = 183 cycles total accounted for. Excluded 118,629 trivial SCCs ($< 3$ nodes).
+     - **Rapid Layering**: 24,336 dual-degree nodes in full graph. Candidate slice evaluates strictly the first 500 in graph order ($\frac{500}{24,336} \approx 2.05\%$). 50 candidate paths satisfied the \$1,000 floor on both hops; 18 passed the 50%–110% pass-through ratio and 32 failed the ratio.
+     - Added to Model Card page: *"Rapid Layering inspects 500 of 24,336 eligible nodes (2.1%)."*
+
+4. **GraphSAGE v2 Observed Variance Documentation**:
+   - Updated `README.md` to record all observed evaluation runs:
+     - Validation AUPRC: `0.1736` (stored), `0.1740`, `0.1764` (observed across runs).
+     - Test AUPRC: `0.1848` (stored), `0.1850`, `0.1852` (observed across runs).
+     - Replaced deterministic claims with: *"run-to-run differences are unexplained; GraphSAGE v2 is strictly segregated as an experimental prototype and is not part of operational scoring."*
+
+5. **Runtime Data Clarification (`account_stats`)**:
+   - Confirmed `account_stats` is an in-memory dictionary created dynamically by `_precompute_account_stats()` inside `backend/app/data_store.py` by grouping `transactions.parquet`. No `account_stats.parquet` file exists on disk or in deployment requirements.
+   - `transactions.parquet` is present in `prism_demo_bundle.zip` and verified by `check_demo_prereqs.py`.
+
 
 
 

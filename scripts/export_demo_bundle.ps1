@@ -74,8 +74,9 @@ try {
         Copy-Item -Path $sourceFile -Destination $destFile -Force
     }
 
-    # Compress archive
-    Compress-Archive -Path "$tempStaging\data" -DestinationPath $destZipPath -Force
+    # Compress archive using .NET ZipFile to avoid PowerShell console buffer Write-Progress errors
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [System.IO.Compression.ZipFile]::CreateFromDirectory($tempStaging, $destZipPath)
     $zipItem = Get-Item $destZipPath
     $zipSizeMb = $zipItem.Length / 1MB
 
