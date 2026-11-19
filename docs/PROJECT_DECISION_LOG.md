@@ -593,6 +593,32 @@ Key upcoming decisions:
   - Corrected champion training timestamp: `data/models/prism_best_model.pkl` was created **Sun Nov 15 03:53:08 2026**; earlier text citing Nov 16 (Phase 3 pipeline run date) corrected.
 - **Cryptographic Preservation**: All 7 baseline artifacts match SHA-256 baselines bitwise.
 - **Test Suite**: 44 / 44 tests passing.
-- **Status**: ISSUE-019 remains **OPEN** awaiting user instruction. Zero models re-crowned. No GAT implemented.
+- **Status**: ISSUE-019 **CLOSED** on 2026-11-18 (Designated 24-feature XGBoost operational model `prism_xgb_notype_seed0.pkl`, regenerated Phase 3 into `pipeline_outputs_v2`).
+
+---
+
+## 4. Stage 2 Backend Architecture & Optimization (2026-11-19)
+
+### Decisions & Implementation Summary
+1. **FastAPI Serving Architecture**:
+   - Built asynchronous FastAPI endpoints in `backend/app/` across surveillance monitoring, alert intelligence, incident investigation, ego-graph extraction, TreeSHAP explanations, and case audit trails.
+   - Initialized in-memory transaction graph and precomputed stats via `PRISMDataStore`.
+2. **Startup Optimization & Verification**:
+   - Replaced legacy per-row `.loc` indexing and slow `nunique` aggregations with vectorized `value_counts()` on unique counterparty pairs.
+   - Built `scripts/snapshot_startup.py` to compare against baseline `startup_snapshot_before.pkl`: verified 100% exact equality for all 118,911 account stats records and graph edges.
+3. **Auditing & Human-in-the-Loop Governance**:
+   - Integrated persistent SQLite database (`data/decisions.db`) in `DecisionService` for recording analyst actions with ISO-8601 UTC timestamps.
+   - Added support for `alert_id` filtering in `GET /api/audit/logs` and enriched `GET /api/alerts/{id}` with the latest analyst decision.
+   - Added `POST /api/incidents/{id}/decision` and `GET /api/incidents/{id}/narrative`.
+4. **Evidence Grounding & Safe Language Safeguards**:
+   - Enforced strict compliance safeguard: deterministic narrative summaries reference only verified alert IDs and transaction IDs.
+   - Narrative text contains mandatory disclaimer `"requires analyst review"` and strictly omits prejudicial words (`"guilty"`, `"criminal"`, `"convicted"`, `"proven"`).
+5. **CORS Configuration**:
+   - Configured CORS default to `http://localhost:5173` (configurable via `PRISM_CORS_ORIGINS`).
+6. **Documentation**:
+   - Generated complete `docs/API_REFERENCE.md` from OpenAPI schema with live example payloads for all 14 endpoints.
+7. **Artifact Hash Verification**:
+   - All 7 baseline model, metric, and scaler artifacts verified bitwise identical via SHA-256.
+
 
 

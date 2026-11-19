@@ -29,9 +29,9 @@ PRISM-Workspace/
 
 ## Technical Pillars
 
-1. **60% Machine Learning & Data Science**: Leakage-free feature engineering, temporal validation, class imbalance management, XGBoost, GraphSAGE, stacked ensembles, decision-threshold tuning at F2 ($\beta=2.0$), and SHAP-based local explainability.
-2. **25% AI & Generative AI**: Evidence-grounded investigator agent driven by Gemini / Claude, MCP tool discovery, deterministic action policy gating (P0–P4), and Human-in-the-Loop approval workflows.
-3. **15% Graph Analytics**: FalkorDB property graph, Cypher pattern matching, temporal-causal fund-flow tracing, cyclic round-tripping, and shared-identifier collusion detection.
+1. **60% Machine Learning & Data Science**: Leakage-free feature engineering, temporal validation, class imbalance management, operational XGBoost (24 deployment-valid features, optimal F2-threshold = 0.009403), and SHAP-based local explainability. Note: Direction-Preserving Inductive GraphSAGE is an experimental research model and is NOT part of operational scoring.
+2. **25% AI & Generative AI**: Evidence-grounded investigator assistance with deterministic template generation anchored strictly to verified IDs, and Human-in-the-Loop approval workflows.
+3. **15% Graph Analytics**: In-memory NetworkX directed graph analysis (FalkorDB integration deferred), temporal-causal fund-flow tracing, cyclic round-tripping, and shared-identifier collusion detection.
 
 ---
 

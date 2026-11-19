@@ -1,0 +1,182 @@
+"""
+PRISM FastAPI Pydantic Schemas
+Defines request and response schemas for all PRISM surveillance and intelligence endpoints.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Dict, List, Optional
+from pydantic import BaseModel, Field
+
+
+class HealthResponse(BaseModel):
+    status: str = "healthy"
+    service: str = "PRISM Fraud Intelligence API"
+    version: str = "0.1.0"
+    datasets_loaded: bool = True
+    operational_model: str = "XGB_NoType_Seed_0"
+
+
+class SummaryResponse(BaseModel):
+    execution_time_seconds: Optional[float] = None
+    selected_model: str
+    optimal_f2_threshold: float
+    total_alerts: int
+    tier_summary: Dict[str, int]
+    recurrence_summary: Dict[str, int]
+    typology_summary: Dict[str, int] = Field(default_factory=dict)
+    total_incidents: int
+    total_alert_volume: float = 0.0
+    model_info: Dict[str, Any] = Field(default_factory=dict)
+    last_generated_timestamp: Optional[str] = None
+    test_evaluation: Optional[Dict[str, Any]] = None
+    global_shap_importance: Optional[List[Dict[str, Any]]] = None
+
+
+class EscalationInfo(BaseModel):
+    level: int
+    label: str
+    window_count: int
+    windows: List[int]
+    primary_recurring_entity: Optional[str] = None
+    missing_timestamp: bool = False
+    status: str = "resolved"
+
+
+class AlertItem(BaseModel):
+    alert_id: str
+    pattern_type: str
+    severity: str
+    confidence: float
+    ml_score: float
+    entities: List[str]
+    entity_names: Optional[List[str]] = None
+    total_flow: float
+    algorithm: str
+    source: str
+    description: str
+    recommendation: Optional[str] = None
+    tier: int
+    tier_label: str
+    corroborated_by: List[str] = Field(default_factory=list)
+    corroboration_type: str
+    corroboration_caveat: Optional[str] = None
+    escalation: Optional[EscalationInfo] = None
+    latest_decision: Optional[DecisionRecord] = None
+
+
+class PaginatedAlertsResponse(BaseModel):
+    total: int
+    page: int
+    page_size: int
+    total_pages: int
+    items: List[AlertItem]
+
+
+class DecisionRecord(BaseModel):
+    id: int
+    incident_id: str
+    alert_id: Optional[str] = None
+    action: str
+    note: str
+    analyst_id: str
+    timestamp: str
+
+
+class IncidentItem(BaseModel):
+    incident_id: str
+    alert_ids: List[str]
+    alert_count: int
+    entities: List[str]
+    entity_count: int
+    worst_severity: str
+    primary_pattern: str
+    patterns: List[str]
+    max_ml_score: float
+    total_flow: float
+    clustering_rationale: str
+    decisions: List[DecisionRecord] = Field(default_factory=list)
+
+
+class PaginatedIncidentsResponse(BaseModel):
+    total: int
+    page: int
+    page_size: int
+    total_pages: int
+    items: List[IncidentItem]
+
+
+class AccountOverview(BaseModel):
+    account_id: str
+    in_degree: int
+    out_degree: int
+    total_received_usd: float
+    total_sent_usd: float
+    net_flow_usd: float
+    transaction_count: int
+    active_days: int
+    counterparties: List[str]
+    associated_alert_ids: List[str]
+    associated_incident_ids: List[str]
+    is_flagged: bool
+
+
+class GraphNode(BaseModel):
+    id: str
+    in_degree: int
+    out_degree: int
+    total_volume: float
+    is_target: bool = False
+    is_flagged: bool = False
+
+
+class GraphLink(BaseModel):
+    source: str
+    target: str
+    total_amount: float
+    transaction_count: int
+    is_flagged: bool = False
+
+
+class GraphResponse(BaseModel):
+    account_id: str
+    hops: int
+    node_count: int
+    edge_count: int
+    nodes: List[GraphNode]
+    links: List[GraphLink]
+
+
+class ExplanationResponse(BaseModel):
+    alert_id: str
+    entities: List[str]
+    ml_score: float
+    confidence: float
+    severity: str
+    tier: int
+    tier_label: str
+    top_shap_features: List[Dict[str, Any]]
+    fired_typology_rules: List[str]
+    risk_narrative: str
+    caveat: str
+
+
+class IncidentSummaryRequest(BaseModel):
+    include_raw_transactions: bool = False
+
+
+class IncidentSummaryResponse(BaseModel):
+    incident_id: str
+    summary_markdown: str
+    referenced_alert_ids: List[str]
+    referenced_account_ids: List[str]
+    referenced_transaction_ids: List[str]
+    requires_analyst_review: bool = True
+    caveats: List[str]
+
+
+class DecisionCreateRequest(BaseModel):
+    action: str = Field(..., description="Analyst action: 'escalate', 'dismiss', or 'needs-info'")
+    note: str = Field(..., min_length=3, description="Analyst justification note")
+    analyst_id: str = Field(default="analyst_1", description="Identifier of the investigating analyst")
+    alert_id: Optional[str] = Field(default=None, description="Optional alert ID if decision relates to an alert")

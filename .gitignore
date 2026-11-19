@@ -1,5 +1,6 @@
 # Data & Models (Strictly ignore all data, datasets, artifacts, and serialized model files)
 data/
+data/processed/startup_snapshot_before.pkl
 *.pt
 *.pkl
 *.parquet
