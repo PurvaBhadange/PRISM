@@ -81,7 +81,11 @@
       "cap": 50,
       "selection_order": "first found in graph order",
       "badge": "50 emitted (cap: 50); 183 cycles examined (63 rejected by CV > 0.50, 43 duplicate canonical, 25 length bound, 1 flow < $1k, 1 cap-terminating); 118,629 SCCs excluded by size bound",
-      "search_limit_note": "SCC component size bound [3, 150] excluded 118,629 trivial SCCs (leaving 37 qualifying SCCs); examined 183 cycles before cap (50 emitted + 63 CV > 0.50 + 43 duplicate + 25 length + 1 flow < $1,000 + 1 cap-terminating cycle = 183)."
+      "search_limit_note": "SCC component size bound [3, 150] excluded 118,629 trivial SCCs (leaving 37 qualifying SCCs); examined 183 cycles before cap (50 emitted + 63 CV > 0.50 + 43 duplicate + 25 length + 1 flow < $1,000 + 1 cap-terminating cycle = 183).",
+      "examined": 183,
+      "eligible": 37,
+      "inspected": 183,
+      "emitted": 50
     },
     {
       "name": "Rapid Layering",
@@ -90,7 +94,11 @@
       "cap": 50,
       "selection_order": "first found in graph order",
       "badge": "18 emitted; inspected first 500 of 24,336 eligible nodes (50 met $1k floor, 18 passed 50%-110% ratio)",
-      "search_limit_note": "Evaluated 2-hop paths from first 500 of 24,336 dual-degree nodes in graph order; 50 candidate paths passed $1,000 floor on both hops, 18 passed pass-through ratio [50%, 110%] (32 failed ratio)."
+      "search_limit_note": "Evaluated 2-hop paths from first 500 of 24,336 dual-degree nodes in graph order; 50 candidate paths passed $1,000 floor on both hops, 18 passed pass-through ratio [50%, 110%] (32 failed ratio).",
+      "examined": 50,
+      "eligible": 24336,
+      "inspected": 500,
+      "emitted": 18
     },
     {
       "name": "Smurfing / Structuring",
@@ -99,7 +107,11 @@
       "cap": 50,
       "selection_order": "first found in graph order",
       "badge": "all 24 found emitted (search: full graph, uncapped; min 4 senders in $5k-$10k band)",
-      "search_limit_note": "Uncapped across entire graph (122 accounts with >= 4 senders, 24 met structuring criteria of >= 4 senders in $5,000-$10,000 band, all 24 emitted)."
+      "search_limit_note": "Uncapped across entire graph (122 accounts with >= 4 senders, 24 met structuring criteria of >= 4 senders in $5,000-$10,000 band, all 24 emitted).",
+      "examined": 122,
+      "eligible": 118911,
+      "inspected": 118911,
+      "emitted": 24
     },
     {
       "name": "Shell Company Funnel",
@@ -108,7 +120,11 @@
       "cap": 50,
       "selection_order": "first found in graph order",
       "badge": "50 emitted (cap: 50); 57 qualified from 274 candidates (in-deg >= 3, out-deg >= 1)",
-      "search_limit_note": "Full graph search; 274 candidates with in-deg >= 3 & out-deg >= 1, 57 passed $5,000 flow floor and 80% pass-through threshold, capped at 50 emitted."
+      "search_limit_note": "Full graph search; 274 candidates with in-deg >= 3 & out-deg >= 1, 57 passed $5,000 flow floor and 80% pass-through threshold, capped at 50 emitted.",
+      "examined": 274,
+      "eligible": 274,
+      "inspected": 274,
+      "emitted": 50
     },
     {
       "name": "Dormant Activation",
@@ -117,7 +133,11 @@
       "cap": 50,
       "selection_order": "first found in sender iteration order",
       "badge": "50 emitted (cap: 50); 389 qualified at >= $5k post-gap flow from 1,557 accounts with >= 7-day dormancy",
-      "search_limit_note": "Full dataset scan; 1,557 accounts met 7-day dormancy gap; 796 had post-gap flow >= $1,000 and 389 met code threshold >= $5,000 post-gap flow, capped at 50 emitted (early exploratory count of 1,998 was un-deduplicated)."
+      "search_limit_note": "Full dataset scan; 1,557 accounts met 7-day dormancy gap; 796 had post-gap flow >= $1,000 and 389 met code threshold >= $5,000 post-gap flow, capped at 50 emitted (early exploratory count of 1,998 was un-deduplicated).",
+      "examined": 1557,
+      "eligible": 64403,
+      "inspected": 64403,
+      "emitted": 50
     }
   ],
   "partition_summary": {
@@ -2822,15 +2842,7 @@
     "missing_timestamp": false,
     "status": "resolved"
   },
-  "latest_decision": {
-    "id": 4,
-    "incident_id": "INC-25493",
-    "alert_id": "ALERT_ML_00001",
-    "action": "escalate",
-    "note": "Sample decision note recorded for live documentation.",
-    "analyst_id": "analyst_demo",
-    "timestamp": "2026-11-19T23:15:58.771534+00:00"
-  },
+  "latest_decision": null,
   "partition": "test",
   "recurrence_label": "Seen in 3+ windows"
 }
@@ -2841,13 +2853,13 @@
 ### 5. `POST /api/alerts/ALERT_ML_00001/decision`
 ```json
 {
-  "id": 6,
+  "id": 1,
   "incident_id": "INC-25493",
   "alert_id": "ALERT_ML_00001",
   "action": "escalate",
   "note": "Documented sample decision on alert for SAR review.",
   "analyst_id": "analyst_docs_demo",
-  "timestamp": "2026-11-19T23:16:40.695272+00:00"
+  "timestamp": "2026-11-20T09:03:24.002033+00:00"
 }
 ```
 
@@ -4436,35 +4448,7 @@
   "max_ml_score": 0.9995,
   "total_flow": 60784.36,
   "clustering_rationale": "Grouped 4 alert(s) sharing 4 counterparty account(s).",
-  "decisions": [
-    {
-      "id": 1,
-      "incident_id": "INC-0001",
-      "alert_id": null,
-      "action": "escalate",
-      "note": "Suspicious circular layering structure detected with high out-velocity. Escalating to Senior AML Officer.",
-      "analyst_id": "analyst_agent_01",
-      "timestamp": "2026-11-19T23:13:42.265754+00:00"
-    },
-    {
-      "id": 2,
-      "incident_id": "INC-0001",
-      "alert_id": "ALERT_ML_00001",
-      "action": "needs-info",
-      "note": "Requesting additional KYC documentation from sender counterparty.",
-      "analyst_id": "analyst_kyc",
-      "timestamp": "2026-11-19T23:13:42.307976+00:00"
-    },
-    {
-      "id": 5,
-      "incident_id": "INC-0001",
-      "alert_id": null,
-      "action": "needs-info",
-      "note": "Sample incident decision recorded for live documentation.",
-      "analyst_id": "analyst_demo",
-      "timestamp": "2026-11-19T23:15:58.787349+00:00"
-    }
-  ]
+  "decisions": []
 }
 ```
 
@@ -4473,13 +4457,13 @@
 ### 10. `POST /api/incidents/INC-0001/decision`
 ```json
 {
-  "id": 7,
+  "id": 2,
   "incident_id": "INC-0001",
   "alert_id": null,
   "action": "needs-info",
   "note": "Documented sample incident disposition requesting KYC refresh.",
   "analyst_id": "analyst_docs_demo",
-  "timestamp": "2026-11-19T23:16:40.756683+00:00"
+  "timestamp": "2026-11-20T09:03:24.061478+00:00"
 }
 ```
 
@@ -4605,10 +4589,18 @@
   "edge_count": 16,
   "nodes": [
     {
-      "id": "222-811B83280",
-      "in_degree": 4,
-      "out_degree": 5,
-      "total_volume": 349763.7275,
+      "id": "48211-811EC3910",
+      "in_degree": 0,
+      "out_degree": 2,
+      "total_volume": 66.6729,
+      "is_target": false,
+      "is_flagged": true
+    },
+    {
+      "id": "48309-811C599A0",
+      "in_degree": 5,
+      "out_degree": 4,
+      "total_volume": 51618822.6052,
       "is_target": false,
       "is_flagged": true
     },
@@ -4629,42 +4621,48 @@
       "is_flagged": true
     },
     {
-      "id": "48211-811EC3910",
-      "in_degree": 0,
-      "out_degree": 2,
-      "total_volume": 66.6729,
-      "is_target": false,
-      "is_flagged": true
-    },
-    {
-      "id": "48309-811C599A0",
-      "in_degree": 5,
-      "out_degree": 4,
-      "total_volume": 51618822.6052,
+      "id": "222-811B83280",
+      "in_degree": 4,
+      "out_degree": 5,
+      "total_volume": 349763.7275,
       "is_target": false,
       "is_flagged": true
     }
   ],
   "links": [
     {
-      "source": "222-811B83280",
-      "target": "119-811C597B0",
-      "total_amount": 59987.695,
-      "transaction_count": 5,
-      "is_flagged": false
-    },
-    {
-      "source": "222-811B83280",
+      "source": "48211-811EC3910",
       "target": "150240-812D22980",
-      "total_amount": 45472.1015,
-      "transaction_count": 5,
+      "total_amount": 41.4774,
+      "transaction_count": 1,
       "is_flagged": false
     },
     {
-      "source": "222-811B83280",
+      "source": "48309-811C599A0",
+      "target": "119-811C597B0",
+      "total_amount": 5735408.2578,
+      "transaction_count": 10,
+      "is_flagged": false
+    },
+    {
+      "source": "48309-811C599A0",
+      "target": "150240-812D22980",
+      "total_amount": 38708117.148399994,
+      "transaction_count": 4,
+      "is_flagged": false
+    },
+    {
+      "source": "48309-811C599A0",
+      "target": "222-811B83280",
+      "total_amount": 23950.805,
+      "transaction_count": 3,
+      "is_flagged": false
+    },
+    {
+      "source": "48309-811C599A0",
       "target": "48309-811C599A0",
-      "total_amount": 76557.95479999999,
-      "transaction_count": 7,
+      "total_amount": 52114.2305,
+      "transaction_count": 4,
       "is_flagged": false
     },
     {
@@ -4724,38 +4722,24 @@
       "is_flagged": false
     },
     {
-      "source": "48211-811EC3910",
-      "target": "150240-812D22980",
-      "total_amount": 41.4774,
-      "transaction_count": 1,
-      "is_flagged": false
-    },
-    {
-      "source": "48309-811C599A0",
+      "source": "222-811B83280",
       "target": "119-811C597B0",
-      "total_amount": 5735408.2578,
-      "transaction_count": 10,
+      "total_amount": 59987.695,
+      "transaction_count": 5,
       "is_flagged": false
     },
     {
-      "source": "48309-811C599A0",
+      "source": "222-811B83280",
       "target": "150240-812D22980",
-      "total_amount": 38708117.148399994,
-      "transaction_count": 4,
+      "total_amount": 45472.1015,
+      "transaction_count": 5,
       "is_flagged": false
     },
     {
-      "source": "48309-811C599A0",
-      "target": "222-811B83280",
-      "total_amount": 23950.805,
-      "transaction_count": 3,
-      "is_flagged": false
-    },
-    {
-      "source": "48309-811C599A0",
+      "source": "222-811B83280",
       "target": "48309-811C599A0",
-      "total_amount": 52114.2305,
-      "transaction_count": 4,
+      "total_amount": 76557.95479999999,
+      "transaction_count": 7,
       "is_flagged": false
     }
   ]
@@ -4768,67 +4752,22 @@
 ```json
 [
   {
-    "id": 7,
+    "id": 2,
     "incident_id": "INC-0001",
     "alert_id": null,
     "action": "needs-info",
     "note": "Documented sample incident disposition requesting KYC refresh.",
     "analyst_id": "analyst_docs_demo",
-    "timestamp": "2026-11-19T23:16:40.756683+00:00"
+    "timestamp": "2026-11-20T09:03:24.061478+00:00"
   },
   {
-    "id": 6,
+    "id": 1,
     "incident_id": "INC-25493",
     "alert_id": "ALERT_ML_00001",
     "action": "escalate",
     "note": "Documented sample decision on alert for SAR review.",
     "analyst_id": "analyst_docs_demo",
-    "timestamp": "2026-11-19T23:16:40.695272+00:00"
-  },
-  {
-    "id": 5,
-    "incident_id": "INC-0001",
-    "alert_id": null,
-    "action": "needs-info",
-    "note": "Sample incident decision recorded for live documentation.",
-    "analyst_id": "analyst_demo",
-    "timestamp": "2026-11-19T23:15:58.787349+00:00"
-  },
-  {
-    "id": 4,
-    "incident_id": "INC-25493",
-    "alert_id": "ALERT_ML_00001",
-    "action": "escalate",
-    "note": "Sample decision note recorded for live documentation.",
-    "analyst_id": "analyst_demo",
-    "timestamp": "2026-11-19T23:15:58.771534+00:00"
-  },
-  {
-    "id": 3,
-    "incident_id": "INC-25493",
-    "alert_id": "ALERT_ML_00001",
-    "action": "dismiss",
-    "note": "Low risk false positive reviewed.",
-    "analyst_id": "analyst_step0",
-    "timestamp": "2026-11-19T23:13:42.511557+00:00"
-  },
-  {
-    "id": 2,
-    "incident_id": "INC-0001",
-    "alert_id": "ALERT_ML_00001",
-    "action": "needs-info",
-    "note": "Requesting additional KYC documentation from sender counterparty.",
-    "analyst_id": "analyst_kyc",
-    "timestamp": "2026-11-19T23:13:42.307976+00:00"
-  },
-  {
-    "id": 1,
-    "incident_id": "INC-0001",
-    "alert_id": null,
-    "action": "escalate",
-    "note": "Suspicious circular layering structure detected with high out-velocity. Escalating to Senior AML Officer.",
-    "analyst_id": "analyst_agent_01",
-    "timestamp": "2026-11-19T23:13:42.265754+00:00"
+    "timestamp": "2026-11-20T09:03:24.002033+00:00"
   }
 ]
 ```

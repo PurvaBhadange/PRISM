@@ -25,6 +25,10 @@ class TypologyInfo(BaseModel):
     selection_order: Optional[str] = "first found in graph order"
     badge: Optional[str] = None
     search_limit_note: Optional[str] = None
+    examined: Optional[int] = None
+    eligible: Optional[int] = None
+    inspected: Optional[int] = None
+    emitted: Optional[int] = None
 
 
 class SummaryResponse(BaseModel):
@@ -198,3 +202,4 @@ class DecisionCreateRequest(BaseModel):
     note: str = Field(..., min_length=3, description="Analyst justification note")
     analyst_id: str = Field(default="analyst_1", description="Identifier of the investigating analyst")
     alert_id: Optional[str] = Field(default=None, description="Optional alert ID if decision relates to an alert")
+    incident_id: Optional[str] = Field(default=None, description="Optional incident ID if decision relates to an incident")

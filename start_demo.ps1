@@ -1,6 +1,8 @@
 # start_demo.ps1
 # PRISM Demonstration Workstation Startup Automation Script
 
+$ErrorActionPreference = "Stop"
+
 Write-Host "==========================================================" -ForegroundColor Cyan
 Write-Host "  PRISM Financial Crime Intelligence Platform Demo Starter" -ForegroundColor Cyan
 Write-Host "==========================================================" -ForegroundColor Cyan
@@ -35,10 +37,10 @@ Write-Host "`n[3/4] Starting PRISM FastAPI backend on port 8000..." -ForegroundC
 $backendProcess = Start-Process -FilePath $pythonExe -ArgumentList "-m uvicorn backend.app.main:app --port 8000" -WorkingDirectory $PSScriptRoot -RedirectStandardOutput "$PSScriptRoot/backend.log" -RedirectStandardError "$PSScriptRoot/backend_err.log" -PassThru -WindowStyle Hidden
 $backendProcess.Id | Out-File -FilePath "$PSScriptRoot/.prism_backend.pid" -Encoding ascii
 
-# Poll /health with 30s timeout
+# Poll /health with 60s timeout
 $ready = $false
 $sw = [System.Diagnostics.Stopwatch]::StartNew()
-while ($sw.Elapsed.TotalSeconds -lt 30) {
+while ($sw.Elapsed.TotalSeconds -lt 60) {
     try {
         $res = Invoke-RestMethod -Uri "http://127.0.0.1:8000/health" -TimeoutSec 1 -ErrorAction Stop
         if ($res.status -eq "healthy") {
@@ -51,7 +53,7 @@ while ($sw.Elapsed.TotalSeconds -lt 30) {
 }
 
 if (-not $ready) {
-    Write-Error "Backend failed to become healthy within 30 seconds."
+    Write-Error "Backend failed to become healthy within 60 seconds."
     & "$PSScriptRoot/stop_demo.ps1"
     exit 1
 }
@@ -59,7 +61,7 @@ Write-Host "  Backend is healthy and ready on http://127.0.0.1:8000" -Foreground
 
 # 5. Start Frontend
 Write-Host "`n[4/4] Starting PRISM React frontend on port 5173..." -ForegroundColor Yellow
-$frontendProcess = Start-Process -FilePath "npm" -ArgumentList "run dev -- --port 5173" -WorkingDirectory "$PSScriptRoot/frontend" -PassThru -WindowStyle Hidden
+$frontendProcess = Start-Process -FilePath "npm" -ArgumentList "run dev -- --port 5173" -WorkingDirectory "$PSScriptRoot/frontend" -RedirectStandardOutput "$PSScriptRoot/frontend.log" -RedirectStandardError "$PSScriptRoot/frontend_err.log" -PassThru -WindowStyle Hidden
 $frontendProcess.Id | Out-File -FilePath "$PSScriptRoot/.prism_frontend.pid" -Encoding ascii
 
 Start-Sleep -Seconds 2

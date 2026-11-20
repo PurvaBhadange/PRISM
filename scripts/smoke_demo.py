@@ -1,14 +1,16 @@
 """
 PRISM End-to-End Demo Smoke Test
-Automates comprehensive health verification for the PRISM surveillance platform.
+Automates comprehensive health and integrity verification for the PRISM surveillance platform.
 Validates:
 1. System health check (/health)
 2. Surveillance macro summary parity against pipeline_summary.json
 3. Tier 1 test-partition alert retrieval
-4. Incident investigation and entity enrichment
+4. Incident investigation, deduplicated flow grounding against transactions.parquet
 5. Ego-graph topology extraction with node caps
-6. Tamper-evident analyst decision logging to isolated temporary database copy
-7. Strict compliance narrative safeguards (mandatory disclaimer present; forbidden words absent)
+6. Tamper-evident analyst decision logging to isolated temporary database copy with real DB row count immutability
+7. Decision validation: POST incident decision with non-member alert_id rejected (HTTP 422)
+8. Decision validation: POST alert decision with mismatched incident_id rejected (HTTP 422)
+9. Strict compliance narrative safeguards (mandatory disclaimer present; forbidden words absent)
 """
 
 from __future__ import annotations
@@ -16,6 +18,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import sqlite3
 import sys
 import tempfile
 import time
@@ -23,7 +26,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, List, Tuple
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
@@ -32,6 +35,12 @@ BASE_URL = os.getenv("PRISM_API_URL", "http://127.0.0.1:8000")
 
 FORBIDDEN_WORDS = ["guilty", "criminal", "convicted", "proven"]
 REQUIRED_PHRASES = ["requires analyst review"]
+
+checks_results: List[Tuple[str, str]] = []
+
+
+def record_check(name: str, result: str) -> None:
+    checks_results.append((name, result))
 
 
 def http_get(path: str) -> Dict[str, Any]:
@@ -60,7 +69,7 @@ def run_smoke_test() -> int:
     print("=" * 70)
 
     # 1. Health check with startup polling
-    print("\n[Step 1/7] Probing /health endpoint (waiting up to 30s if starting)...")
+    print("\n[Check 1/9] Probing /health endpoint (waiting up to 30s if starting)...")
     health = None
     start_time = time.time()
     last_err = None
@@ -76,12 +85,14 @@ def run_smoke_test() -> int:
     if not health or health.get("status") != "healthy":
         print(f"  [FAIL] Failed to reach healthy API at {BASE_URL}: {last_err}")
         print("  Please ensure PRISM backend is running (run ./start_demo.ps1).")
+        record_check("System Health Endpoint (/health)", "FAIL")
         return 1
 
     print(f"  [PASS] Health OK (Service: {health.get('service')}, Model: {health.get('operational_model')})")
+    record_check("System Health Endpoint (/health)", "PASS")
 
     # 2. Summary parity check against pipeline_summary.json
-    print("\n[Step 2/7] Checking /api/summary against pipeline_summary.json...")
+    print("\n[Check 2/9] Checking /api/summary against pipeline_summary.json...")
     summary_path = ROOT_DIR / "data/processed/pipeline_outputs_v2/pipeline_summary.json"
     with open(summary_path, "r", encoding="utf-8") as f:
         ground_truth = json.load(f)
@@ -101,9 +112,10 @@ def run_smoke_test() -> int:
     assert "typology_details" in summary, "Missing typology_details in summary"
     assert len(summary["typology_details"]) == 5, "Expected 5 typology detectors in details"
     print(f"  [PASS] Summary verified: {summary['total_alerts']:,} alerts, {summary['total_incidents']:,} incidents across 3 tiers.")
+    record_check("Macro Surveillance Summary Parity against pipeline_summary.json", "PASS")
 
     # 3. Fetch Tier 1 Alert from Test Partition
-    print("\n[Step 3/7] Fetching Tier 1 Alert from Held-Out Test Partition...")
+    print("\n[Check 3/9] Fetching Tier 1 Alert from Held-Out Test Partition...")
     alerts_res = http_get("/api/alerts?tier=1&partition=test&page=1&page_size=5")
     items = alerts_res.get("items", [])
     assert len(items) > 0, "No Tier 1 alerts found in test partition!"
@@ -118,9 +130,10 @@ def run_smoke_test() -> int:
     assert len(detail.get("entities", [])) >= 2, "Alert must contain sender and receiver entities"
     sender, receiver = detail["entities"][0], detail["entities"][1]
     print(f"  [PASS] Test Partition Tier 1 Alert verified: {alert_id} ({sender} -> {receiver}, ML Score: {detail.get('ml_score')})")
+    record_check("Test Partition Tier 1 Alert Retrieval (/api/alerts)", "PASS")
 
-    # 4. Fetch Incident
-    print("\n[Step 4/7] Fetching Clustered Incident...")
+    # 4. Fetch Incident and Validate Deduplicated Flow Against Raw Transactions
+    print("\n[Check 4/9] Fetching Clustered Incident & Verifying Deduplicated Flow against transactions.parquet...")
     incidents_res = http_get("/api/incidents?page=1&page_size=5")
     inc_items = incidents_res.get("items", [])
     assert len(inc_items) > 0, "No incidents returned from /api/incidents"
@@ -129,10 +142,40 @@ def run_smoke_test() -> int:
     assert inc_detail["incident_id"] == inc_id, "Incident ID mismatch"
     assert len(inc_detail.get("entities", [])) > 0, "Incident has no member entities"
     assert len(inc_detail.get("alert_ids", [])) > 0, "Incident has no linked alert IDs"
-    print(f"  [PASS] Incident verified: {inc_id} ({len(inc_detail['entities'])} entities, {len(inc_detail['alert_ids'])} alerts, Flow: ${inc_detail.get('total_flow_usd', 0):,.2f})")
+    inc_flow = inc_detail.get("total_flow", 0.0)
+    assert inc_flow > 0, f"Incident total_flow must be > 0, got {inc_flow}"
+
+    # Compute sum of DISTINCT member-transaction amount_usd from transactions.parquet independently
+    import pandas as pd
+    from ml.preprocessing.cleaner import clean_and_sort_transactions
+
+    df_raw = pd.read_parquet(ROOT_DIR / "data/processed/ibm_aml/transactions.parquet")
+    df_clean = clean_and_sort_transactions(df_raw, apply_fx=True)
+
+    with open(ROOT_DIR / "data/processed/pipeline_outputs_v2/prism_alerts.json", "r", encoding="utf-8") as f:
+        all_alerts_dict = {a["alert_id"]: a for a in json.load(f)}
+
+    edge_txns: Dict[Tuple[str, str], List[Tuple[str, float]]] = {}
+    for row in df_clean[["transaction_id", "sender_id", "receiver_id", "amount_usd"]].itertuples(index=False):
+        edge_txns.setdefault((str(row[1]), str(row[2])), []).append((str(row[0]), float(row[3])))
+
+    inc_member_txns: Dict[str, float] = {}
+    for aid in inc_detail["alert_ids"]:
+        a = all_alerts_dict.get(aid, {})
+        ents = a.get("entities", [])
+        if len(ents) >= 2:
+            for tid, amt in edge_txns.get((ents[0], ents[1]), []):
+                inc_member_txns[tid] = amt
+
+    calculated_distinct_flow = round(sum(inc_member_txns.values()), 2)
+    assert abs(inc_flow - calculated_distinct_flow) < 0.01, (
+        f"Incident flow mismatch: API reports {inc_flow}, independent distinct sum is {calculated_distinct_flow}"
+    )
+    print(f"  [PASS] Incident verified: {inc_id} ({len(inc_detail['entities'])} entities, {len(inc_detail['alert_ids'])} alerts, Deduplicated Flow: ${inc_flow:,.2f} [Verified from transactions.parquet])")
+    record_check("Incident Flow Deduplication Grounding against transactions.parquet", "PASS")
 
     # 5. Fetch Account Ego-Graph
-    print("\n[Step 5/7] Fetching Account Ego-Graph Subgraph...")
+    print("\n[Check 5/9] Fetching Account Ego-Graph Subgraph...")
     graph = http_get(f"/api/accounts/{sender}/graph?hops=1&max_nodes=50")
     assert graph["account_id"] == sender, "Graph target account mismatch"
     assert len(graph.get("nodes", [])) > 0, "Graph has 0 nodes"
@@ -140,20 +183,27 @@ def run_smoke_test() -> int:
     assert len(target_nodes) == 1, "Graph must have exactly 1 target node"
     assert len(graph.get("links", [])) <= 150, "Graph links exceeded display threshold"
     print(f"  [PASS] Ego-Graph verified: {sender} ({len(graph['nodes'])} nodes, {len(graph['links'])} links)")
+    record_check("Account Ego-Graph Topology Extraction (/api/accounts/{id}/graph)", "PASS")
 
-    # 6. Isolated SQLite Decision Audit Test via Real API POST Route
-    print("\n[Step 6/7] Testing Decision Audit Service on isolated temporary database via Real API POST route...")
+    # 6. Isolated SQLite Decision Audit Test via Real API POST Route & Immutability
+    print("\n[Check 6/9] Testing Decision Audit Service on isolated temporary database with Real DB Immutability...")
     import gc
     import hashlib
     import subprocess
+
     real_db = ROOT_DIR / "data/decisions.db"
     real_db_hash_before = hashlib.sha256(real_db.read_bytes()).hexdigest() if real_db.exists() else None
+    real_row_count_before = 0
+    if real_db.exists():
+        with sqlite3.connect(str(real_db)) as conn:
+            c = conn.cursor()
+            c.execute("SELECT COUNT(*) FROM decisions")
+            real_row_count_before = c.fetchone()[0]
 
     tmp_dir = tempfile.mkdtemp()
     test_proc = None
     try:
         tmp_db = Path(tmp_dir) / "test_decisions.db"
-        # Launch dedicated isolated test API instance with PRISM_DB_PATH env override on port 8009
         test_env = os.environ.copy()
         test_env["PRISM_DB_PATH"] = str(tmp_db)
         test_port = 8009
@@ -163,7 +213,6 @@ def run_smoke_test() -> int:
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
         )
-        # Wait for test API readiness
         test_url = f"http://127.0.0.1:{test_port}"
         ready = False
         for _ in range(40):
@@ -176,7 +225,7 @@ def run_smoke_test() -> int:
                 time.sleep(0.5)
         assert ready, "Isolated test API instance failed to start on port 8009"
 
-        # Call the REAL API POST route against the isolated API instance
+        # (a) Post valid decision to isolated instance
         post_data = json.dumps({
             "action": "escalate",
             "note": "Automated smoke test escalation. High-velocity cyclic cluster flagged for SAR draft.",
@@ -196,10 +245,75 @@ def run_smoke_test() -> int:
         assert rec["analyst_id"] == "smoke_test_analyst", "Analyst ID mismatch"
         assert "timestamp" in rec, "Timestamp missing"
 
-        # Query back via GET /api/audit/logs
+        # Query back via GET /api/audit/logs on isolated instance
         with urllib.request.urlopen(f"{test_url}/api/audit/logs?incident_id={inc_id}", timeout=5) as resp:
             audit_logs = json.loads(resp.read().decode("utf-8"))
-        assert any(d["id"] == rec["id"] for d in audit_logs), "Recorded decision not found in audit trail query"
+        assert any(d["id"] == rec["id"] for d in audit_logs), "Recorded decision not found in isolated audit log!"
+
+        # Verify real database row count and hash are completely unchanged
+        real_row_count_after = 0
+        if real_db.exists():
+            with sqlite3.connect(str(real_db)) as conn:
+                c = conn.cursor()
+                c.execute("SELECT COUNT(*) FROM decisions")
+                real_row_count_after = c.fetchone()[0]
+        assert real_row_count_before == real_row_count_after, (
+            f"Real database row count changed from {real_row_count_before} to {real_row_count_after}!"
+        )
+        real_db_hash_after = hashlib.sha256(real_db.read_bytes()).hexdigest() if real_db.exists() else None
+        assert real_db_hash_before == real_db_hash_after, "Real decisions.db hash changed during isolated test!"
+        print(f"  [PASS] Isolated instance audit log contains posted decision #{rec['id']} and real DB row count unchanged ({real_row_count_after} rows).")
+        record_check("Decision Service Isolation & Real DB Row Count Immutability", "PASS")
+
+        # 7. Check (b): POST with non-member alert_id is rejected (HTTP 422)
+        print("\n[Check 7/9] Testing Decision Validation: Incident Non-Member Alert ID Rejection (HTTP 422)...")
+        bad_post_data = json.dumps({
+            "action": "escalate",
+            "note": "Testing non-member alert rejection",
+            "analyst_id": "smoke_test_analyst",
+            "alert_id": "ALERT_NONEXISTENT_99999",
+        }).encode("utf-8")
+        bad_req = urllib.request.Request(
+            f"{test_url}/api/incidents/{inc_id}/decision",
+            data=bad_post_data,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        rejected = False
+        try:
+            with urllib.request.urlopen(bad_req, timeout=5) as resp:
+                pass
+        except urllib.error.HTTPError as e:
+            if e.code == 422:
+                rejected = True
+        assert rejected, "POST with non-member alert_id was NOT rejected with HTTP 422!"
+        print(f"  [PASS] Incident decision POST with non-member alert_id correctly rejected with HTTP 422.")
+        record_check("Incident Decision Non-Member Alert Rejection (HTTP 422)", "PASS")
+
+        # 8. Check: Alert POST with mismatched incident_id is rejected (HTTP 422)
+        print("\n[Check 8/9] Testing Decision Validation: Alert Mismatched Incident Rejection (HTTP 422)...")
+        bad_alert_post = json.dumps({
+            "action": "dismiss",
+            "note": "Testing mismatched incident rejection",
+            "analyst_id": "smoke_test_analyst",
+            "incident_id": "INC-NONEXISTENT-9999",
+        }).encode("utf-8")
+        bad_alert_req = urllib.request.Request(
+            f"{test_url}/api/alerts/{alert_id}/decision",
+            data=bad_alert_post,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        alert_rejected = False
+        try:
+            with urllib.request.urlopen(bad_alert_req, timeout=5) as resp:
+                pass
+        except urllib.error.HTTPError as e:
+            if e.code == 422:
+                alert_rejected = True
+        assert alert_rejected, "Alert decision POST with mismatched incident_id was NOT rejected with HTTP 422!"
+        print(f"  [PASS] Alert decision POST with mismatched incident_id correctly rejected with HTTP 422.")
+        record_check("Alert Decision Mismatched Incident Rejection (HTTP 422)", "PASS")
 
         # Terminate test process
         test_proc.terminate()
@@ -209,27 +323,13 @@ def run_smoke_test() -> int:
             test_proc.kill()
         test_proc = None
 
-        # Verify temp database exists and has 1 record
-        assert tmp_db.exists(), "Temporary database was not created"
-        from backend.app.services.decision_service import DecisionService
-        temp_svc = DecisionService(db_path=str(tmp_db))
-        records = temp_svc.get_all_decisions()
-        assert len(records) >= 1
-        del temp_svc
-        gc.collect()
-
-        # Check real database hash is bitwise unchanged
-        real_db_hash_after = hashlib.sha256(real_db.read_bytes()).hexdigest() if real_db.exists() else None
-        assert real_db_hash_before == real_db_hash_after, "Real decisions.db was modified during isolated test!"
-        print(f"  [PASS] Real API POST /api/incidents/{inc_id}/decision verified against PRISM_DB_PATH isolated instance.")
-        print(f"  [PASS] Real data/decisions.db hash bitwise unchanged: {real_db_hash_before}")
     finally:
         if test_proc and test_proc.poll() is None:
             test_proc.kill()
         shutil.rmtree(tmp_dir, ignore_errors=True)
 
-    # 7. Safe Language & Legal Non-Guilt Policy Verification
-    print("\n[Step 7/7] Verifying Narrative Grounding & Legal Non-Guilt Safeguards...")
+    # 9. Safe Language & Legal Non-Guilt Policy Verification
+    print("\n[Check 9/9] Verifying Narrative Grounding & Legal Non-Guilt Safeguards...")
     # Alert Narrative
     narrative_alert = http_get(f"/api/alerts/{alert_id}/narrative")
     markdown_alert = narrative_alert.get("summary_markdown", "").lower()
@@ -259,9 +359,16 @@ def run_smoke_test() -> int:
         assert forbidden not in caveat, f"Forbidden word '{forbidden}' found in SHAP explanation!"
 
     print("  [PASS] Compliance language policy verified: 'requires analyst review' present; zero prejudicial words.")
+    record_check("Compliance Safe Language & Legal Safeguards", "PASS")
 
     print("\n" + "=" * 70)
-    print("ALL 7 END-TO-END DEMO SMOKE CHECKS PASSED PERFECTLY")
+    print(f"SMOKE TEST COMPLETE: {len(checks_results)} CHECKS EVALUATED")
+    print("=" * 70)
+    for idx, (cname, cres) in enumerate(checks_results, 1):
+        print(f"  Check {idx:02d}: {cres} - {cname}")
+    print("-" * 70)
+    passed_cnt = sum(1 for _, r in checks_results if r == "PASS")
+    print(f"TOTAL CHECKS: {len(checks_results)} | PASSED: {passed_cnt} | FAILED: {len(checks_results) - passed_cnt}")
     print("=" * 70)
     return 0
 

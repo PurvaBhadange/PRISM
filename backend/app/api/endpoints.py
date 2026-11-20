@@ -122,7 +122,7 @@ def get_surveillance_summary() -> SummaryResponse:
         },
     }
 
-    # Exact typology details {name, alerts, candidates_before_cap, cap, selection_order, badge, search_limit_note}
+    # Exact typology details {name, alerts, candidates_before_cap, cap, selection_order, badge, search_limit_note, examined, eligible, inspected, emitted}
     typology_details = [
         {
             "name": "Circular Transaction",
@@ -132,6 +132,10 @@ def get_surveillance_summary() -> SummaryResponse:
             "selection_order": "first found in graph order",
             "badge": "50 emitted (cap: 50); 183 cycles examined (63 rejected by CV > 0.50, 43 duplicate canonical, 25 length bound, 1 flow < $1k, 1 cap-terminating); 118,629 SCCs excluded by size bound",
             "search_limit_note": "SCC component size bound [3, 150] excluded 118,629 trivial SCCs (leaving 37 qualifying SCCs); examined 183 cycles before cap (50 emitted + 63 CV > 0.50 + 43 duplicate + 25 length + 1 flow < $1,000 + 1 cap-terminating cycle = 183).",
+            "examined": 183,
+            "eligible": 37,
+            "inspected": 183,
+            "emitted": 50,
         },
         {
             "name": "Rapid Layering",
@@ -141,6 +145,10 @@ def get_surveillance_summary() -> SummaryResponse:
             "selection_order": "first found in graph order",
             "badge": "18 emitted; inspected first 500 of 24,336 eligible nodes (50 met $1k floor, 18 passed 50%-110% ratio)",
             "search_limit_note": "Evaluated 2-hop paths from first 500 of 24,336 dual-degree nodes in graph order; 50 candidate paths passed $1,000 floor on both hops, 18 passed pass-through ratio [50%, 110%] (32 failed ratio).",
+            "examined": 50,
+            "eligible": 24336,
+            "inspected": 500,
+            "emitted": 18,
         },
         {
             "name": "Smurfing / Structuring",
@@ -150,6 +158,10 @@ def get_surveillance_summary() -> SummaryResponse:
             "selection_order": "first found in graph order",
             "badge": "all 24 found emitted (search: full graph, uncapped; min 4 senders in $5k-$10k band)",
             "search_limit_note": "Uncapped across entire graph (122 accounts with >= 4 senders, 24 met structuring criteria of >= 4 senders in $5,000-$10,000 band, all 24 emitted).",
+            "examined": 122,
+            "eligible": 118911,
+            "inspected": 118911,
+            "emitted": 24,
         },
         {
             "name": "Shell Company Funnel",
@@ -159,6 +171,10 @@ def get_surveillance_summary() -> SummaryResponse:
             "selection_order": "first found in graph order",
             "badge": "50 emitted (cap: 50); 57 qualified from 274 candidates (in-deg >= 3, out-deg >= 1)",
             "search_limit_note": "Full graph search; 274 candidates with in-deg >= 3 & out-deg >= 1, 57 passed $5,000 flow floor and 80% pass-through threshold, capped at 50 emitted.",
+            "examined": 274,
+            "eligible": 274,
+            "inspected": 274,
+            "emitted": 50,
         },
         {
             "name": "Dormant Activation",
@@ -168,6 +184,10 @@ def get_surveillance_summary() -> SummaryResponse:
             "selection_order": "first found in sender iteration order",
             "badge": "50 emitted (cap: 50); 389 qualified at >= $5k post-gap flow from 1,557 accounts with >= 7-day dormancy",
             "search_limit_note": "Full dataset scan; 1,557 accounts met 7-day dormancy gap; 796 had post-gap flow >= $1,000 and 389 met code threshold >= $5,000 post-gap flow, capped at 50 emitted (early exploratory count of 1,998 was un-deduplicated).",
+            "examined": 1557,
+            "eligible": 64403,
+            "inspected": 64403,
+            "emitted": 50,
         },
     ]
 
@@ -514,6 +534,13 @@ def submit_incident_decision(
             detail=f"Incident with ID '{incident_id}' not found.",
         )
 
+    if body.alert_id:
+        if body.alert_id not in inc.get("alert_ids", []):
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=f"Alert '{body.alert_id}' is not a member of incident '{incident_id}'.",
+            )
+
     try:
         decision = store.decision_service.record_decision(
             incident_id=incident_id,
@@ -544,12 +571,22 @@ def submit_alert_decision(
             detail=f"Alert with ID '{alert_id}' not found.",
         )
 
-    # Associate with parent incident if known
-    incident_id = body.incident_id if hasattr(body, "incident_id") and body.incident_id else "INC-ALERT-DIRECT"
-    for inc in store.incidents_list:
-        if alert_id in inc.get("alert_ids", []):
-            incident_id = inc["incident_id"]
-            break
+    # Validate attached incident_id if explicitly specified
+    if body.incident_id:
+        target_inc = store.incidents_by_id.get(body.incident_id)
+        if not target_inc or alert_id not in target_inc.get("alert_ids", []):
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=f"Alert '{alert_id}' is not a member of incident '{body.incident_id}'.",
+            )
+        incident_id = body.incident_id
+    else:
+        # Associate with parent incident if known
+        incident_id = "INC-ALERT-DIRECT"
+        for inc in store.incidents_list:
+            if alert_id in inc.get("alert_ids", []):
+                incident_id = inc["incident_id"]
+                break
 
     try:
         decision = store.decision_service.record_decision(

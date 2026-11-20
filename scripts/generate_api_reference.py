@@ -7,12 +7,17 @@ into docs/API_REFERENCE.md with zero hand-typed or synthetic mock numbers across
 from __future__ import annotations
 
 import json
+import os
 import sys
+import tempfile
 from pathlib import Path
 from fastapi.testclient import TestClient
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+
+_temp_dir = tempfile.TemporaryDirectory()
+os.environ["PRISM_DB_PATH"] = str(Path(_temp_dir.name) / "doc_gen_decisions.db")
 
 from backend.app.main import app
 from backend.app.data_store import store
@@ -204,3 +209,11 @@ doc_content = f"""# PRISM Financial Crime Intelligence API Reference
 output_path = ROOT / "docs/API_REFERENCE.md"
 output_path.write_text(doc_content, encoding="utf-8")
 print(f"Successfully generated {output_path} ({len(doc_content):,} bytes) from LIVE data covering all 16 routes.")
+
+import gc
+del client
+gc.collect()
+try:
+    _temp_dir.cleanup()
+except Exception:
+    pass

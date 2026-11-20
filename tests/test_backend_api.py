@@ -225,9 +225,9 @@ def test_11_validation_errors(client: TestClient):
 
 def test_12_audit_logs_and_alert_decision(client: TestClient):
     """Verify GET /api/audit/logs filter and latest decision on GET /api/alerts/{id}."""
-    target_alert = store.alerts_list[0]
-    alert_id = target_alert["alert_id"]
-    target_inc = store.incidents_list[0]["incident_id"]
+    target_inc_obj = store.incidents_list[0]
+    target_inc = target_inc_obj["incident_id"]
+    alert_id = target_inc_obj["alert_ids"][0]
 
     # Post decision with alert_id
     payload = {
@@ -462,3 +462,92 @@ def test_16_stage5_prism_db_path_env_isolation(client: TestClient, monkeypatch, 
     # Verify real database hash is unchanged
     hash_after = hashlib.sha256(real_db.read_bytes()).hexdigest() if real_db.exists() else None
     assert hash_before == hash_after, "Real decisions.db must be bitwise identical"
+
+
+def test_17_real_database_untouched():
+    """Verify that the operational data/decisions.db remains strictly untouched (0 rows or unchanged hash)."""
+    import sqlite3
+    from pathlib import Path
+    real_db = Path("data/decisions.db")
+    if real_db.exists():
+        with sqlite3.connect(str(real_db)) as conn:
+            c = conn.cursor()
+            c.execute("SELECT COUNT(*) FROM decisions")
+            count = c.fetchone()[0]
+            assert count == 0, f"Real data/decisions.db must remain untouched with 0 rows, found {count}"
+
+
+def test_18_incident_decision_membership_validation(client: TestClient):
+    """
+    Verify POST /api/incidents/{incident_id}/decision:
+    - Rejects with HTTP 422 if alert_id is not a member of that incident.
+    - Accepts with HTTP 200 if alert_id is a valid member.
+    """
+    target_inc = store.incidents_list[0]
+    inc_id = target_inc["incident_id"]
+    valid_alert_id = target_inc["alert_ids"][0]
+
+    # 1. Non-member alert ID rejection (HTTP 422)
+    fake_alert_id = "ALERT_NONEXISTENT_99999"
+    res_invalid = client.post(
+        f"/api/incidents/{inc_id}/decision",
+        json={
+            "action": "escalate",
+            "note": "Testing non-member alert rejection",
+            "analyst_id": "test_analyst",
+            "alert_id": fake_alert_id,
+        },
+    )
+    assert res_invalid.status_code == 422
+    assert "not a member" in res_invalid.json()["detail"]
+
+    # 2. Valid member alert ID acceptance (HTTP 200)
+    res_valid = client.post(
+        f"/api/incidents/{inc_id}/decision",
+        json={
+            "action": "escalate",
+            "note": "Testing valid member alert acceptance",
+            "analyst_id": "test_analyst",
+            "alert_id": valid_alert_id,
+        },
+    )
+    assert res_valid.status_code == 200
+    assert res_valid.json()["alert_id"] == valid_alert_id
+
+
+def test_19_alert_decision_membership_validation(client: TestClient):
+    """
+    Verify POST /api/alerts/{alert_id}/decision:
+    - Rejects with HTTP 422 if incident_id does not contain this alert.
+    - Accepts with HTTP 200 if incident_id is a valid parent incident.
+    """
+    target_inc = store.incidents_list[0]
+    inc_id = target_inc["incident_id"]
+    alert_id = target_inc["alert_ids"][0]
+
+    # 1. Mismatched incident ID rejection (HTTP 422)
+    mismatched_inc_id = "INC-NONEXISTENT-9999"
+    res_mismatched = client.post(
+        f"/api/alerts/{alert_id}/decision",
+        json={
+            "action": "dismiss",
+            "note": "Testing mismatched incident rejection",
+            "analyst_id": "test_analyst",
+            "incident_id": mismatched_inc_id,
+        },
+    )
+    assert res_mismatched.status_code == 422
+    assert "not a member" in res_mismatched.json()["detail"]
+
+    # 2. Valid matched incident ID acceptance (HTTP 200)
+    res_matched = client.post(
+        f"/api/alerts/{alert_id}/decision",
+        json={
+            "action": "dismiss",
+            "note": "Testing matched incident acceptance",
+            "analyst_id": "test_analyst",
+            "incident_id": inc_id,
+        },
+    )
+    assert res_matched.status_code == 200
+    assert res_matched.json()["incident_id"] == inc_id
