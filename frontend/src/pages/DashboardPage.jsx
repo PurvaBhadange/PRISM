@@ -70,7 +70,9 @@ export default function DashboardPage() {
   const valPrecisionPct = valMetrics.precision ? (valMetrics.precision * 100).toFixed(1) : '11.5';
 
   const oosAlerts = out_of_sample_summary.total_alerts || ((partition_summary.val || 0) + (partition_summary.test || 0));
+  const oosIncidents = out_of_sample_summary.total_incidents || 9926;
   const oosTier1 = out_of_sample_summary.tier1 || ((partition_tier_summary.val?.tier1 || 0) + (partition_tier_summary.test?.tier1 || 0));
+  const oosTier2 = out_of_sample_summary.tier2 || ((partition_tier_summary.val?.tier2 || 0) + (partition_tier_summary.test?.tier2 || 0));
   const oosFlow = out_of_sample_summary.total_alert_volume || 5441915003.89;
   const oosPartitionTotal = out_of_sample_summary.total_partition_volume || 6734387865.66;
   const oosAlertedSharePct = out_of_sample_summary.alerted_volume_share ? (out_of_sample_summary.alerted_volume_share * 100).toFixed(1) : '80.8';
@@ -92,7 +94,7 @@ export default function DashboardPage() {
       <div>
         <h1 className="text-lg font-semibold text-slate-900">Surveillance Operational Overview</h1>
         <p className="text-xs text-slate-500 mt-0.5">
-          Laboratory benchmark evaluation (100,000 transactions across 18 days). Default view shows quarantined out-of-sample surveillance performance. Alerts are triage candidates. At {valPrecisionPct}% validation precision, most are expected to be benign.
+          Laboratory benchmark evaluation (100,000 transactions across 18 days). Default view shows quarantined out-of-sample surveillance performance.
         </p>
       </div>
 
@@ -101,7 +103,7 @@ export default function DashboardPage() {
         <div>
           <span className="font-semibold text-amber-900">Queue Triage Notice:</span> Alerts are triage candidates. At{' '}
           <strong className="font-semibold text-amber-950 font-mono">{valPrecisionPct}%</strong> validation precision, most are expected to be benign. Tier 2 contains{' '}
-          <strong className="font-semibold text-amber-950 font-mono">{tier_summary.tier2?.toLocaleString()} alerts</strong> because the operational model uses a recall-oriented threshold ({optimal_f2_threshold?.toFixed(4)}) calibrated on validation data to capture ~{valRecallPct}% of fraud.
+          <strong className="font-semibold text-amber-950 font-mono">{oosTier2.toLocaleString()} out-of-sample alerts</strong> ({tier_summary.tier2?.toLocaleString()} all-period alerts) because the operational model uses a recall-oriented threshold ({optimal_f2_threshold?.toFixed(4)}) calibrated on validation data to capture ~{valRecallPct}% of labeled fraud edges on the validation benchmark.
         </div>
         <Link
           to="/alerts?tier=1"
@@ -112,27 +114,38 @@ export default function DashboardPage() {
       </div>
 
       {/* Headline Metric Cards Row: Default Out-of-Sample View with Full Totals Secondary */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-white border border-slate-200 rounded-md p-4">
-          <div className="text-xs font-medium text-slate-500">Out-of-Sample Alerts</div>
-          <div className="text-2xl font-bold font-mono text-slate-900 mt-1">{oosAlerts.toLocaleString()}</div>
-          <div className="text-xs text-slate-400 mt-1 font-mono">{total_alerts.toLocaleString()} across all periods</div>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 items-stretch">
+        <div className="bg-white border border-slate-200 rounded-md p-4 flex flex-col justify-between">
+          <div>
+            <div className="text-xs font-medium text-slate-500">Out-of-Sample Alerts</div>
+            <div className="text-2xl font-bold font-mono text-slate-900 mt-1">{oosAlerts.toLocaleString()}</div>
+          </div>
+          <div className="text-2xs text-slate-400 mt-2 font-mono">{total_alerts.toLocaleString()} across all periods</div>
         </div>
-        <div className="bg-white border border-slate-200 rounded-md p-4">
-          <div className="text-xs font-medium text-slate-500">Clustered Incidents</div>
-          <div className="text-2xl font-bold font-mono text-slate-900 mt-1">{total_incidents.toLocaleString()}</div>
-          <div className="text-xs text-slate-500 mt-1">Union-Find networks</div>
+
+        <div className="bg-white border border-slate-200 rounded-md p-4 flex flex-col justify-between">
+          <div>
+            <div className="text-xs font-medium text-slate-500">Out-of-Sample Incidents</div>
+            <div className="text-2xl font-bold font-mono text-slate-900 mt-1">{oosIncidents.toLocaleString()}</div>
+          </div>
+          <div className="text-2xs text-slate-400 mt-2 font-mono">{total_incidents.toLocaleString()} across all periods (Union-Find)</div>
         </div>
-        <div className="bg-white border border-slate-200 rounded-md p-4">
-          <div className="text-xs font-medium text-slate-500">Out-of-Sample Tier 1</div>
-          <div className="text-2xl font-bold font-mono text-red-700 mt-1">{oosTier1.toLocaleString()}</div>
-          <div className="text-xs text-slate-400 mt-1 font-mono">{tier_summary.tier1?.toLocaleString()} total Tier 1 alerts</div>
+
+        <div className="bg-white border border-slate-200 rounded-md p-4 flex flex-col justify-between">
+          <div>
+            <div className="text-xs font-medium text-slate-500">Out-of-Sample Tier 1</div>
+            <div className="text-2xl font-bold font-mono text-red-700 mt-1">{oosTier1.toLocaleString()}</div>
+          </div>
+          <div className="text-2xs text-slate-400 mt-2 font-mono">{tier_summary.tier1?.toLocaleString()} across all periods</div>
         </div>
-        <div className="bg-white border border-slate-200 rounded-md p-4">
-          <div className="text-xs font-medium text-slate-500">Value of transactions on alerted edges</div>
-          <div className="text-2xl font-bold font-mono text-slate-900 mt-1">{formatFlow(oosFlow)}</div>
-          <div className="text-xs text-slate-500 mt-1 font-mono">{oosAlertedSharePct}% of {formatFlow(oosPartitionTotal)} partition total</div>
-          <div className="text-2xs text-slate-400 mt-1 font-mono">Tier 1 alone: {formatFlow(t1OosFlow)} ({t1OosSharePct}% of partition)</div>
+
+        <div className="bg-white border border-slate-200 rounded-md p-4 flex flex-col justify-between">
+          <div>
+            <div className="text-xs font-medium text-slate-500">Out-of-Sample Alerted Flow</div>
+            <div className="text-2xl font-bold font-mono text-slate-900 mt-1">{formatFlow(oosFlow)}</div>
+            <div className="text-2xs text-slate-500 mt-1 font-mono">{oosAlertedSharePct}% of {formatFlow(oosPartitionTotal)} partition total</div>
+          </div>
+          <div className="text-2xs text-slate-400 mt-2 font-mono">Tier 1 alone: {formatFlow(t1OosFlow)} ({t1OosSharePct}%)</div>
         </div>
       </div>
 
@@ -262,27 +275,25 @@ export default function DashboardPage() {
           <table className="min-w-full divide-y divide-slate-200 text-xs">
             <thead>
               <tr className="text-left font-medium text-slate-500">
-                <th className="py-2 pr-4">Typology Rule</th>
-                <th className="py-2 px-4">Direct Alerts Emitted</th>
-                <th className="py-2 px-4">Candidates Before Cap</th>
-                <th className="py-2 px-4">Configured Cap</th>
-                <th className="py-2 pl-4">Status & Cap Note</th>
+                <th className="py-2 pr-3">Typology Rule</th>
+                <th className="py-2 px-2 text-right">Eligible</th>
+                <th className="py-2 px-2 text-right">Inspected / Examined</th>
+                <th className="py-2 px-2 text-right">Qualified</th>
+                <th className="py-2 px-2 text-right">Emitted</th>
+                <th className="py-2 px-2 text-right">Alert Cap</th>
+                <th className="py-2 pl-3 text-right">Inspection Limit</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 font-mono">
               {typology_details.map((t) => (
                 <tr key={t.name} className="hover:bg-slate-50/60">
-                  <td className="py-2.5 pr-4 font-sans font-medium text-slate-900">{t.name}</td>
-                  <td className="py-2.5 px-4 font-semibold text-slate-900">{t.alerts}</td>
-                  <td className="py-2.5 px-4 text-slate-600">{t.candidates_before_cap.toLocaleString()}</td>
-                  <td className="py-2.5 px-4 text-slate-400">{t.cap}</td>
-                  <td className="py-2.5 pl-4 font-sans text-slate-500">
-                    <span className={t.badge?.includes('at least') || t.badge?.includes('search limit') ? "text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200/60" : "text-slate-600"}>
-                      {t.badge || (t.candidates_before_cap > t.cap
-                        ? `Cap: showing ${t.alerts} of ${t.candidates_before_cap.toLocaleString()} candidates (${t.selection_order || 'first found in graph order'})`
-                        : `All ${t.alerts} candidates emitted (${t.selection_order || 'first found in graph order'})`)}
-                    </span>
-                  </td>
+                  <td className="py-2.5 pr-3 font-sans font-medium text-slate-900">{t.name}</td>
+                  <td className="py-2.5 px-2 text-right text-slate-600">{t.eligible ? (typeof t.eligible === 'number' ? t.eligible.toLocaleString() : t.eligible) : '-'}</td>
+                  <td className="py-2.5 px-2 text-right text-slate-600">{t.inspected ? (typeof t.inspected === 'number' ? t.inspected.toLocaleString() : t.inspected) : '-'}</td>
+                  <td className="py-2.5 px-2 text-right text-slate-600">{t.qualified ? (typeof t.qualified === 'number' ? t.qualified.toLocaleString() : t.qualified) : '-'}</td>
+                  <td className="py-2.5 px-2 text-right font-semibold text-slate-900">{t.emitted ?? t.alerts}</td>
+                  <td className="py-2.5 px-2 text-right text-slate-400">{t.alert_cap ?? t.cap ?? 50}</td>
+                  <td className="py-2.5 pl-3 text-right text-slate-500 font-sans">{t.inspection_limit || '-'}</td>
                 </tr>
               ))}
             </tbody>

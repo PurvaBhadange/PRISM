@@ -16,7 +16,7 @@
 - **An Analyst Decision-Support Workstation**: Fuses machine learning anomaly probabilities with deterministic AML typologies into an auditable 3-tier confidence hierarchy.
 - **An Evidentiary Case-Clustering Engine**: Groups transaction-level alerts into multi-entity investigative Incidents using weakly connected component clustering (Union-Find).
 - **A Leakage-Isolated Benchmark Platform**: Evaluated across an 18-day chronological window (100,000 transactions, 118,911 unique accounts) with strict cross-partition quarantine between Training (Days 1–7), Validation (Days 7.7–9.2), and Held-Out Test (Days 9.2–18.7).
-- **A Tamper-Evident Audit System**: Records every analyst review action, note, and escalation in an append-only SQLite database with ISO-8601 UTC timestamps.
+- **A Chronological Audit Trail**: Records analyst dispositions in SQLite (`data/decisions.db`; not cryptographically tamper-proof) with ISO-8601 UTC timestamps.
 
 ### What PRISM Is Not
 - **NOT an Automated SAR Filing System**: PRISM strictly enforces human compliance officer review; it does not and will never auto-file Suspicious Activity Reports (SARs) or close cases without human adjudication.
@@ -92,16 +92,16 @@ All figures reflect the frozen operational champion pipeline evaluated on the he
 
 Each heuristic detector runs over the in-memory directed transaction multigraph. Detectors are subject to an operational safety cap of 50 alerts per batch run to prevent queue flooding.
 
-| Typology Detector | Direct Alerts Emitted | Search Scope & Candidate Bounds | Configured Cap | Candidate Selection Order | Operational Status |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Circular Transaction** | 50 | 183 cycles examined (118,629 SCCs excluded by size) | 50 | First found in graph order | Active (Capped) |
-| **Rapid Layering** | 18 | First 500 of 24,336 dual-degree nodes (50 met $1k floor) | 50 | First found in graph order | Active (Search-bounded: 18 of 50 qualified) |
-| **Smurfing / Structuring** | 24 | 24 found (122 candidates with >= 4 senders in $5k-$10k band) | 50 | Full graph scan (uncapped) | Active (Uncapped) |
-| **Shell Company Funnel** | 50 | 57 qualified from 274 candidates (in-deg >= 3, out-deg >= 1) | 50 | First found in graph order | Active (Capped) |
-| **Dormant Activation** | 50 | 389 qualified at >= $5k post-gap flow from 1,557 dormant accounts | 50 | First found in sender order | Active (Capped) |
+| Typology Detector | Eligible | Inspected / Examined | Qualified | Emitted | Alert Cap | Inspection Limit | Operational Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Circular Transaction** | 118,666 SCCs | 37 SCCs (183 cycles) | 50 (cap) | 50 | 50 | SCC [3, 150] | Active (Capped) |
+| **Rapid Layering** | 24,336 | 500 | 18 | 18 | 50 | 500 nodes | Active (Search-bounded: 18 emitted) |
+| **Smurfing / Structuring** | 118,911 | 118,911 | 24 | 24 | 50 | - | Active (Uncapped: all 24 emitted) |
+| **Shell Company Funnel** | 118,911 (274 hubs) | 274 | 57 | 50 | 50 | - | Active (Capped) |
+| **Dormant Activation** | 64,403 senders (1,557 accounts) | 1,557 | 389 | 50 | 50 | - | Active (Capped) |
 
 > [!IMPORTANT]
-> **Prevalence Caveat**: Rule detector counts reflect heuristic filter triggers under bounded operational caps; they do **not** represent true empirical crime prevalence.
+> **Prevalence Caveat**: Rule detector counts reflect heuristic filter triggers under bounded operational caps; they do **not** represent true empirical crime prevalence. 118,629 single-node/trivial SCCs were excluded by size bound [3, 150] as documented in `docs/DETECTOR_AUDIT.md`.
 
 ### C. Confidence Tier Hierarchy & Corroboration Breakdown
 
@@ -110,30 +110,32 @@ Across the 18-day benchmark, PRISM generated **39,036 total alerts** across 25,6
   - **888 model alerts** corroborated by at least one typology rule on a shared entity.
   - **162 rule alerts** promoted directly into Tier 1 due to high structural confidence.
   - *Note on multi-rule agreement*: The 888 ML alerts corroborate 1,021 rule instances across the 5 typologies; exactly **133 model alerts** are corroborated by more than one typology rule ($1,021 - 888 = 133$). Corroboration is established by **shared entity**, not necessarily by the same individual transaction.
-- **Tier 2 (ML Anomaly Only)**: **37,956 alerts**. Anomaly probabilities clearing the recall-calibrated threshold of `0.009403` (calibrated on validation data to capture ~95% of fraud, accepting ~11.5% validation precision).
+- **Tier 2 (ML Anomaly Only)**: **37,956 alerts** across all periods (11,570 out-of-sample). Anomaly probabilities clearing the recall-calibrated threshold of `0.009403` (calibrated on validation data to capture ~95.1% of labeled fraud edges on the validation benchmark, accepting ~11.5% validation precision).
 - **Tier 3 (Rule Typology Only)**: **30 alerts**. Deterministic heuristic rule detections uncorroborated by ML, preserved to prevent silent omission of known laundering mechanics.
 
 ---
 
 ## 4. Test Suite Inventory
 
-The platform is guarded by a comprehensive 3-tier testing harness:
+The platform is guarded by a comprehensive testing harness with **64 automated tests** (all passing):
 
 | Test Area | Scope | Test File | Test Count | Status |
 | :--- | :--- | :--- | :--- | :--- |
 | **Data Leakage & Priors** | Option B decoupling, torch-free priors, unknown cold-start handling | `tests/test_issue_019_regression.py` | 14 | **PASS** |
-| **ML Model Integrity** | XGBoost training, serialization, evaluation metrics, CPU determinism | `tests/test_models.py` | 11 | **PASS** |
+| **FastAPI Backend** | 16 route handlers, pagination, filters, TreeSHAP, audit logging, partitions | `tests/test_backend_api.py` | 20 | **PASS** |
+| **ML Model Integrity** | XGBoost training, serialization, evaluation metrics, CPU determinism | `tests/test_models.py` | 3 | **PASS** |
 | **Pipeline Runner** | End-to-end pipeline execution, feature alignment, output schema | `tests/test_pipelines.py` | 9 | **PASS** |
-| **GNN Architecture** | Inductive dataset splitting, PyG snapshot construction, GraphSAGE v2 | `tests/test_gnn_dataset.py`, `tests/test_graphsage.py` | 10 | **PASS** |
-| **FastAPI Backend** | 16 route handlers, pagination, filters, TreeSHAP, audit logging | `tests/test_backend_api.py` | 16 | **PASS** |
-| **End-to-End Smoke** | Macro summary parity, test-partition alert, ego graph, isolated audit | `scripts/smoke_demo.py` | 7 Stages | **PASS** |
+| **GNN Dataset & PyG** | Inductive dataset splitting, PyG snapshot construction, directionality | `tests/test_gnn_dataset.py` | 8 | **PASS** |
+| **GraphSAGE v2 Architecture** | Inductive cold-start support, forward shape, training, scaler | `tests/test_graphsage.py` | 7 | **PASS** |
+| **Data Cleaning & Splitter** | Cleaner, currency conversion, chronological leak-free splitter | `tests/test_preprocessing.py` | 3 | **PASS** |
+| **End-to-End Smoke** | Macro summary parity, coherent chain linkage, isolated audit | `scripts/smoke_demo.py` | 9 Checks | **PASS** |
 
 ### Running the Test Suite
 ```powershell
-# 1. Run all unit and regression tests
-python -m pytest tests/test_backend_api.py tests/test_issue_019_regression.py -v
+# 1. Run all 64 automated tests across the test suite
+python -m pytest tests/ -v
 
-# 2. Run the end-to-end smoke verification
+# 2. Run the end-to-end smoke verification (requires running demo workstation)
 python scripts/smoke_demo.py
 ```
 

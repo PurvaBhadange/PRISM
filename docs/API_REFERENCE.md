@@ -80,12 +80,15 @@
       "candidates_before_cap": 183,
       "cap": 50,
       "selection_order": "first found in graph order",
-      "badge": "50 emitted (cap: 50); 183 cycles examined (63 rejected by CV > 0.50, 43 duplicate canonical, 25 length bound, 1 flow < $1k, 1 cap-terminating); 118,629 SCCs excluded by size bound",
-      "search_limit_note": "SCC component size bound [3, 150] excluded 118,629 trivial SCCs (leaving 37 qualifying SCCs); examined 183 cycles before cap (50 emitted + 63 CV > 0.50 + 43 duplicate + 25 length + 1 flow < $1,000 + 1 cap-terminating cycle = 183).",
-      "examined": 183,
-      "eligible": 37,
-      "inspected": 183,
-      "emitted": 50
+      "badge": "50 emitted (cap: 50); 183 cycles examined (63 rejected by CV > 0.50, 43 duplicate canonical, 25 length bound, 1 flow < $1k, 1 cap-terminating); 118,629 SCCs excluded by size bound (single-node/trivial components)",
+      "search_limit_note": "SCC component size bound [3, 150] excluded 118,629 SCCs (single-node/trivial components, leaving 37 qualifying SCCs); examined 183 cycles before cap (50 emitted + 63 CV > 0.50 + 43 duplicate + 25 length + 1 flow < $1,000 + 1 cap-terminating cycle = 183).",
+      "examined": null,
+      "eligible": "118,666 SCCs",
+      "inspected": "37 SCCs (183 cycles)",
+      "qualified": "50 (cap)",
+      "emitted": 50,
+      "alert_cap": 50,
+      "inspection_limit": "SCC [3, 150]"
     },
     {
       "name": "Rapid Layering",
@@ -95,10 +98,13 @@
       "selection_order": "first found in graph order",
       "badge": "18 emitted; inspected first 500 of 24,336 eligible nodes (50 met $1k floor, 18 passed 50%-110% ratio)",
       "search_limit_note": "Evaluated 2-hop paths from first 500 of 24,336 dual-degree nodes in graph order; 50 candidate paths passed $1,000 floor on both hops, 18 passed pass-through ratio [50%, 110%] (32 failed ratio).",
-      "examined": 50,
-      "eligible": 24336,
-      "inspected": 500,
-      "emitted": 18
+      "examined": null,
+      "eligible": "24,336",
+      "inspected": "500",
+      "qualified": "18",
+      "emitted": 18,
+      "alert_cap": 50,
+      "inspection_limit": "500 nodes"
     },
     {
       "name": "Smurfing / Structuring",
@@ -108,10 +114,13 @@
       "selection_order": "first found in graph order",
       "badge": "all 24 found emitted (search: full graph, uncapped; min 4 senders in $5k-$10k band)",
       "search_limit_note": "Uncapped across entire graph (122 accounts with >= 4 senders, 24 met structuring criteria of >= 4 senders in $5,000-$10,000 band, all 24 emitted).",
-      "examined": 122,
-      "eligible": 118911,
-      "inspected": 118911,
-      "emitted": 24
+      "examined": null,
+      "eligible": "118,911",
+      "inspected": "118,911",
+      "qualified": "24",
+      "emitted": 24,
+      "alert_cap": 50,
+      "inspection_limit": "-"
     },
     {
       "name": "Shell Company Funnel",
@@ -121,10 +130,13 @@
       "selection_order": "first found in graph order",
       "badge": "50 emitted (cap: 50); 57 qualified from 274 candidates (in-deg >= 3, out-deg >= 1)",
       "search_limit_note": "Full graph search; 274 candidates with in-deg >= 3 & out-deg >= 1, 57 passed $5,000 flow floor and 80% pass-through threshold, capped at 50 emitted.",
-      "examined": 274,
-      "eligible": 274,
-      "inspected": 274,
-      "emitted": 50
+      "examined": null,
+      "eligible": "118,911 (274 hubs)",
+      "inspected": "274",
+      "qualified": "57",
+      "emitted": 50,
+      "alert_cap": 50,
+      "inspection_limit": "-"
     },
     {
       "name": "Dormant Activation",
@@ -134,10 +146,13 @@
       "selection_order": "first found in sender iteration order",
       "badge": "50 emitted (cap: 50); 389 qualified at >= $5k post-gap flow from 1,557 accounts with >= 7-day dormancy",
       "search_limit_note": "Full dataset scan; 1,557 accounts met 7-day dormancy gap; 796 had post-gap flow >= $1,000 and 389 met code threshold >= $5,000 post-gap flow, capped at 50 emitted (early exploratory count of 1,998 was un-deduplicated).",
-      "examined": 1557,
-      "eligible": 64403,
-      "inspected": 64403,
-      "emitted": 50
+      "examined": null,
+      "eligible": "64,403 senders (1,557 accounts)",
+      "inspected": "1,557",
+      "qualified": "389",
+      "emitted": 50,
+      "alert_cap": 50,
+      "inspection_limit": "-"
     }
   ],
   "partition_summary": {
@@ -167,6 +182,7 @@
   },
   "out_of_sample_summary": {
     "total_alerts": 13824,
+    "total_incidents": 9926,
     "tier1": 605,
     "tier2": 13202,
     "tier3": 17,
@@ -326,7 +342,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25493"
     },
     {
       "alert_id": "ALERT_ML_00002",
@@ -382,7 +399,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25493"
     },
     {
       "alert_id": "ALERT_ML_00004",
@@ -437,7 +455,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25493"
     },
     {
       "alert_id": "ALERT_ML_00005",
@@ -492,7 +511,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25493"
     },
     {
       "alert_id": "ALERT_ML_00006",
@@ -549,7 +569,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25493"
     },
     {
       "alert_id": "ALERT_ML_00007",
@@ -606,7 +627,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25493"
     },
     {
       "alert_id": "ALERT_ML_00009",
@@ -661,7 +683,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25493"
     },
     {
       "alert_id": "ALERT_ML_00010",
@@ -715,7 +738,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25493"
     },
     {
       "alert_id": "ALERT_ML_00011",
@@ -769,7 +793,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25493"
     },
     {
       "alert_id": "ALERT_ML_00014",
@@ -823,7 +848,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25493"
     },
     {
       "alert_id": "ALERT_ML_00016",
@@ -868,7 +894,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-21486"
     },
     {
       "alert_id": "ALERT_ML_00017",
@@ -925,7 +952,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25493"
     },
     {
       "alert_id": "ALERT_ML_00019",
@@ -983,7 +1011,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25493"
     },
     {
       "alert_id": "ALERT_ML_00020",
@@ -1039,7 +1068,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25493"
     },
     {
       "alert_id": "ALERT_ML_00021",
@@ -1094,7 +1124,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25493"
     },
     {
       "alert_id": "ALERT_ML_00023",
@@ -1145,7 +1176,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25493"
     },
     {
       "alert_id": "ALERT_ML_00024",
@@ -1197,7 +1229,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25493"
     },
     {
       "alert_id": "ALERT_ML_00025",
@@ -1253,7 +1286,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25493"
     },
     {
       "alert_id": "ALERT_ML_00027",
@@ -1310,7 +1344,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25493"
     },
     {
       "alert_id": "ALERT_ML_00028",
@@ -1363,7 +1398,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25493"
     },
     {
       "alert_id": "ALERT_ML_00030",
@@ -1417,7 +1453,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25493"
     },
     {
       "alert_id": "ALERT_ML_00032",
@@ -1472,7 +1509,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25493"
     },
     {
       "alert_id": "ALERT_ML_00038",
@@ -1526,7 +1564,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25493"
     },
     {
       "alert_id": "ALERT_ML_00042",
@@ -1565,7 +1604,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 1 window"
+      "recurrence_label": "Seen in 1 window",
+      "incident_id": "INC-10417"
     },
     {
       "alert_id": "ALERT_ML_00044",
@@ -1605,7 +1645,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 2 windows"
+      "recurrence_label": "Seen in 2 windows",
+      "incident_id": "INC-10417"
     },
     {
       "alert_id": "ALERT_ML_00045",
@@ -1661,7 +1702,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25493"
     },
     {
       "alert_id": "ALERT_ML_00046",
@@ -1703,7 +1745,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-10417"
     },
     {
       "alert_id": "ALERT_ML_00047",
@@ -1759,7 +1802,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25493"
     },
     {
       "alert_id": "ALERT_ML_00049",
@@ -1799,7 +1843,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 2 windows"
+      "recurrence_label": "Seen in 2 windows",
+      "incident_id": "INC-10417"
     },
     {
       "alert_id": "ALERT_ML_00052",
@@ -1854,7 +1899,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25493"
     },
     {
       "alert_id": "ALERT_ML_00053",
@@ -1910,7 +1956,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25493"
     },
     {
       "alert_id": "ALERT_ML_00055",
@@ -1964,7 +2011,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25493"
     },
     {
       "alert_id": "ALERT_ML_00057",
@@ -2019,7 +2067,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25493"
     },
     {
       "alert_id": "ALERT_ML_00059",
@@ -2066,7 +2115,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25493"
     },
     {
       "alert_id": "ALERT_ML_00063",
@@ -2115,7 +2165,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25493"
     },
     {
       "alert_id": "ALERT_ML_00066",
@@ -2169,7 +2220,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25493"
     },
     {
       "alert_id": "ALERT_ML_00070",
@@ -2223,7 +2275,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25493"
     },
     {
       "alert_id": "ALERT_ML_00072",
@@ -2263,7 +2316,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 2 windows"
+      "recurrence_label": "Seen in 2 windows",
+      "incident_id": "INC-0001"
     },
     {
       "alert_id": "ALERT_ML_00073",
@@ -2303,7 +2357,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 2 windows"
+      "recurrence_label": "Seen in 2 windows",
+      "incident_id": "INC-10417"
     },
     {
       "alert_id": "ALERT_ML_00081",
@@ -2345,7 +2400,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25101"
     },
     {
       "alert_id": "ALERT_ML_00087",
@@ -2387,7 +2443,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25101"
     },
     {
       "alert_id": "ALERT_ML_00088",
@@ -2428,7 +2485,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-10071"
     },
     {
       "alert_id": "ALERT_ML_00090",
@@ -2469,7 +2527,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-21486"
     },
     {
       "alert_id": "ALERT_ML_00097",
@@ -2524,7 +2583,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25493"
     },
     {
       "alert_id": "ALERT_ML_00098",
@@ -2566,7 +2626,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-21486"
     },
     {
       "alert_id": "ALERT_ML_00101",
@@ -2606,7 +2667,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 2 windows"
+      "recurrence_label": "Seen in 2 windows",
+      "incident_id": "INC-19578"
     },
     {
       "alert_id": "ALERT_ML_00105",
@@ -2648,7 +2710,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25101"
     },
     {
       "alert_id": "ALERT_ML_00106",
@@ -2688,7 +2751,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 2 windows"
+      "recurrence_label": "Seen in 2 windows",
+      "incident_id": "INC-19578"
     },
     {
       "alert_id": "ALERT_ML_00108",
@@ -2741,7 +2805,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 3+ windows"
+      "recurrence_label": "Seen in 3+ windows",
+      "incident_id": "INC-25493"
     },
     {
       "alert_id": "ALERT_ML_00109",
@@ -2781,7 +2846,8 @@
       },
       "latest_decision": null,
       "partition": "test",
-      "recurrence_label": "Seen in 2 windows"
+      "recurrence_label": "Seen in 2 windows",
+      "incident_id": "INC-0005"
     }
   ]
 }
@@ -2844,7 +2910,8 @@
   },
   "latest_decision": null,
   "partition": "test",
-  "recurrence_label": "Seen in 3+ windows"
+  "recurrence_label": "Seen in 3+ windows",
+  "incident_id": "INC-25493"
 }
 ```
 
@@ -2859,7 +2926,7 @@
   "action": "escalate",
   "note": "Documented sample decision on alert for SAR review.",
   "analyst_id": "analyst_docs_demo",
-  "timestamp": "2026-11-20T09:03:24.002033+00:00"
+  "timestamp": "2026-11-20T12:19:55.456575+00:00"
 }
 ```
 
@@ -2869,7 +2936,7 @@
 ```json
 {
   "incident_id": "INC-ALERT_ML_00001",
-  "summary_markdown": "### Investigation Summary for Incident `INC-ALERT_ML_00001`\n\n**Incident Severity:** `CRITICAL` | **Primary Pattern:** `ML-Detected Anomaly` | **Max ML Risk Score:** `1.0000`\n**Constituent Alerts (1):** `ALERT_ML_00001`\n**Associated Accounts (2):** `150240-812D22980`, `119-811C597B0`\n\n#### 1. Investigative Evidence & Activity Scope\n- **Total Flow Volume:** Approximately **$63,278.65 USD** was transacted across 25 transaction(s).\n- **Observation Window:** Earliest recorded activity began at `2022-09-01 00:04:00`, with latest activity observed at `2022-09-04 18:56:00`.\n- **Corroborated Typologies:** `Circular Transaction`, `Shell Company Funnel`.\n- **Verified Transaction References (10 of 25):** `IBM00056463`, `IBM00035987`, `IBM00044839`, `IBM00012504`, `IBM00014911`, `IBM00063185`, `IBM00073641`, `IBM00050155`, `IBM00024567`, `IBM00032682`\n\n#### 2. Key Statistical Drivers (TreeSHAP & Graph Topology)\n- **High Outgoing Velocity:** Elevated out-strength relative to historical peer baselines.\n- **Counterparty Concentration:** Transactions focused along specific high-risk directed counterparty edges.\n- **Payment Channel Dynamics:** Transactions routed via automated payment rails with atypical temporal frequencies.\n\n#### 3. Methodological Caveats & Governance Safeguards\n- This summary was generated deterministically from laboratory benchmark transactions and edge risk classifications.\n- **Absence of Guilt**: Risk scoring indicates topological anomaly and typology matching; it does not constitute legal proof of money laundering.\n- **Prevalence Note**: Evaluated on an enriched benchmark with a ~5.18% base rate (50x base-rate inflation over raw payment streams).\n\n> **MANDATORY NOTICE:** This case dossier **requires analyst review** prior to any regulatory filing, SAR submission, or account restriction.",
+  "summary_markdown": "### Investigation Summary for Incident `INC-ALERT_ML_00001`\n\n**Incident Severity:** `CRITICAL` | **Primary Pattern:** `ML-Detected Anomaly` | **Max ML Risk Score:** `1.0000`\n**Constituent Alerts (1):** `ALERT_ML_00001`\n**Associated Accounts (2):** `150240-812D22980`, `119-811C597B0`\n\n#### 1. Investigative Evidence & Activity Scope\n- **Total Flow Volume:** Approximately **$63,278.65 USD** was transacted across 25 transaction(s).\n- **Observation Window:** Earliest recorded activity began at `2022-09-01 00:04:00`, with latest activity observed at `2022-09-04 18:56:00`.\n- **Corroborated Typologies:** `Circular Transaction`, `Shell Company Funnel`.\n- **Verified Transaction References (10 of 25):** `IBM00056463`, `IBM00035987`, `IBM00044839`, `IBM00012504`, `IBM00014911`, `IBM00063185`, `IBM00073641`, `IBM00050155`, `IBM00024567`, `IBM00032682`\n\n#### 2. Key Statistical Drivers (TreeSHAP & Graph Topology)\n- **High Outgoing Velocity:** Elevated out-strength relative to historical peer baselines.\n- **Counterparty Concentration:** Transactions focused along specific high-risk directed counterparty edges.\n- **Payment Channel Dynamics:** Transactions routed via automated payment rails with atypical temporal frequencies.\n\n#### 3. Methodological Caveats & Governance Safeguards\n- This summary was generated deterministically from laboratory benchmark transactions and edge risk classifications.\n- **Evidentiary Standard**: Risk scoring indicates topological anomaly and typology matching; it does not constitute legal verification of suspicious activity.\n- **Prevalence Note**: Evaluated on an enriched benchmark with a ~5.18% base rate (50x base-rate inflation over raw payment streams).\n\n> **MANDATORY NOTICE:** This case dossier **requires analyst review** prior to any regulatory filing, SAR submission, or account restriction.",
   "referenced_alert_ids": [
     "ALERT_ML_00001"
   ],
@@ -2959,7 +3026,7 @@
     "Circular Transaction",
     "Shell Company Funnel"
   ],
-  "risk_narrative": "The operational XGBoost model flagged directed counterparty edge 150240-812D22980 -> 119-811C597B0 with an ML risk score of 1.0000 (Confidence: 100.0%). Key risk drivers include elevated transaction velocity and payment channel concentration. The counterparty relationship was corroborated by rule detector(s): Circular Transaction, Shell Company Funnel.",
+  "risk_narrative": "The operational XGBoost model flagged directed counterparty edge 150240-812D22980 -> 119-811C597B0 with a model score (uncalibrated) of 1.0000. Key risk drivers include elevated transaction velocity and payment channel concentration. The counterparty relationship was corroborated by rule detector(s): Circular Transaction, Shell Company Funnel.",
   "caveat": "SHAP attributions indicate predictive correlation on historical benchmark data, not causal confirmation of suspicious activity. Requires analyst review."
 }
 ```
@@ -2998,7 +3065,13 @@
       "max_ml_score": 0.9995,
       "total_flow": 60784.36,
       "clustering_rationale": "Grouped 4 alert(s) sharing 4 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "train",
+        "val",
+        "test"
+      ],
+      "out_of_sample_alert_count": 2
     },
     {
       "incident_id": "INC-0002",
@@ -3026,7 +3099,11 @@
       "max_ml_score": 0.9995,
       "total_flow": 74017.35,
       "clustering_rationale": "Grouped 5 alert(s) sharing 5 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "val"
+      ],
+      "out_of_sample_alert_count": 5
     },
     {
       "incident_id": "INC-0003",
@@ -3064,7 +3141,11 @@
       "max_ml_score": 0.9998,
       "total_flow": 159854.28,
       "clustering_rationale": "Grouped 10 alert(s) sharing 10 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "train"
+      ],
+      "out_of_sample_alert_count": 0
     },
     {
       "incident_id": "INC-0004",
@@ -3091,7 +3172,12 @@
       "max_ml_score": 0.9993,
       "total_flow": 326025.36,
       "clustering_rationale": "Grouped 6 alert(s) sharing 3 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "val",
+        "test"
+      ],
+      "out_of_sample_alert_count": 6
     },
     {
       "incident_id": "INC-0005",
@@ -3117,7 +3203,11 @@
       "max_ml_score": 0.9993,
       "total_flow": 41154.64,
       "clustering_rationale": "Grouped 4 alert(s) sharing 4 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "test"
+      ],
+      "out_of_sample_alert_count": 4
     },
     {
       "incident_id": "INC-0006",
@@ -3149,7 +3239,11 @@
       "max_ml_score": 0.9993,
       "total_flow": 42633.77,
       "clustering_rationale": "Grouped 7 alert(s) sharing 5 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "train"
+      ],
+      "out_of_sample_alert_count": 0
     },
     {
       "incident_id": "INC-0007",
@@ -3176,7 +3270,12 @@
       "max_ml_score": 0.9987,
       "total_flow": 59523.99,
       "clustering_rationale": "Grouped 5 alert(s) sharing 4 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "train",
+        "val"
+      ],
+      "out_of_sample_alert_count": 1
     },
     {
       "incident_id": "INC-0008",
@@ -3219,7 +3318,12 @@
       "max_ml_score": 0.9981,
       "total_flow": 57000.94,
       "clustering_rationale": "Grouped 13 alert(s) sharing 11 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "train",
+        "test"
+      ],
+      "out_of_sample_alert_count": 10
     },
     {
       "incident_id": "INC-0009",
@@ -3256,7 +3360,13 @@
       "max_ml_score": 0.9976,
       "total_flow": 10139687.54,
       "clustering_rationale": "Grouped 10 alert(s) sharing 9 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "train",
+        "val",
+        "test"
+      ],
+      "out_of_sample_alert_count": 6
     },
     {
       "incident_id": "INC-0010",
@@ -3297,7 +3407,11 @@
       "max_ml_score": 0.9985,
       "total_flow": 192013.92,
       "clustering_rationale": "Grouped 14 alert(s) sharing 9 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "test"
+      ],
+      "out_of_sample_alert_count": 14
     },
     {
       "incident_id": "INC-0011",
@@ -3348,7 +3462,11 @@
       "max_ml_score": 0.9978,
       "total_flow": 161752.6,
       "clustering_rationale": "Grouped 20 alert(s) sharing 12 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "train"
+      ],
+      "out_of_sample_alert_count": 0
     },
     {
       "incident_id": "INC-0012",
@@ -3369,7 +3487,11 @@
       "max_ml_score": 0.9189,
       "total_flow": 13201.75,
       "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "test"
+      ],
+      "out_of_sample_alert_count": 1
     },
     {
       "incident_id": "INC-0013",
@@ -3412,7 +3534,11 @@
       "max_ml_score": 0.9509,
       "total_flow": 100008.89,
       "clustering_rationale": "Grouped 12 alert(s) sharing 13 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "train"
+      ],
+      "out_of_sample_alert_count": 0
     },
     {
       "incident_id": "INC-0014",
@@ -3454,7 +3580,12 @@
       "max_ml_score": 0.9886,
       "total_flow": 18383.76,
       "clustering_rationale": "Grouped 12 alert(s) sharing 12 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "train",
+        "val"
+      ],
+      "out_of_sample_alert_count": 1
     },
     {
       "incident_id": "INC-0015",
@@ -3475,7 +3606,11 @@
       "max_ml_score": 0.8501,
       "total_flow": 65412662.46,
       "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "val"
+      ],
+      "out_of_sample_alert_count": 1
     },
     {
       "incident_id": "INC-0016",
@@ -3524,7 +3659,12 @@
       "max_ml_score": 0.9627,
       "total_flow": 289846.88,
       "clustering_rationale": "Grouped 16 alert(s) sharing 14 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "train",
+        "val"
+      ],
+      "out_of_sample_alert_count": 2
     },
     {
       "incident_id": "INC-0017",
@@ -3547,7 +3687,12 @@
       "max_ml_score": 0.8923,
       "total_flow": 28462.15,
       "clustering_rationale": "Grouped 2 alert(s) sharing 3 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "train",
+        "val"
+      ],
+      "out_of_sample_alert_count": 1
     },
     {
       "incident_id": "INC-0018",
@@ -3568,7 +3713,11 @@
       "max_ml_score": 0.8357,
       "total_flow": 535.96,
       "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "train"
+      ],
+      "out_of_sample_alert_count": 0
     },
     {
       "incident_id": "INC-0019",
@@ -3624,7 +3773,13 @@
       "max_ml_score": 0.9717,
       "total_flow": 124691461.15,
       "clustering_rationale": "Grouped 19 alert(s) sharing 19 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "train",
+        "val",
+        "test"
+      ],
+      "out_of_sample_alert_count": 16
     },
     {
       "incident_id": "INC-0020",
@@ -3645,7 +3800,11 @@
       "max_ml_score": 0.8168,
       "total_flow": 19841.82,
       "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "test"
+      ],
+      "out_of_sample_alert_count": 1
     },
     {
       "incident_id": "INC-0021",
@@ -3678,7 +3837,11 @@
       "max_ml_score": 0.9692,
       "total_flow": 66522.36,
       "clustering_rationale": "Grouped 7 alert(s) sharing 8 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "train"
+      ],
+      "out_of_sample_alert_count": 0
     },
     {
       "incident_id": "INC-0022",
@@ -3722,7 +3885,11 @@
       "max_ml_score": 0.9986,
       "total_flow": 711659.71,
       "clustering_rationale": "Grouped 13 alert(s) sharing 13 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "test"
+      ],
+      "out_of_sample_alert_count": 13
     },
     {
       "incident_id": "INC-0023",
@@ -3743,7 +3910,11 @@
       "max_ml_score": 0.8008,
       "total_flow": 261.4,
       "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "test"
+      ],
+      "out_of_sample_alert_count": 1
     },
     {
       "incident_id": "INC-0024",
@@ -3764,7 +3935,11 @@
       "max_ml_score": 0.7944,
       "total_flow": 15801.1,
       "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "val"
+      ],
+      "out_of_sample_alert_count": 1
     },
     {
       "incident_id": "INC-0025",
@@ -3807,7 +3982,11 @@
       "max_ml_score": 0.9986,
       "total_flow": 135574.13,
       "clustering_rationale": "Grouped 15 alert(s) sharing 10 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "train"
+      ],
+      "out_of_sample_alert_count": 0
     },
     {
       "incident_id": "INC-0026",
@@ -3828,7 +4007,11 @@
       "max_ml_score": 0.7802,
       "total_flow": 1865828.03,
       "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "test"
+      ],
+      "out_of_sample_alert_count": 1
     },
     {
       "incident_id": "INC-0027",
@@ -3849,7 +4032,11 @@
       "max_ml_score": 0.7735,
       "total_flow": 33.43,
       "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "train"
+      ],
+      "out_of_sample_alert_count": 0
     },
     {
       "incident_id": "INC-0028",
@@ -3870,7 +4057,11 @@
       "max_ml_score": 0.7718,
       "total_flow": 273.0,
       "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "train"
+      ],
+      "out_of_sample_alert_count": 0
     },
     {
       "incident_id": "INC-0029",
@@ -3891,7 +4082,11 @@
       "max_ml_score": 0.7716,
       "total_flow": 6565.79,
       "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "train"
+      ],
+      "out_of_sample_alert_count": 0
     },
     {
       "incident_id": "INC-0030",
@@ -3932,7 +4127,11 @@
       "max_ml_score": 0.9873,
       "total_flow": 72132.16,
       "clustering_rationale": "Grouped 11 alert(s) sharing 12 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "train"
+      ],
+      "out_of_sample_alert_count": 0
     },
     {
       "incident_id": "INC-0031",
@@ -3953,7 +4152,11 @@
       "max_ml_score": 0.7559,
       "total_flow": 2319256.66,
       "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "test"
+      ],
+      "out_of_sample_alert_count": 1
     },
     {
       "incident_id": "INC-0032",
@@ -3974,7 +4177,11 @@
       "max_ml_score": 0.7541,
       "total_flow": 9061.79,
       "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "train"
+      ],
+      "out_of_sample_alert_count": 0
     },
     {
       "incident_id": "INC-0033",
@@ -3995,7 +4202,11 @@
       "max_ml_score": 0.7442,
       "total_flow": 6519.67,
       "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "train"
+      ],
+      "out_of_sample_alert_count": 0
     },
     {
       "incident_id": "INC-0034",
@@ -4018,7 +4229,11 @@
       "max_ml_score": 0.7464,
       "total_flow": 25035.99,
       "clustering_rationale": "Grouped 2 alert(s) sharing 3 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "test"
+      ],
+      "out_of_sample_alert_count": 2
     },
     {
       "incident_id": "INC-0035",
@@ -4085,7 +4300,13 @@
       "max_ml_score": 0.9993,
       "total_flow": 14985533.84,
       "clustering_rationale": "Grouped 30 alert(s) sharing 19 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "train",
+        "val",
+        "test"
+      ],
+      "out_of_sample_alert_count": 20
     },
     {
       "incident_id": "INC-0036",
@@ -4106,7 +4327,11 @@
       "max_ml_score": 0.74,
       "total_flow": 579408.91,
       "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "val"
+      ],
+      "out_of_sample_alert_count": 1
     },
     {
       "incident_id": "INC-0037",
@@ -4127,7 +4352,11 @@
       "max_ml_score": 0.7355,
       "total_flow": 23895.56,
       "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "test"
+      ],
+      "out_of_sample_alert_count": 1
     },
     {
       "incident_id": "INC-0038",
@@ -4148,7 +4377,11 @@
       "max_ml_score": 0.7353,
       "total_flow": 307.31,
       "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "val"
+      ],
+      "out_of_sample_alert_count": 1
     },
     {
       "incident_id": "INC-0039",
@@ -4169,7 +4402,11 @@
       "max_ml_score": 0.7338,
       "total_flow": 4.56,
       "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "test"
+      ],
+      "out_of_sample_alert_count": 1
     },
     {
       "incident_id": "INC-0040",
@@ -4190,7 +4427,11 @@
       "max_ml_score": 0.7165,
       "total_flow": 11111.53,
       "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "train"
+      ],
+      "out_of_sample_alert_count": 0
     },
     {
       "incident_id": "INC-0041",
@@ -4211,7 +4452,11 @@
       "max_ml_score": 0.7165,
       "total_flow": 696633.07,
       "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "test"
+      ],
+      "out_of_sample_alert_count": 1
     },
     {
       "incident_id": "INC-0042",
@@ -4232,7 +4477,11 @@
       "max_ml_score": 0.7161,
       "total_flow": 46510866.6,
       "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "test"
+      ],
+      "out_of_sample_alert_count": 1
     },
     {
       "incident_id": "INC-0043",
@@ -4253,7 +4502,11 @@
       "max_ml_score": 0.7155,
       "total_flow": 182.14,
       "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "val"
+      ],
+      "out_of_sample_alert_count": 1
     },
     {
       "incident_id": "INC-0044",
@@ -4274,7 +4527,11 @@
       "max_ml_score": 0.713,
       "total_flow": 10427.73,
       "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "train"
+      ],
+      "out_of_sample_alert_count": 0
     },
     {
       "incident_id": "INC-0045",
@@ -4307,7 +4564,11 @@
       "max_ml_score": 0.9484,
       "total_flow": 92310.39,
       "clustering_rationale": "Grouped 9 alert(s) sharing 5 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "train"
+      ],
+      "out_of_sample_alert_count": 0
     },
     {
       "incident_id": "INC-0046",
@@ -4328,7 +4589,11 @@
       "max_ml_score": 0.708,
       "total_flow": 10752.78,
       "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "train"
+      ],
+      "out_of_sample_alert_count": 0
     },
     {
       "incident_id": "INC-0047",
@@ -4349,7 +4614,11 @@
       "max_ml_score": 0.7029,
       "total_flow": 24158.75,
       "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "test"
+      ],
+      "out_of_sample_alert_count": 1
     },
     {
       "incident_id": "INC-0048",
@@ -4370,7 +4639,11 @@
       "max_ml_score": 0.7003,
       "total_flow": 32709.7,
       "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "test"
+      ],
+      "out_of_sample_alert_count": 1
     },
     {
       "incident_id": "INC-0049",
@@ -4393,7 +4666,11 @@
       "max_ml_score": 0.7464,
       "total_flow": 24340.98,
       "clustering_rationale": "Grouped 2 alert(s) sharing 3 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "train"
+      ],
+      "out_of_sample_alert_count": 0
     },
     {
       "incident_id": "INC-0050",
@@ -4414,7 +4691,11 @@
       "max_ml_score": 0.6994,
       "total_flow": 5352.94,
       "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
-      "decisions": []
+      "decisions": [],
+      "partitions": [
+        "train"
+      ],
+      "out_of_sample_alert_count": 0
     }
   ]
 }
@@ -4448,7 +4729,13 @@
   "max_ml_score": 0.9995,
   "total_flow": 60784.36,
   "clustering_rationale": "Grouped 4 alert(s) sharing 4 counterparty account(s).",
-  "decisions": []
+  "decisions": [],
+  "partitions": [
+    "train",
+    "val",
+    "test"
+  ],
+  "out_of_sample_alert_count": 2
 }
 ```
 
@@ -4463,7 +4750,7 @@
   "action": "needs-info",
   "note": "Documented sample incident disposition requesting KYC refresh.",
   "analyst_id": "analyst_docs_demo",
-  "timestamp": "2026-11-20T09:03:24.061478+00:00"
+  "timestamp": "2026-11-20T12:19:55.528058+00:00"
 }
 ```
 
@@ -4473,7 +4760,7 @@
 ```json
 {
   "incident_id": "INC-0001",
-  "summary_markdown": "### Investigation Summary for Incident `INC-0001`\n\n**Incident Severity:** `CRITICAL` | **Primary Pattern:** `ML-Detected Anomaly` | **Max ML Risk Score:** `0.9995`\n**Constituent Alerts (4):** `ALERT_ML_00072`, `ALERT_ML_00123`, `ALERT_ML_00131`, `ALERT_ML_00159`\n**Associated Accounts (4):** `123288-80C3B54A0`, `239453-80E57ABE0`, `25637-808FC9C70`, `2843-80FBDD530`\n\n#### 1. Investigative Evidence & Activity Scope\n- **Total Flow Volume:** Approximately **$60,784.36 USD** was transacted across 6 transaction(s).\n- **Observation Window:** Earliest recorded activity began at `2022-09-07 03:44:00`, with latest activity observed at `2022-09-10 22:20:00`.\n- **Corroborated Typologies:** None (ML statistical anomaly only).\n- **Verified Transaction References (6 of 6):** `IBM00078706`, `IBM00015906`, `IBM00016961`, `IBM00043121`, `IBM00044527`, `IBM00036212`\n\n#### 2. Key Statistical Drivers (TreeSHAP & Graph Topology)\n- **High Outgoing Velocity:** Elevated out-strength relative to historical peer baselines.\n- **Counterparty Concentration:** Transactions focused along specific high-risk directed counterparty edges.\n- **Payment Channel Dynamics:** Transactions routed via automated payment rails with atypical temporal frequencies.\n\n#### 3. Methodological Caveats & Governance Safeguards\n- This summary was generated deterministically from laboratory benchmark transactions and edge risk classifications.\n- **Absence of Guilt**: Risk scoring indicates topological anomaly and typology matching; it does not constitute legal proof of money laundering.\n- **Prevalence Note**: Evaluated on an enriched benchmark with a ~5.18% base rate (50x base-rate inflation over raw payment streams).\n\n> **MANDATORY NOTICE:** This case dossier **requires analyst review** prior to any regulatory filing, SAR submission, or account restriction.",
+  "summary_markdown": "### Investigation Summary for Incident `INC-0001`\n\n**Incident Severity:** `CRITICAL` | **Primary Pattern:** `ML-Detected Anomaly` | **Max ML Risk Score:** `0.9995`\n**Constituent Alerts (4):** `ALERT_ML_00072`, `ALERT_ML_00123`, `ALERT_ML_00131`, `ALERT_ML_00159`\n**Associated Accounts (4):** `123288-80C3B54A0`, `239453-80E57ABE0`, `25637-808FC9C70`, `2843-80FBDD530`\n\n#### 1. Investigative Evidence & Activity Scope\n- **Total Flow Volume:** Approximately **$60,784.36 USD** was transacted across 6 transaction(s).\n- **Observation Window:** Earliest recorded activity began at `2022-09-07 03:44:00`, with latest activity observed at `2022-09-10 22:20:00`.\n- **Corroborated Typologies:** None (ML statistical anomaly only).\n- **Verified Transaction References (6 of 6):** `IBM00078706`, `IBM00015906`, `IBM00016961`, `IBM00043121`, `IBM00044527`, `IBM00036212`\n\n#### 2. Key Statistical Drivers (TreeSHAP & Graph Topology)\n- **High Outgoing Velocity:** Elevated out-strength relative to historical peer baselines.\n- **Counterparty Concentration:** Transactions focused along specific high-risk directed counterparty edges.\n- **Payment Channel Dynamics:** Transactions routed via automated payment rails with atypical temporal frequencies.\n\n#### 3. Methodological Caveats & Governance Safeguards\n- This summary was generated deterministically from laboratory benchmark transactions and edge risk classifications.\n- **Evidentiary Standard**: Risk scoring indicates topological anomaly and typology matching; it does not constitute legal verification of suspicious activity.\n- **Prevalence Note**: Evaluated on an enriched benchmark with a ~5.18% base rate (50x base-rate inflation over raw payment streams).\n\n> **MANDATORY NOTICE:** This case dossier **requires analyst review** prior to any regulatory filing, SAR submission, or account restriction.",
   "referenced_alert_ids": [
     "ALERT_ML_00072",
     "ALERT_ML_00123",
@@ -4509,7 +4796,7 @@
 ```json
 {
   "incident_id": "INC-0001",
-  "summary_markdown": "### Investigation Summary for Incident `INC-0001`\n\n**Incident Severity:** `CRITICAL` | **Primary Pattern:** `ML-Detected Anomaly` | **Max ML Risk Score:** `0.9995`\n**Constituent Alerts (4):** `ALERT_ML_00072`, `ALERT_ML_00123`, `ALERT_ML_00131`, `ALERT_ML_00159`\n**Associated Accounts (4):** `123288-80C3B54A0`, `239453-80E57ABE0`, `25637-808FC9C70`, `2843-80FBDD530`\n\n#### 1. Investigative Evidence & Activity Scope\n- **Total Flow Volume:** Approximately **$60,784.36 USD** was transacted across 6 transaction(s).\n- **Observation Window:** Earliest recorded activity began at `2022-09-07 03:44:00`, with latest activity observed at `2022-09-10 22:20:00`.\n- **Corroborated Typologies:** None (ML statistical anomaly only).\n- **Verified Transaction References (6 of 6):** `IBM00078706`, `IBM00015906`, `IBM00016961`, `IBM00043121`, `IBM00044527`, `IBM00036212`\n\n#### 2. Key Statistical Drivers (TreeSHAP & Graph Topology)\n- **High Outgoing Velocity:** Elevated out-strength relative to historical peer baselines.\n- **Counterparty Concentration:** Transactions focused along specific high-risk directed counterparty edges.\n- **Payment Channel Dynamics:** Transactions routed via automated payment rails with atypical temporal frequencies.\n\n#### 3. Methodological Caveats & Governance Safeguards\n- This summary was generated deterministically from laboratory benchmark transactions and edge risk classifications.\n- **Absence of Guilt**: Risk scoring indicates topological anomaly and typology matching; it does not constitute legal proof of money laundering.\n- **Prevalence Note**: Evaluated on an enriched benchmark with a ~5.18% base rate (50x base-rate inflation over raw payment streams).\n\n> **MANDATORY NOTICE:** This case dossier **requires analyst review** prior to any regulatory filing, SAR submission, or account restriction.",
+  "summary_markdown": "### Investigation Summary for Incident `INC-0001`\n\n**Incident Severity:** `CRITICAL` | **Primary Pattern:** `ML-Detected Anomaly` | **Max ML Risk Score:** `0.9995`\n**Constituent Alerts (4):** `ALERT_ML_00072`, `ALERT_ML_00123`, `ALERT_ML_00131`, `ALERT_ML_00159`\n**Associated Accounts (4):** `123288-80C3B54A0`, `239453-80E57ABE0`, `25637-808FC9C70`, `2843-80FBDD530`\n\n#### 1. Investigative Evidence & Activity Scope\n- **Total Flow Volume:** Approximately **$60,784.36 USD** was transacted across 6 transaction(s).\n- **Observation Window:** Earliest recorded activity began at `2022-09-07 03:44:00`, with latest activity observed at `2022-09-10 22:20:00`.\n- **Corroborated Typologies:** None (ML statistical anomaly only).\n- **Verified Transaction References (6 of 6):** `IBM00078706`, `IBM00015906`, `IBM00016961`, `IBM00043121`, `IBM00044527`, `IBM00036212`\n\n#### 2. Key Statistical Drivers (TreeSHAP & Graph Topology)\n- **High Outgoing Velocity:** Elevated out-strength relative to historical peer baselines.\n- **Counterparty Concentration:** Transactions focused along specific high-risk directed counterparty edges.\n- **Payment Channel Dynamics:** Transactions routed via automated payment rails with atypical temporal frequencies.\n\n#### 3. Methodological Caveats & Governance Safeguards\n- This summary was generated deterministically from laboratory benchmark transactions and edge risk classifications.\n- **Evidentiary Standard**: Risk scoring indicates topological anomaly and typology matching; it does not constitute legal verification of suspicious activity.\n- **Prevalence Note**: Evaluated on an enriched benchmark with a ~5.18% base rate (50x base-rate inflation over raw payment streams).\n\n> **MANDATORY NOTICE:** This case dossier **requires analyst review** prior to any regulatory filing, SAR submission, or account restriction.",
   "referenced_alert_ids": [
     "ALERT_ML_00072",
     "ALERT_ML_00123",
@@ -4597,11 +4884,11 @@
       "is_flagged": true
     },
     {
-      "id": "48309-811C599A0",
+      "id": "150240-812D22980",
       "in_degree": 5,
       "out_degree": 4,
-      "total_volume": 51618822.6052,
-      "is_target": false,
+      "total_volume": 39080993.5278,
+      "is_target": true,
       "is_flagged": true
     },
     {
@@ -4613,18 +4900,18 @@
       "is_flagged": true
     },
     {
-      "id": "150240-812D22980",
-      "in_degree": 5,
-      "out_degree": 4,
-      "total_volume": 39080993.5278,
-      "is_target": true,
-      "is_flagged": true
-    },
-    {
       "id": "222-811B83280",
       "in_degree": 4,
       "out_degree": 5,
       "total_volume": 349763.7275,
+      "is_target": false,
+      "is_flagged": true
+    },
+    {
+      "id": "48309-811C599A0",
+      "in_degree": 5,
+      "out_degree": 4,
+      "total_volume": 51618822.6052,
       "is_target": false,
       "is_flagged": true
     }
@@ -4635,62 +4922,6 @@
       "target": "150240-812D22980",
       "total_amount": 41.4774,
       "transaction_count": 1,
-      "is_flagged": false
-    },
-    {
-      "source": "48309-811C599A0",
-      "target": "119-811C597B0",
-      "total_amount": 5735408.2578,
-      "transaction_count": 10,
-      "is_flagged": false
-    },
-    {
-      "source": "48309-811C599A0",
-      "target": "150240-812D22980",
-      "total_amount": 38708117.148399994,
-      "transaction_count": 4,
-      "is_flagged": false
-    },
-    {
-      "source": "48309-811C599A0",
-      "target": "222-811B83280",
-      "total_amount": 23950.805,
-      "transaction_count": 3,
-      "is_flagged": false
-    },
-    {
-      "source": "48309-811C599A0",
-      "target": "48309-811C599A0",
-      "total_amount": 52114.2305,
-      "transaction_count": 4,
-      "is_flagged": false
-    },
-    {
-      "source": "119-811C597B0",
-      "target": "119-811C597B0",
-      "total_amount": 3762518.7099,
-      "transaction_count": 1,
-      "is_flagged": false
-    },
-    {
-      "source": "119-811C597B0",
-      "target": "150240-812D22980",
-      "total_amount": 30525.5774,
-      "transaction_count": 3,
-      "is_flagged": false
-    },
-    {
-      "source": "119-811C597B0",
-      "target": "222-811B83280",
-      "total_amount": 44945.9668,
-      "transaction_count": 7,
-      "is_flagged": false
-    },
-    {
-      "source": "119-811C597B0",
-      "target": "48309-811C599A0",
-      "total_amount": 6853390.9816000005,
-      "transaction_count": 10,
       "is_flagged": false
     },
     {
@@ -4722,6 +4953,34 @@
       "is_flagged": false
     },
     {
+      "source": "119-811C597B0",
+      "target": "119-811C597B0",
+      "total_amount": 3762518.7099,
+      "transaction_count": 1,
+      "is_flagged": false
+    },
+    {
+      "source": "119-811C597B0",
+      "target": "150240-812D22980",
+      "total_amount": 30525.5774,
+      "transaction_count": 3,
+      "is_flagged": false
+    },
+    {
+      "source": "119-811C597B0",
+      "target": "222-811B83280",
+      "total_amount": 44945.9668,
+      "transaction_count": 7,
+      "is_flagged": false
+    },
+    {
+      "source": "119-811C597B0",
+      "target": "48309-811C599A0",
+      "total_amount": 6853390.9816000005,
+      "transaction_count": 10,
+      "is_flagged": false
+    },
+    {
       "source": "222-811B83280",
       "target": "119-811C597B0",
       "total_amount": 59987.695,
@@ -4741,6 +5000,34 @@
       "total_amount": 76557.95479999999,
       "transaction_count": 7,
       "is_flagged": false
+    },
+    {
+      "source": "48309-811C599A0",
+      "target": "119-811C597B0",
+      "total_amount": 5735408.2578,
+      "transaction_count": 10,
+      "is_flagged": false
+    },
+    {
+      "source": "48309-811C599A0",
+      "target": "150240-812D22980",
+      "total_amount": 38708117.148399994,
+      "transaction_count": 4,
+      "is_flagged": false
+    },
+    {
+      "source": "48309-811C599A0",
+      "target": "222-811B83280",
+      "total_amount": 23950.805,
+      "transaction_count": 3,
+      "is_flagged": false
+    },
+    {
+      "source": "48309-811C599A0",
+      "target": "48309-811C599A0",
+      "total_amount": 52114.2305,
+      "transaction_count": 4,
+      "is_flagged": false
     }
   ]
 }
@@ -4758,7 +5045,7 @@
     "action": "needs-info",
     "note": "Documented sample incident disposition requesting KYC refresh.",
     "analyst_id": "analyst_docs_demo",
-    "timestamp": "2026-11-20T09:03:24.061478+00:00"
+    "timestamp": "2026-11-20T12:19:55.528058+00:00"
   },
   {
     "id": 1,
@@ -4767,7 +5054,7 @@
     "action": "escalate",
     "note": "Documented sample decision on alert for SAR review.",
     "analyst_id": "analyst_docs_demo",
-    "timestamp": "2026-11-20T09:03:24.002033+00:00"
+    "timestamp": "2026-11-20T12:19:55.456575+00:00"
   }
 ]
 ```
@@ -4868,7 +5155,11 @@
       "true_negatives": 7752,
       "false_negatives": 154,
       "total_samples": 14660,
-      "fraud_prevalence": 0.1018
+      "fraud_prevalence": 0.1018,
+      "false_positive_rate": 0.4113,
+      "true_positive_rate": 0.8968,
+      "raw_benchmark_prevalence": 0.00103,
+      "illustrative_precision_at_raw_prevalence": 0.0022
     },
     "fraud_prevalence_by_split": {
       "train": {
@@ -4889,9 +5180,11 @@
     }
   },
   "governance_limits": {
-    "synthetic_benchmark": "Trained on IBM AML benchmark derived from HI-Small (100,000 transactions).",
+    "synthetic_benchmark": "Synthetic benchmark with artificially enriched fraud prevalence (50x uplift over IBM AML HI-Small source: original benchmark prevalence 0.103% enriched to 5.177%).",
     "base_rate_shift": "Laboratory prevalence is 5.177% overall (~50x inflation over 0.1% real-world bank streams).",
-    "prevalence_dependency": "Fraud prevalence is about 4% in training, 5% in validation and 10% in test, so test precision looks higher than validation precision. Precision depends on prevalence and will differ on real data.",
+    "prevalence_dependency": "Fraud prevalence is about 4.14% in training, 4.91% in validation and 10.27% in test, so test precision looks higher than validation precision. Precision depends on prevalence and will differ on real data.",
+    "uncalibrated_scores": "Scores are uncalibrated and saturate near 1.00; ordering among top scores is not meaningful.",
+    "selected_threshold": "Selected threshold (tuned on validation): 0.009403",
     "cold_start_reality": "54.73% of validation and 57.66% of test nodes are unseen in training and receive zero-vector priors.",
     "shap_caveat": "SHAP feature attributions represent gradient-boosted decision tree path weights, not causal or legal evidence.",
     "regulatory_status": "Surveillance scores and cluster dossiers are decision-support outputs that strictly require human analyst verification.",

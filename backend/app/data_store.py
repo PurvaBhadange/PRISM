@@ -51,6 +51,7 @@ class PRISMDataStore:
         # Fast entity lookups
         self.account_to_alerts: Dict[str, List[str]] = {}
         self.account_to_incidents: Dict[str, List[str]] = {}
+        self.alert_to_incident: Dict[str, str] = {}
         self.account_stats: Dict[str, Dict[str, Any]] = {}
 
         # Deduplicated distinct alerted volumes and partition totals
@@ -108,7 +109,14 @@ class PRISMDataStore:
             for inc in self.incidents_list:
                 for ent in inc.get("entities", []):
                     self.account_to_incidents.setdefault(ent, []).append(inc["incident_id"])
-        logger.info(f"Loaded {len(self.incidents_list):,} incidents.")
+                inc_id = inc["incident_id"]
+                for aid in inc.get("alert_ids", []):
+                    self.alert_to_incident[aid] = inc_id
+
+            # Attach incident_id to all alerts
+            for a in self.alerts_list:
+                a["incident_id"] = self.alert_to_incident.get(a["alert_id"])
+        logger.info(f"Loaded {len(self.incidents_list):,} incidents and mapped alert incident linkages.")
 
         # 4. Model Card
         if self.model_card_path.exists():
@@ -283,14 +291,24 @@ class PRISMDataStore:
                 t1_v["oos"] += amt
         self.tier1_volume_by_partition = {k: round(v, 2) for k, v in t1_v.items()}
 
-        # 5. Deduplicate incident total_flow across constituent member transactions
+        # 5. Deduplicate incident total_flow across constituent member transactions and calculate incident partitions
         for inc in self.incidents_list:
             inc_txns: Dict[str, float] = {}
+            inc_parts: Set[str] = set()
+            oos_count = 0
             for aid in inc.get("alert_ids", []):
                 for tid, (amt, _) in alert_txns.get(aid, {}).items():
                     inc_txns[tid] = amt
+                alert_obj = self.alerts_by_id.get(aid)
+                if alert_obj:
+                    part = alert_obj.get("partition", "train")
+                    inc_parts.add(part)
+                    if part in ("val", "test"):
+                        oos_count += 1
             if inc_txns:
                 inc["total_flow"] = round(sum(inc_txns.values()), 2)
+            inc["partitions"] = [p for p in ["train", "val", "test"] if p in inc_parts]
+            inc["out_of_sample_alert_count"] = oos_count
         self.incidents_by_id = {inc["incident_id"]: inc for inc in self.incidents_list}
 
     def _build_networkx_graph(self) -> pd.DataFrame:

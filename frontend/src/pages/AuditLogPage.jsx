@@ -36,7 +36,7 @@ export default function AuditLogPage() {
       <div>
         <h1 className="text-lg font-semibold text-slate-900">Compliance Decision Audit Trail</h1>
         <p className="text-xs text-slate-500 mt-0.5">
-          Tamper-evident chronological record of analyst investigative dispositions stored in SQLite (data/decisions.db).
+          Chronological record of analyst dispositions (SQLite; not cryptographically tamper-proof).
         </p>
       </div>
 

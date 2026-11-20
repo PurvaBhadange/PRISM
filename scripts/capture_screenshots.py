@@ -48,7 +48,7 @@ PAGES = [
     ("alerts_default", "/alerts"),
     ("alert_detail_tier1", "/alerts/ALERT_ML_00001"),
     ("incidents_list", "/incidents"),
-    ("incident_detail", "/incidents/INC-0001"),
+    ("incident_detail", "/incidents/INC-25493"),
     ("account_profile", "/accounts/150240-812D22980"),
     ("ego_graph", "/accounts/150240-812D22980/graph"),
     ("audit_log", "/audit"),
@@ -106,7 +106,7 @@ def main():
     # 2. Start Frontend
     print("[2/4] Launching frontend Vite server on port 5173...")
     frontend_proc = subprocess.Popen(
-        ["cmd", "/c", "npm", "run", "dev", "--", "--port", "5173"],
+        ["cmd", "/c", "npm.cmd", "run", "dev", "--", "--port", "5173"],
         cwd=str(ROOT_DIR / "frontend"),
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,

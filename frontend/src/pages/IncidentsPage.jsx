@@ -13,6 +13,7 @@ export default function IncidentsPage() {
   const page = parseInt(searchParams.get('page') || '1', 10);
   const severity = searchParams.get('severity') || '';
   const pattern = searchParams.get('pattern') || '';
+  const scope = searchParams.get('scope') || 'oos'; // Default: out-of-sample incidents
 
   const fetchIncidents = async () => {
     setLoading(true);
@@ -21,6 +22,7 @@ export default function IncidentsPage() {
       const params = { page, page_size: 50 };
       if (severity) params.severity = severity;
       if (pattern) params.pattern = pattern;
+      if (scope === 'oos') params.out_of_sample_only = true;
       const res = await api.getIncidents(params);
       setIncidents(res.items || []);
       setTotal(res.total);
@@ -46,11 +48,29 @@ export default function IncidentsPage() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-lg font-semibold text-slate-900">Clustered Incidents</h1>
-        <p className="text-xs text-slate-500 mt-0.5">
-          Connected subgraphs formed by Union-Find entity overlap with high-degree hub filtering.
-        </p>
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-lg font-semibold text-slate-900">Clustered Incidents</h1>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Connected subgraphs formed by Union-Find entity overlap with high-degree hub filtering.
+          </p>
+          <p className="text-2xs text-slate-500 font-mono mt-0.5">
+            Severity rule: Worst severity among member alerts.
+          </p>
+        </div>
+
+        {/* Scope selector */}
+        <div className="flex items-center space-x-2 bg-white border border-slate-200 rounded-md px-3 py-1.5 text-xs">
+          <span className="text-slate-600 font-medium">Evaluation Scope:</span>
+          <select
+            value={scope}
+            onChange={(e) => updateParam('scope', e.target.value === 'oos' ? '' : e.target.value)}
+            className="border border-slate-200 rounded px-2 py-0.5 bg-white text-slate-900 font-mono text-xs"
+          >
+            <option value="oos">Out-of-sample (val/test alerts)</option>
+            <option value="all">All incidents (incl. training-only)</option>
+          </select>
+        </div>
       </div>
 
       {/* Filter toolbar */}
@@ -80,7 +100,7 @@ export default function IncidentsPage() {
           />
         </div>
 
-        {(severity || pattern) && (
+        {(severity || pattern || scope !== 'oos') && (
           <button
             onClick={() => setSearchParams({ page: '1' })}
             className="text-slate-500 hover:text-slate-900 underline ml-auto font-medium"
@@ -105,6 +125,7 @@ export default function IncidentsPage() {
                 <tr className="text-left">
                   <th className="py-2.5 px-3">Incident ID</th>
                   <th className="py-2.5 px-3">Severity</th>
+                  <th className="py-2.5 px-3">Partitions</th>
                   <th className="py-2.5 px-3">Alerts</th>
                   <th className="py-2.5 px-3">Entities</th>
                   <th className="py-2.5 px-3">Primary Pattern</th>
@@ -132,6 +153,24 @@ export default function IncidentsPage() {
                       >
                         {inc.worst_severity}
                       </span>
+                    </td>
+                    <td className="py-2.5 px-3 font-mono text-2xs">
+                      <div className="flex flex-wrap gap-1 items-center">
+                        {inc.partitions?.map((p) => (
+                          <span
+                            key={p}
+                            className={`px-1.5 py-0.5 rounded font-semibold uppercase text-3xs ${
+                              p === 'test'
+                                ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                                : p === 'val'
+                                ? 'bg-purple-50 text-purple-700 border border-purple-200'
+                                : 'bg-slate-100 text-slate-600'
+                            }`}
+                          >
+                            {p}
+                          </span>
+                        ))}
+                      </div>
                     </td>
                     <td className="py-2.5 px-3 font-semibold text-slate-800">{inc.alert_count}</td>
                     <td className="py-2.5 px-3 text-slate-600">{inc.entity_count}</td>

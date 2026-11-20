@@ -16,6 +16,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+$OutputEncoding = [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $root = Resolve-Path "$PSScriptRoot/.."
 $OutputFile = [System.IO.Path]::GetFullPath($OutputFile)
 $outputDir = [System.IO.Path]::GetDirectoryName($OutputFile)

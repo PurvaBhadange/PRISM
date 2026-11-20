@@ -68,7 +68,7 @@ def generate_incident_evidence_summary(
         "",
         "#### 3. Methodological Caveats & Governance Safeguards",
         "- This summary was generated deterministically from laboratory benchmark transactions and edge risk classifications.",
-        "- **Absence of Guilt**: Risk scoring indicates topological anomaly and typology matching; it does not constitute legal proof of money laundering.",
+        "- **Evidentiary Standard**: Risk scoring indicates topological anomaly and typology matching; it does not constitute legal verification of suspicious activity.",
         "- **Prevalence Note**: Evaluated on an enriched benchmark with a ~5.18% base rate (50x base-rate inflation over raw payment streams).",
         "",
         "> **MANDATORY NOTICE:** This case dossier **requires analyst review** prior to any regulatory filing, SAR submission, or account restriction.",

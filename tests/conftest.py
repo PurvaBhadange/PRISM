@@ -6,8 +6,13 @@ Enforces strict test database isolation so the real data/decisions.db is never t
 from __future__ import annotations
 
 import os
+import sys
 import tempfile
 from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
 
 # Module-level execution: runs at import time BEFORE any backend modules or tests load.
 _SESSION_TEMP_DIR = tempfile.TemporaryDirectory(prefix="prism_test_isolation_")

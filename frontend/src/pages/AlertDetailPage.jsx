@@ -111,18 +111,26 @@ export default function AlertDetailPage() {
               Partition: {alert.partition}
             </span>
             <span className="text-xs text-slate-500">{alert.recurrence_label}</span>
+            {alert.incident_id && (
+              <Link
+                to={`/incidents/${alert.incident_id}`}
+                className="text-xs font-mono bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 px-2 py-0.5 rounded transition"
+              >
+                Incident: {alert.incident_id} &rarr;
+              </Link>
+            )}
           </div>
           <h1 className="text-xl font-bold font-mono text-slate-900 mt-2">{alert.alert_id}</h1>
           <p className="text-xs text-slate-600 mt-1 max-w-2xl">{alert.description}</p>
         </div>
 
         <div className="flex md:flex-col items-end justify-center border-t md:border-t-0 md:border-l border-slate-100 pt-3 md:pt-0 md:pl-6">
-          <div className="text-xs text-slate-400 font-medium">Risk Score</div>
+          <div className="text-xs text-slate-400 font-medium">Model score (uncalibrated)</div>
           <div className="text-3xl font-extrabold font-mono text-slate-900">
             {alert.ml_score.toFixed(4)}
           </div>
           <div className="text-xs font-mono text-slate-500 mt-0.5">
-            Confidence: {alert.confidence.toFixed(1)}%
+            Model score (uncalibrated)
           </div>
         </div>
       </div>

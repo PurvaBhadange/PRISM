@@ -36,10 +36,15 @@ if ($rowCount -ne 0) {
 }
 Write-Host "  Audit Log Status: Clean (0 decisions recorded)" -ForegroundColor Green
 
-# 5. Read macro metrics from live /api/summary
-Write-Host "`n[5/5] Querying live /api/summary surveillance metrics..." -ForegroundColor Yellow
+# 5. Read macro metrics from live /api/summary and verify frontend
+Write-Host "`n[5/5] Querying live /api/summary surveillance metrics and verifying UI..." -ForegroundColor Yellow
 try {
-    $summary = Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/summary" -TimeoutSec 10
+    $feCheck = Invoke-WebRequest -Uri "http://localhost:5173" -UseBasicParsing -TimeoutSec 5 -ErrorAction Stop
+    if ($feCheck.StatusCode -ne 200) {
+        throw "Frontend on http://localhost:5173 returned status $($feCheck.StatusCode) instead of 200."
+    }
+
+    $summary = Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/summary" -TimeoutSec 10 -ErrorAction Stop
     $totalAlerts = $summary.total_alerts
     $tier1Alerts = $summary.tier_summary.tier1
     $totalIncidents = $summary.total_incidents

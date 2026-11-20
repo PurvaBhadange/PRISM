@@ -35,6 +35,9 @@ export default function ModelCardPage() {
   const rapidInspected = 500;
   const rapidPct = ((rapidInspected / rapidEligible) * 100).toFixed(1);
 
+  const testFprPct = testMetrics.false_positive_rate ? (testMetrics.false_positive_rate * 100).toFixed(2) : ((5416 / (5416 + 7752)) * 100).toFixed(2);
+  const illustrativePrecPct = testMetrics.illustrative_precision_at_raw_prevalence ? (testMetrics.illustrative_precision_at_raw_prevalence * 100).toFixed(2) : '0.22';
+
   return (
     <div className="space-y-6">
       <div>
@@ -50,9 +53,12 @@ export default function ModelCardPage() {
         <p className="text-slate-300 leading-relaxed font-sans">
           Fraud prevalence is about <strong>{trainRate} in training</strong>, <strong>{valRate} in validation</strong>, and{' '}
           <strong>{testRate} in test</strong>, so test precision looks higher than validation precision. Precision depends
-          on prevalence and will differ on real data. In raw non-enriched bank streams (~0.1% base rate), precision will
-          be significantly lower.
+          on prevalence and will differ on real data. Original benchmark prevalence is 0.103% (5,177 / ~5,000,000 in HI-Small); 50x sampling uplift yields 5.177% (5,177 / 100,000).
         </p>
+        <div className="pt-2 text-slate-400 font-mono text-2xs border-t border-slate-800 space-y-1">
+          <div>Test False Positive Rate on non-fraud edges (FPR = FP / (FP + TN)): <strong className="text-slate-200">{testFprPct}%</strong> ({testMetrics.false_positives?.toLocaleString() || '5,416'} / {((testMetrics.false_positives || 5416) + (testMetrics.true_negatives || 7752))?.toLocaleString()})</div>
+          <div>Illustrative: at the original benchmark prevalence p (0.103%), with the same TPR ({(testMetrics.recall * 100)?.toFixed(2) || '89.68'}%) and FPR ({testFprPct}%), precision would be p*TPR / (p*TPR + (1-p)*FPR) = <strong className="text-slate-200">{illustrativePrecPct}%</strong> (illustrative).</div>
+        </div>
       </div>
 
       {/* Side-by-Side Comparison */}
@@ -91,7 +97,7 @@ export default function ModelCardPage() {
               <div className="text-base font-bold text-slate-900">{valMetrics.f2?.toFixed(4)}</div>
             </div>
             <div className="p-2.5 bg-slate-50 rounded">
-              <div className="text-slate-500 text-2xs">Calibrated Threshold</div>
+              <div className="text-slate-500 text-2xs">Selected threshold (tuned on validation)</div>
               <div className="text-base font-bold text-slate-900">{valMetrics.threshold?.toFixed(4)}</div>
             </div>
           </div>
@@ -146,7 +152,11 @@ export default function ModelCardPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
           <div className="p-3 bg-slate-50 rounded space-y-1">
             <div className="font-semibold text-slate-900">Synthetic Enriched Benchmark</div>
-            <div className="text-slate-600">{governance_limits.synthetic_benchmark || 'Overall benchmark fraud rate is enriched relative to raw production rails.'}</div>
+            <div className="text-slate-600">Synthetic benchmark with artificially enriched fraud prevalence (50x uplift over IBM AML HI-Small source: original benchmark prevalence 0.103% enriched to 5.177%).</div>
+          </div>
+          <div className="p-3 bg-slate-50 rounded space-y-1">
+            <div className="font-semibold text-slate-900">Uncalibrated Risk Scores</div>
+            <div className="text-slate-600">Scores are uncalibrated and saturate near 1.00; ordering among top scores is not meaningful.</div>
           </div>
           <div className="p-3 bg-slate-50 rounded space-y-1">
             <div className="font-semibold text-slate-900">TreeSHAP Interpretability</div>
@@ -162,7 +172,7 @@ export default function ModelCardPage() {
           </div>
           <div className="p-3 bg-slate-50 rounded space-y-1">
             <div className="font-semibold text-slate-900">Circular Transaction Search Limit</div>
-            <div className="text-slate-600">This detector inspects only part of the graph; its counts are not prevalence. Search is restricted to SCCs between 3 and 150 nodes (excluding 118,629 SCCs) and halts at 50 emitted alerts after examining 183 cycles.</div>
+            <div className="text-slate-600">This detector inspects only part of the graph; its counts are not prevalence. Search is restricted to SCCs between 3 and 150 nodes; 118,629 single-node/trivial components (and any above the size bound) were excluded as documented in docs/DETECTOR_AUDIT.md. Halts at 50 emitted alerts after examining 183 cycles.</div>
           </div>
           <div className="p-3 bg-slate-50 rounded space-y-1">
             <div className="font-semibold text-slate-900">Tier 1 Corroboration Caveat</div>
@@ -170,7 +180,7 @@ export default function ModelCardPage() {
           </div>
           <div className="p-3 bg-slate-50 rounded space-y-1">
             <div className="font-semibold text-slate-900">Experimental GNN Status</div>
-            <div className="text-slate-600">GraphSAGE v2 is experimental and NOT part of operational scoring. Recomputed metrics differ slightly between runs (unexplained; experimental model). {governance_limits.graphsage_status}</div>
+            <div className="text-slate-600">GraphSAGE v2 is experimental and NOT part of operational scoring. Recomputed metrics differ slightly between runs (unexplained; experimental model).</div>
           </div>
           <div className="p-3 bg-slate-50 rounded space-y-1">
             <div className="font-semibold text-slate-900">Surveillance Operational Mode</div>

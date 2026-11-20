@@ -77,7 +77,7 @@ export default function IncidentDetailPage() {
       {/* Header */}
       <div className="bg-white border border-slate-200 rounded-md p-5 flex flex-col md:flex-row justify-between gap-4">
         <div>
-          <div className="flex items-center space-x-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span
               className={`px-2 py-0.5 rounded text-xs font-semibold ${
                 incident.worst_severity === 'CRITICAL'
@@ -88,6 +88,20 @@ export default function IncidentDetailPage() {
               {incident.worst_severity} Severity
             </span>
             <span className="text-xs text-slate-500">{incident.primary_pattern}</span>
+            {incident.partitions?.map((p) => (
+              <span
+                key={p}
+                className={`px-1.5 py-0.5 rounded font-mono uppercase text-xs font-semibold ${
+                  p === 'test'
+                    ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                    : p === 'val'
+                    ? 'bg-purple-50 text-purple-700 border border-purple-200'
+                    : 'bg-slate-100 text-slate-600'
+                }`}
+              >
+                {p}
+              </span>
+            ))}
           </div>
           <h1 className="text-xl font-bold font-mono text-slate-900 mt-2">{incident.incident_id}</h1>
           <p className="text-xs text-slate-600 mt-1">{incident.clustering_rationale}</p>

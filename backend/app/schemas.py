@@ -25,10 +25,13 @@ class TypologyInfo(BaseModel):
     selection_order: Optional[str] = "first found in graph order"
     badge: Optional[str] = None
     search_limit_note: Optional[str] = None
-    examined: Optional[int] = None
-    eligible: Optional[int] = None
-    inspected: Optional[int] = None
+    examined: Optional[Any] = None
+    eligible: Optional[Any] = None
+    inspected: Optional[Any] = None
+    qualified: Optional[Any] = None
     emitted: Optional[int] = None
+    alert_cap: Optional[int] = 50
+    inspection_limit: Optional[str] = "-"
 
 
 class SummaryResponse(BaseModel):
@@ -85,6 +88,7 @@ class AlertItem(BaseModel):
     latest_decision: Optional[DecisionRecord] = None
     partition: str = "train"
     recurrence_label: str = "Seen in 1 window"
+    incident_id: Optional[str] = None
 
 
 class PaginatedAlertsResponse(BaseModel):
@@ -118,6 +122,8 @@ class IncidentItem(BaseModel):
     total_flow: float
     clustering_rationale: str
     decisions: List[DecisionRecord] = Field(default_factory=list)
+    partitions: List[str] = Field(default_factory=list)
+    out_of_sample_alert_count: int = 0
 
 
 class PaginatedIncidentsResponse(BaseModel):

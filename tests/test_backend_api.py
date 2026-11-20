@@ -551,3 +551,69 @@ def test_19_alert_decision_membership_validation(client: TestClient):
     )
     assert res_matched.status_code == 200
     assert res_matched.json()["incident_id"] == inc_id
+
+
+def test_20_stage10_linkage_partitions_and_typology_fields(client: TestClient):
+    """
+    Verify Stage 10 additions:
+    1. Alert detail exposes linked parent incident_id.
+    2. Incident detail and listing expose partitions and out_of_sample_alert_count.
+    3. Typology table details expose eligible, inspected, qualified, emitted, alert_cap, inspection_limit.
+    4. Model card exposes false_positive_rate, raw_benchmark_prevalence, and illustrative_precision.
+    """
+    # 1. Alert detail exposes incident_id
+    res_alert = client.get("/api/alerts/ALERT_ML_00001")
+    assert res_alert.status_code == 200
+    alert_data = res_alert.json()
+    assert alert_data["alert_id"] == "ALERT_ML_00001"
+    assert alert_data["incident_id"] == "INC-25493"
+
+    # 2. Incident detail exposes partitions and out-of-sample alert count
+    res_inc = client.get("/api/incidents/INC-25493")
+    assert res_inc.status_code == 200
+    inc_data = res_inc.json()
+    assert inc_data["incident_id"] == "INC-25493"
+    assert "test" in inc_data["partitions"]
+    assert inc_data["out_of_sample_alert_count"] > 0
+    assert "ALERT_ML_00001" in inc_data["alert_ids"]
+
+    # 3. Incident listing partition filtering
+    res_inc_oos = client.get("/api/incidents?partition=oos")
+    assert res_inc_oos.status_code == 200
+    oos_data = res_inc_oos.json()
+    assert oos_data["total"] == 9926
+    for item in oos_data["items"]:
+        assert item["out_of_sample_alert_count"] > 0
+
+    # 4. Summary typology table fields
+    res_sum = client.get("/api/summary")
+    assert res_sum.status_code == 200
+    sum_data = res_sum.json()
+    typos = {t["name"]: t for t in sum_data["typology_details"]}
+    assert "Circular Transaction" in typos
+    circ = typos["Circular Transaction"]
+    assert circ["eligible"] == "118,666 SCCs"
+    assert circ["inspected"] == "37 SCCs (183 cycles)"
+    assert circ["qualified"] == "50 (cap)"
+    assert circ["emitted"] == 50
+    assert circ["alert_cap"] == 50
+    assert circ["inspection_limit"] == "SCC [3, 150]"
+
+    layer = typos["Rapid Layering"]
+    assert layer["eligible"] == "24,336"
+    assert layer["inspected"] == "500"
+    assert layer["qualified"] == "18"
+    assert layer["emitted"] == 18
+    assert layer["alert_cap"] == 50
+    assert layer["inspection_limit"] == "500 nodes"
+
+    # 5. Model card false positive rate and illustrative precision
+    res_mc = client.get("/api/model-card")
+    assert res_mc.status_code == 200
+    mc_data = res_mc.json()
+    t_metrics = mc_data["operational_model"]["test_metrics"]
+    assert t_metrics["false_positive_rate"] == 0.4113
+    assert t_metrics["raw_benchmark_prevalence"] == 0.00103
+    assert t_metrics["illustrative_precision_at_raw_prevalence"] == 0.0022
+    assert "uncalibrated_scores" in mc_data["governance_limits"]
+    assert "Scores are uncalibrated" in mc_data["governance_limits"]["uncalibrated_scores"]

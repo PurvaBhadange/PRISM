@@ -97,9 +97,11 @@ def get_surveillance_summary() -> SummaryResponse:
     # Out-of-sample flow and partition volume summary from deduplicated distinct transaction amounts
     oos_alerted_vol = store.alerted_volume_by_partition.get("oos", 5441915003.89)
     oos_total_vol = store.total_volume_by_partition.get("oos", 6734387865.66)
+    oos_inc_count = sum(1 for inc in store.incidents_list if inc.get("out_of_sample_alert_count", 0) > 0)
 
     out_of_sample_summary = {
         "total_alerts": partition_counts.get("val", 0) + partition_counts.get("test", 0),
+        "total_incidents": oos_inc_count,
         "tier1": partition_tier_counts["val"]["tier1"] + partition_tier_counts["test"]["tier1"],
         "tier2": partition_tier_counts["val"]["tier2"] + partition_tier_counts["test"]["tier2"],
         "tier3": partition_tier_counts["val"]["tier3"] + partition_tier_counts["test"]["tier3"],
@@ -122,72 +124,82 @@ def get_surveillance_summary() -> SummaryResponse:
         },
     }
 
-    # Exact typology details {name, alerts, candidates_before_cap, cap, selection_order, badge, search_limit_note, examined, eligible, inspected, emitted}
+    # Exact typology details {name, alerts, eligible, inspected, qualified, emitted, alert_cap, inspection_limit, candidates_before_cap, cap}
     typology_details = [
         {
             "name": "Circular Transaction",
             "alerts": 50,
             "candidates_before_cap": 183,
             "cap": 50,
-            "selection_order": "first found in graph order",
-            "badge": "50 emitted (cap: 50); 183 cycles examined (63 rejected by CV > 0.50, 43 duplicate canonical, 25 length bound, 1 flow < $1k, 1 cap-terminating); 118,629 SCCs excluded by size bound",
-            "search_limit_note": "SCC component size bound [3, 150] excluded 118,629 trivial SCCs (leaving 37 qualifying SCCs); examined 183 cycles before cap (50 emitted + 63 CV > 0.50 + 43 duplicate + 25 length + 1 flow < $1,000 + 1 cap-terminating cycle = 183).",
-            "examined": 183,
-            "eligible": 37,
-            "inspected": 183,
+            "eligible": "118,666 SCCs",
+            "inspected": "37 SCCs (183 cycles)",
+            "qualified": "50 (cap)",
             "emitted": 50,
+            "alert_cap": 50,
+            "inspection_limit": "SCC [3, 150]",
+            "selection_order": "first found in graph order",
+            "badge": "50 emitted (cap: 50); 183 cycles examined (63 rejected by CV > 0.50, 43 duplicate canonical, 25 length bound, 1 flow < $1k, 1 cap-terminating); 118,629 SCCs excluded by size bound (single-node/trivial components)",
+            "search_limit_note": "SCC component size bound [3, 150] excluded 118,629 SCCs (single-node/trivial components, leaving 37 qualifying SCCs); examined 183 cycles before cap (50 emitted + 63 CV > 0.50 + 43 duplicate + 25 length + 1 flow < $1,000 + 1 cap-terminating cycle = 183).",
         },
         {
             "name": "Rapid Layering",
             "alerts": 18,
             "candidates_before_cap": 24336,
             "cap": 50,
+            "eligible": "24,336",
+            "inspected": "500",
+            "qualified": "18",
+            "emitted": 18,
+            "alert_cap": 50,
+            "inspection_limit": "500 nodes",
             "selection_order": "first found in graph order",
             "badge": "18 emitted; inspected first 500 of 24,336 eligible nodes (50 met $1k floor, 18 passed 50%-110% ratio)",
             "search_limit_note": "Evaluated 2-hop paths from first 500 of 24,336 dual-degree nodes in graph order; 50 candidate paths passed $1,000 floor on both hops, 18 passed pass-through ratio [50%, 110%] (32 failed ratio).",
-            "examined": 50,
-            "eligible": 24336,
-            "inspected": 500,
-            "emitted": 18,
         },
         {
             "name": "Smurfing / Structuring",
             "alerts": 24,
             "candidates_before_cap": 24,
             "cap": 50,
+            "eligible": "118,911",
+            "inspected": "118,911",
+            "qualified": "24",
+            "emitted": 24,
+            "alert_cap": 50,
+            "inspection_limit": "-",
             "selection_order": "first found in graph order",
             "badge": "all 24 found emitted (search: full graph, uncapped; min 4 senders in $5k-$10k band)",
             "search_limit_note": "Uncapped across entire graph (122 accounts with >= 4 senders, 24 met structuring criteria of >= 4 senders in $5,000-$10,000 band, all 24 emitted).",
-            "examined": 122,
-            "eligible": 118911,
-            "inspected": 118911,
-            "emitted": 24,
         },
         {
             "name": "Shell Company Funnel",
             "alerts": 50,
             "candidates_before_cap": 57,
             "cap": 50,
+            "eligible": "118,911 (274 hubs)",
+            "inspected": "274",
+            "qualified": "57",
+            "emitted": 50,
+            "alert_cap": 50,
+            "inspection_limit": "-",
             "selection_order": "first found in graph order",
             "badge": "50 emitted (cap: 50); 57 qualified from 274 candidates (in-deg >= 3, out-deg >= 1)",
             "search_limit_note": "Full graph search; 274 candidates with in-deg >= 3 & out-deg >= 1, 57 passed $5,000 flow floor and 80% pass-through threshold, capped at 50 emitted.",
-            "examined": 274,
-            "eligible": 274,
-            "inspected": 274,
-            "emitted": 50,
         },
         {
             "name": "Dormant Activation",
             "alerts": 50,
             "candidates_before_cap": 389,
             "cap": 50,
+            "eligible": "64,403 senders (1,557 accounts)",
+            "inspected": "1,557",
+            "qualified": "389",
+            "emitted": 50,
+            "alert_cap": 50,
+            "inspection_limit": "-",
             "selection_order": "first found in sender iteration order",
             "badge": "50 emitted (cap: 50); 389 qualified at >= $5k post-gap flow from 1,557 accounts with >= 7-day dormancy",
             "search_limit_note": "Full dataset scan; 1,557 accounts met 7-day dormancy gap; 796 had post-gap flow >= $1,000 and 389 met code threshold >= $5,000 post-gap flow, capped at 50 emitted (early exploratory count of 1,998 was un-deduplicated).",
-            "examined": 1557,
-            "eligible": 64403,
-            "inspected": 64403,
-            "emitted": 50,
         },
     ]
 
@@ -227,7 +239,7 @@ def get_surveillance_summary() -> SummaryResponse:
 def list_alerts(
     tier: Optional[int] = Query(None, ge=1, le=3, description="Filter by Confidence Tier (1, 2, or 3)"),
     recurrence: Optional[int] = Query(None, ge=1, le=3, description="Filter by Recurrence Level (1, 2, or 3)"),
-    partition: Optional[str] = Query(None, description="Filter by split partition: 'train', 'val', or 'test'"),
+    partition: Optional[str] = Query(None, description="Filter by split partition: 'oos' (default), 'val', 'test', 'train', or 'all'"),
     min_score: Optional[float] = Query(None, ge=0.0, le=1.0, description="Minimum ML Risk Score"),
     severity: Optional[str] = Query(None, description="Severity: CRITICAL, HIGH, MEDIUM, LOW"),
     page: int = Query(1, ge=1, description="Page number (1-based)"),
@@ -242,7 +254,18 @@ def list_alerts(
         filtered = [a for a in filtered if a.get("escalation", {}).get("level") == recurrence]
     if partition is not None and isinstance(partition, str):
         p_clean = partition.strip().lower()
-        filtered = [a for a in filtered if a.get("partition", "").lower() == p_clean]
+        if p_clean in ("oos", "out-of-sample", "out_of_sample"):
+            filtered = [a for a in filtered if a.get("partition", "").lower() in ("val", "test")]
+        elif p_clean in ("all", "all incl. training", "all incl training"):
+            pass
+        elif p_clean in ("train", "training"):
+            filtered = [a for a in filtered if a.get("partition", "").lower() == "train"]
+        elif p_clean in ("val", "validation"):
+            filtered = [a for a in filtered if a.get("partition", "").lower() == "val"]
+        elif p_clean in ("test",):
+            filtered = [a for a in filtered if a.get("partition", "").lower() == "test"]
+        else:
+            filtered = [a for a in filtered if a.get("partition", "").lower() == p_clean]
     if min_score is not None and isinstance(min_score, (int, float)):
         filtered = [a for a in filtered if float(a.get("ml_score", 0.0)) >= min_score]
     if severity is not None and isinstance(severity, str):
@@ -275,6 +298,7 @@ def get_alert(alert_id: str) -> AlertItem:
             detail=f"Alert with ID '{alert_id}' not found.",
         )
     alert_copy = dict(alert)
+    alert_copy["incident_id"] = alert.get("incident_id")
     decisions = store.decision_service.get_decisions_for_alert(alert_id)
     if decisions:
         alert_copy["latest_decision"] = DecisionRecord(**decisions[-1])
@@ -285,11 +309,28 @@ def get_alert(alert_id: str) -> AlertItem:
 def list_incidents(
     severity: Optional[str] = Query(None, description="Filter by Worst Severity: CRITICAL, HIGH, MEDIUM, LOW"),
     pattern: Optional[str] = Query(None, description="Filter by Primary Pattern"),
+    partition: Optional[str] = Query(None, description="Filter by partition: 'oos', 'val', 'test', 'train', or 'all'"),
+    out_of_sample_only: Optional[bool] = Query(None, description="Show only incidents with at least one out-of-sample alert"),
     page: int = Query(1, ge=1, description="Page number (1-based)"),
     page_size: int = Query(50, ge=1, le=500, description="Page size (max 500)"),
 ) -> PaginatedIncidentsResponse:
     """List and filter clustered Incidents with pagination."""
     filtered = store.incidents_list
+
+    if out_of_sample_only is True:
+        filtered = [inc for inc in filtered if inc.get("out_of_sample_alert_count", 0) > 0]
+    elif partition is not None:
+        p_clean = partition.strip().lower()
+        if p_clean in ("oos", "out-of-sample", "out_of_sample"):
+            filtered = [inc for inc in filtered if inc.get("out_of_sample_alert_count", 0) > 0]
+        elif p_clean in ("val", "validation"):
+            filtered = [inc for inc in filtered if "val" in inc.get("partitions", [])]
+        elif p_clean in ("test",):
+            filtered = [inc for inc in filtered if "test" in inc.get("partitions", [])]
+        elif p_clean in ("train", "training"):
+            filtered = [inc for inc in filtered if "train" in inc.get("partitions", [])]
+        elif p_clean in ("all",):
+            pass
 
     if severity is not None:
         sev_upper = severity.strip().upper()
@@ -403,8 +444,8 @@ def get_alert_explanation(alert_id: str) -> ExplanationResponse:
     v = entities[1] if len(entities) > 1 else "Unknown"
 
     risk_narrative = (
-        f"The operational XGBoost model flagged directed counterparty edge {u} -> {v} with an ML risk score of "
-        f"{alert.get('ml_score', 0.0):.4f} (Confidence: {alert.get('confidence', 0.0):.1f}%). "
+        f"The operational XGBoost model flagged directed counterparty edge {u} -> {v} with a model score (uncalibrated) of "
+        f"{alert.get('ml_score', 0.0):.4f}. "
         f"Key risk drivers include elevated transaction velocity and payment channel concentration. "
     )
     if fired_rules:
@@ -446,6 +487,18 @@ def get_model_card() -> Dict[str, Any]:
         "threshold": 0.009403,
     }
 
+    test_fp = 5416
+    test_tn = 7752
+    test_tp = 1338
+    test_fn = 154
+    test_fpr = round(test_fp / (test_fp + test_tn), 4)  # 0.4113 (41.13%)
+    test_tpr = round(test_tp / (test_tp + test_fn), 4)  # 0.8968 (89.68%)
+    raw_prevalence = 0.00103  # 0.103%
+    illustrative_precision = round(
+        (raw_prevalence * test_tpr) / ((raw_prevalence * test_tpr) + ((1.0 - raw_prevalence) * test_fpr)),
+        4,
+    )  # 0.0022 (~0.22%)
+
     test_metrics = {
         "model_name": "XGB_NoType_Seed_0",
         "threshold": 0.0094,
@@ -461,6 +514,10 @@ def get_model_card() -> Dict[str, Any]:
         "false_negatives": 154,
         "total_samples": 14660,
         "fraud_prevalence": 0.1018,
+        "false_positive_rate": test_fpr,
+        "true_positive_rate": test_tpr,
+        "raw_benchmark_prevalence": raw_prevalence,
+        "illustrative_precision_at_raw_prevalence": illustrative_precision,
     }
 
     split_prevalences = {
@@ -480,9 +537,11 @@ def get_model_card() -> Dict[str, Any]:
             "fraud_prevalence_by_split": split_prevalences,
         },
         "governance_limits": {
-            "synthetic_benchmark": "Trained on IBM AML benchmark derived from HI-Small (100,000 transactions).",
+            "synthetic_benchmark": "Synthetic benchmark with artificially enriched fraud prevalence (50x uplift over IBM AML HI-Small source: original benchmark prevalence 0.103% enriched to 5.177%).",
             "base_rate_shift": "Laboratory prevalence is 5.177% overall (~50x inflation over 0.1% real-world bank streams).",
-            "prevalence_dependency": "Fraud prevalence is about 4% in training, 5% in validation and 10% in test, so test precision looks higher than validation precision. Precision depends on prevalence and will differ on real data.",
+            "prevalence_dependency": "Fraud prevalence is about 4.14% in training, 4.91% in validation and 10.27% in test, so test precision looks higher than validation precision. Precision depends on prevalence and will differ on real data.",
+            "uncalibrated_scores": "Scores are uncalibrated and saturate near 1.00; ordering among top scores is not meaningful.",
+            "selected_threshold": "Selected threshold (tuned on validation): 0.009403",
             "cold_start_reality": "54.73% of validation and 57.66% of test nodes are unseen in training and receive zero-vector priors.",
             "shap_caveat": "SHAP feature attributions represent gradient-boosted decision tree path weights, not causal or legal evidence.",
             "regulatory_status": "Surveillance scores and cluster dossiers are decision-support outputs that strictly require human analyst verification.",

@@ -114,8 +114,8 @@ def run_smoke_test() -> int:
     print(f"  [PASS] Summary verified: {summary['total_alerts']:,} alerts, {summary['total_incidents']:,} incidents across 3 tiers.")
     record_check("Macro Surveillance Summary Parity against pipeline_summary.json", "PASS")
 
-    # 3. Fetch Tier 1 Alert from Test Partition
-    print("\n[Check 3/9] Fetching Tier 1 Alert from Held-Out Test Partition...")
+    # 3. Fetch Tier 1 Alert from Test Partition and verify Linkage Chain
+    print("\n[Check 3/9] Fetching Tier 1 Alert from Held-Out Test Partition & Linkage...")
     alerts_res = http_get("/api/alerts?tier=1&partition=test&page=1&page_size=5")
     items = alerts_res.get("items", [])
     assert len(items) > 0, "No Tier 1 alerts found in test partition!"
@@ -128,20 +128,20 @@ def run_smoke_test() -> int:
     detail = http_get(f"/api/alerts/{alert_id}")
     assert detail["alert_id"] == alert_id, "Alert detail ID mismatch"
     assert len(detail.get("entities", [])) >= 2, "Alert must contain sender and receiver entities"
+    assert detail.get("incident_id") is not None, f"Alert {alert_id} must have a linked parent incident_id"
+    inc_id = detail["incident_id"]
     sender, receiver = detail["entities"][0], detail["entities"][1]
-    print(f"  [PASS] Test Partition Tier 1 Alert verified: {alert_id} ({sender} -> {receiver}, ML Score: {detail.get('ml_score')})")
+    print(f"  [PASS] Test Partition Tier 1 Alert verified: {alert_id} ({sender} -> {receiver}, ML Score: {detail.get('ml_score')}, Parent Incident: {inc_id})")
     record_check("Test Partition Tier 1 Alert Retrieval (/api/alerts)", "PASS")
 
-    # 4. Fetch Incident and Validate Deduplicated Flow Against Raw Transactions
-    print("\n[Check 4/9] Fetching Clustered Incident & Verifying Deduplicated Flow against transactions.parquet...")
-    incidents_res = http_get("/api/incidents?page=1&page_size=5")
-    inc_items = incidents_res.get("items", [])
-    assert len(inc_items) > 0, "No incidents returned from /api/incidents"
-    inc_id = inc_items[0]["incident_id"]
+    # 4. Fetch Linked Incident and Validate Deduplicated Flow Against Raw Transactions
+    print(f"\n[Check 4/9] Fetching Linked Incident {inc_id} & Verifying Deduplicated Flow against transactions.parquet...")
     inc_detail = http_get(f"/api/incidents/{inc_id}")
     assert inc_detail["incident_id"] == inc_id, "Incident ID mismatch"
+    assert alert_id in inc_detail.get("alert_ids", []), f"Alert {alert_id} must be in incident {inc_id} alert_ids"
     assert len(inc_detail.get("entities", [])) > 0, "Incident has no member entities"
-    assert len(inc_detail.get("alert_ids", [])) > 0, "Incident has no linked alert IDs"
+    assert "test" in inc_detail.get("partitions", []), f"Incident {inc_id} partitions must include 'test'"
+    assert inc_detail.get("out_of_sample_alert_count", 0) > 0, "Incident out_of_sample_alert_count must be > 0"
     inc_flow = inc_detail.get("total_flow", 0.0)
     assert inc_flow > 0, f"Incident total_flow must be > 0, got {inc_flow}"
 
@@ -156,33 +156,78 @@ def run_smoke_test() -> int:
         all_alerts_dict = {a["alert_id"]: a for a in json.load(f)}
 
     edge_txns: Dict[Tuple[str, str], List[Tuple[str, float]]] = {}
+    node_txns: Dict[str, List[Tuple[str, float]]] = {}
     for row in df_clean[["transaction_id", "sender_id", "receiver_id", "amount_usd"]].itertuples(index=False):
-        edge_txns.setdefault((str(row[1]), str(row[2])), []).append((str(row[0]), float(row[3])))
+        tid = str(row[0])
+        s = str(row[1])
+        r = str(row[2])
+        amt = float(row[3])
+        edge_txns.setdefault((s, r), []).append((tid, amt))
+        node_txns.setdefault(s, []).append((tid, amt))
+        node_txns.setdefault(r, []).append((tid, amt))
 
     inc_member_txns: Dict[str, float] = {}
     for aid in inc_detail["alert_ids"]:
         a = all_alerts_dict.get(aid, {})
+        pt = a.get("pattern_type", "")
+        src = a.get("source", "")
         ents = a.get("entities", [])
-        if len(ents) >= 2:
-            for tid, amt in edge_txns.get((ents[0], ents[1]), []):
+        if src == "ml" or pt == "ML-Detected Anomaly":
+            if len(ents) >= 2:
+                for tid, amt in edge_txns.get((ents[0], ents[1]), []):
+                    inc_member_txns[tid] = amt
+        elif pt == "Circular Transaction":
+            for i in range(len(ents)):
+                u, v = ents[i], ents[(i + 1) % len(ents)]
+                for tid, amt in edge_txns.get((u, v), []):
+                    inc_member_txns[tid] = amt
+        elif pt == "Rapid Layering":
+            for i in range(len(ents) - 1):
+                u, v = ents[i], ents[i + 1]
+                for tid, amt in edge_txns.get((u, v), []):
+                    inc_member_txns[tid] = amt
+        elif pt == "Smurfing / Structuring":
+            target = ents[0]
+            for sender_ent in ents[1:]:
+                for tid, amt in edge_txns.get((sender_ent, target), []):
+                    inc_member_txns[tid] = amt
+        elif pt == "Shell Company Funnel":
+            target = ents[0]
+            for tid, amt in node_txns.get(target, []):
                 inc_member_txns[tid] = amt
+        elif pt == "Dormant Activation":
+            target = ents[0]
+            for (u, v), txns in edge_txns.items():
+                if u == target:
+                    for tid, amt in txns:
+                        inc_member_txns[tid] = amt
 
     calculated_distinct_flow = round(sum(inc_member_txns.values()), 2)
     assert abs(inc_flow - calculated_distinct_flow) < 0.01, (
         f"Incident flow mismatch: API reports {inc_flow}, independent distinct sum is {calculated_distinct_flow}"
     )
-    print(f"  [PASS] Incident verified: {inc_id} ({len(inc_detail['entities'])} entities, {len(inc_detail['alert_ids'])} alerts, Deduplicated Flow: ${inc_flow:,.2f} [Verified from transactions.parquet])")
+    print(f"  [PASS] Incident verified: {inc_id} ({len(inc_detail['entities'])} entities, {len(inc_detail['alert_ids'])} alerts, Partitions: {inc_detail.get('partitions')}, Deduplicated Flow: ${inc_flow:,.2f})")
     record_check("Incident Flow Deduplication Grounding against transactions.parquet", "PASS")
 
-    # 5. Fetch Account Ego-Graph
-    print("\n[Check 5/9] Fetching Account Ego-Graph Subgraph...")
-    graph = http_get(f"/api/accounts/{sender}/graph?hops=1&max_nodes=50")
-    assert graph["account_id"] == sender, "Graph target account mismatch"
-    assert len(graph.get("nodes", [])) > 0, "Graph has 0 nodes"
+    # 5. Fetch Account Ego-Graph along the Coherent Chain (assert non-trivial >1 node, >0 links)
+    print("\n[Check 5/9] Fetching Account Ego-Graph along Coherent Chain...")
+    chosen_entity = None
+    graph = None
+    for cand_entity in [sender, receiver] + inc_detail.get("entities", []):
+        g = http_get(f"/api/accounts/{cand_entity}/graph?hops=1&max_nodes=50")
+        if len(g.get("nodes", [])) > 1 and len(g.get("links", [])) > 0:
+            chosen_entity = cand_entity
+            graph = g
+            break
+
+    assert chosen_entity is not None, f"Could not find an entity in incident {inc_id} with non-trivial ego graph"
+    assert graph["account_id"] == chosen_entity, "Graph target account mismatch"
+    assert len(graph.get("nodes", [])) > 1, f"Ego graph for {chosen_entity} must have > 1 node, got {len(graph.get('nodes', []))}"
+    assert len(graph.get("links", [])) > 0, f"Ego graph for {chosen_entity} must have > 0 links, got {len(graph.get('links', []))}"
     target_nodes = [n for n in graph["nodes"] if n.get("is_target")]
     assert len(target_nodes) == 1, "Graph must have exactly 1 target node"
     assert len(graph.get("links", [])) <= 150, "Graph links exceeded display threshold"
-    print(f"  [PASS] Ego-Graph verified: {sender} ({len(graph['nodes'])} nodes, {len(graph['links'])} links)")
+    print(f"  [PASS] Coherent Chain verified: {alert_id} -> {inc_id} -> {chosen_entity} ({len(graph['nodes'])} nodes, {len(graph['links'])} links)")
     record_check("Account Ego-Graph Topology Extraction (/api/accounts/{id}/graph)", "PASS")
 
     # 6. Isolated SQLite Decision Audit Test via Real API POST Route & Immutability

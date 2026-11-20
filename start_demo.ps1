@@ -53,18 +53,55 @@ while ($sw.Elapsed.TotalSeconds -lt 60) {
 }
 
 if (-not $ready) {
-    Write-Error "Backend failed to become healthy within 60 seconds."
-    & "$PSScriptRoot/stop_demo.ps1"
+    Write-Host "Backend failed to become healthy within 60 seconds." -ForegroundColor Red
+    if (Test-Path "$PSScriptRoot/backend_err.log") {
+        Write-Host "`n--- backend_err.log tail ---" -ForegroundColor Red
+        Get-Content "$PSScriptRoot/backend_err.log" -Tail 20 -ErrorAction SilentlyContinue | ForEach-Object { Write-Host $_ }
+    }
+    if (Test-Path "$PSScriptRoot/backend.log") {
+        Write-Host "`n--- backend.log tail ---" -ForegroundColor Red
+        Get-Content "$PSScriptRoot/backend.log" -Tail 20 -ErrorAction SilentlyContinue | ForEach-Object { Write-Host $_ }
+    }
+    & "$PSScriptRoot/stop_demo.ps1" -Quiet
     exit 1
 }
 Write-Host "  Backend is healthy and ready on http://127.0.0.1:8000" -ForegroundColor Green
 
 # 5. Start Frontend
 Write-Host "`n[4/4] Starting PRISM React frontend on port 5173..." -ForegroundColor Yellow
-$frontendProcess = Start-Process -FilePath "npm" -ArgumentList "run dev -- --port 5173" -WorkingDirectory "$PSScriptRoot/frontend" -RedirectStandardOutput "$PSScriptRoot/frontend.log" -RedirectStandardError "$PSScriptRoot/frontend_err.log" -PassThru -WindowStyle Hidden
+$frontendProcess = Start-Process -FilePath "cmd.exe" -ArgumentList "/c npm.cmd run dev -- --port 5173" -WorkingDirectory "$PSScriptRoot/frontend" -RedirectStandardOutput "$PSScriptRoot/frontend.log" -RedirectStandardError "$PSScriptRoot/frontend_err.log" -PassThru -WindowStyle Hidden
 $frontendProcess.Id | Out-File -FilePath "$PSScriptRoot/.prism_frontend.pid" -Encoding ascii
 
-Start-Sleep -Seconds 2
+# Poll http://localhost:5173 with 60s timeout
+$feReady = $false
+$swFe = [System.Diagnostics.Stopwatch]::StartNew()
+while ($swFe.Elapsed.TotalSeconds -lt 60) {
+    try {
+        $res = Invoke-WebRequest -Uri "http://localhost:5173" -UseBasicParsing -TimeoutSec 2 -ErrorAction Stop
+        if ($res.StatusCode -eq 200) {
+            $feReady = $true
+            break
+        }
+    } catch {
+        Start-Sleep -Milliseconds 800
+    }
+}
+
+if (-not $feReady) {
+    Write-Host "Frontend failed to become healthy within 60 seconds." -ForegroundColor Red
+    if (Test-Path "$PSScriptRoot/frontend_err.log") {
+        Write-Host "`n--- frontend_err.log tail ---" -ForegroundColor Red
+        Get-Content "$PSScriptRoot/frontend_err.log" -Tail 20 -ErrorAction SilentlyContinue | ForEach-Object { Write-Host $_ }
+    }
+    if (Test-Path "$PSScriptRoot/frontend.log") {
+        Write-Host "`n--- frontend.log tail ---" -ForegroundColor Red
+        Get-Content "$PSScriptRoot/frontend.log" -Tail 20 -ErrorAction SilentlyContinue | ForEach-Object { Write-Host $_ }
+    }
+    & "$PSScriptRoot/stop_demo.ps1" -Quiet
+    exit 1
+}
+Write-Host "  Frontend is healthy and ready on http://localhost:5173" -ForegroundColor Green
+
 Write-Host "`n==========================================================" -ForegroundColor Green
 Write-Host "  PRISM DEMO SYSTEM IS OPERATIONAL" -ForegroundColor Green
 Write-Host "==========================================================" -ForegroundColor Green
