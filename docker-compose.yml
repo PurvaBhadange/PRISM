@@ -1,0 +1,20 @@
+services:
+  falkordb:
+    image: falkordb/falkordb:v0.5.2
+    container_name: prism-falkordb
+    restart: unless-stopped
+    ports:
+      # Bind strictly to localhost: not exposed beyond the local machine
+      - "127.0.0.1:6379:6379"
+    environment:
+      - FALKORDB_PASSWORD=${FALKORDB_PASSWORD:-}
+    volumes:
+      - falkordb_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  falkordb_data:

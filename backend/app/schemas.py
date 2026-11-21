@@ -15,6 +15,7 @@ class HealthResponse(BaseModel):
     version: str = "0.1.0"
     datasets_loaded: bool = True
     operational_model: str = "XGB_NoType_Seed_0"
+    graph_backend: str = "networkx"
 
 
 class TypologyInfo(BaseModel):

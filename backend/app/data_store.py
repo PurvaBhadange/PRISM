@@ -60,6 +60,10 @@ class PRISMDataStore:
         self.tier1_volume_by_partition: Dict[str, float] = {}
         self.total_volume_by_partition: Dict[str, float] = {}
 
+        self.active_graph_backend: str = os.getenv("PRISM_GRAPH_BACKEND", "networkx").lower().strip()
+        from backend.app.services.graph_backend import NetworkXGraphBackend
+        self.graph_backend = NetworkXGraphBackend(self.graph)
+
         self._decision_service: DecisionService = DecisionService(db_path=self.db_path)
         self.is_loaded: bool = False
 
@@ -134,7 +138,16 @@ class PRISMDataStore:
             self._precompute_account_stats(grouped)
             self._enrich_alerts_with_partition_and_recurrence()
             self._enrich_incidents_and_compute_distinct_flow()
-            logger.info(f"Loaded {len(self.df_clean):,} cleaned transactions and constructed directed graph.")
+            from backend.app.services.graph_backend import FalkorDBGraphBackend, NetworkXGraphBackend
+            if self.active_graph_backend == "falkordb":
+                self.graph_backend = FalkorDBGraphBackend()
+            else:
+                self.graph_backend = NetworkXGraphBackend(
+                    graph=self.graph,
+                    account_stats=self.account_stats,
+                    account_to_alerts=self.account_to_alerts,
+                )
+            logger.info(f"Loaded {len(self.df_clean):,} cleaned transactions and initialized {self.active_graph_backend} graph backend.")
 
         self.is_loaded = True
         logger.info("PRISMDataStore initialization complete.")
@@ -393,68 +406,14 @@ class PRISMDataStore:
     ) -> Dict[str, Any]:
         """
         Extract directed ego subgraph around an account up to `hops` (1 to 3),
-        capped at max_nodes and max_edges.
+        capped at max_nodes and max_edges via active GraphBackend.
         """
-        if account_id not in self.graph:
-            return {"account_id": account_id, "hops": hops, "node_count": 0, "edge_count": 0, "nodes": [], "links": []}
-
-        # BFS ego expansion
-        visited_nodes: Set[str] = {account_id}
-        frontier: Set[str] = {account_id}
-
-        for _ in range(hops):
-            next_frontier: Set[str] = set()
-            for n in frontier:
-                successors = set(self.graph.successors(n))
-                predecessors = set(self.graph.predecessors(n))
-                neighbors = successors.union(predecessors)
-                for nbr in neighbors:
-                    if nbr not in visited_nodes:
-                        visited_nodes.add(nbr)
-                        next_frontier.add(nbr)
-                        if len(visited_nodes) >= max_nodes:
-                            break
-                if len(visited_nodes) >= max_nodes:
-                    break
-            frontier = next_frontier
-            if len(visited_nodes) >= max_nodes:
-                break
-
-        subg = self.graph.subgraph(visited_nodes)
-
-        nodes: List[Dict[str, Any]] = []
-        for n in subg.nodes():
-            stats = self.account_stats.get(n, {})
-            tot_vol = stats.get("total_sent_usd", 0.0) + stats.get("total_received_usd", 0.0)
-            nodes.append({
-                "id": str(n),
-                "in_degree": self.graph.in_degree(n),
-                "out_degree": self.graph.out_degree(n),
-                "total_volume": float(tot_vol),
-                "is_target": str(n) == account_id,
-                "is_flagged": len(self.account_to_alerts.get(str(n), [])) > 0,
-            })
-
-        links: List[Dict[str, Any]] = []
-        for u, v, data in subg.edges(data=True):
-            if len(links) >= max_edges:
-                break
-            links.append({
-                "source": str(u),
-                "target": str(v),
-                "total_amount": float(data.get("total_amount", 0.0)),
-                "transaction_count": int(data.get("transaction_count", 1)),
-                "is_fraud": bool(data.get("is_fraud", False)),
-            })
-
-        return {
-            "account_id": account_id,
-            "hops": hops,
-            "node_count": len(nodes),
-            "edge_count": len(links),
-            "nodes": nodes,
-            "links": links,
-        }
+        return self.graph_backend.ego_graph(
+            account_id=account_id,
+            hops=hops,
+            max_nodes=max_nodes,
+            max_edges=max_edges,
+        )
 
 
 # Global store instance
