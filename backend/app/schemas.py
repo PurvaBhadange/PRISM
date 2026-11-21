@@ -262,6 +262,11 @@ class AuditVerifyResponse(BaseModel):
     records_evaluated: int
     head_hash: str
     error_message: Optional[str] = None
+    decisions_valid: Optional[bool] = None
+    assistant_valid: Optional[bool] = None
+    decisions_records_evaluated: Optional[int] = None
+    assistant_records_evaluated: Optional[int] = None
+    assistant_head_hash: Optional[str] = None
 
 
 class GroundingChecks(BaseModel):

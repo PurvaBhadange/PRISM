@@ -151,7 +151,7 @@ export default function ModelCardPage() {
             <div>
               <h2 className="text-sm font-semibold text-slate-900">Experimental GNN Research Models</h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Evaluation of graph neural architectures across random seeds (0, 1, 2) against the operational XGBoost baseline.
+                Experimental result on a synthetic, transductive benchmark; XGBoost remains operational. Evaluation of graph neural architectures across random seeds (0, 1, 2) against the operational XGBoost baseline.
               </p>
             </div>
             <span className="inline-flex items-center px-2.5 py-1 rounded text-2xs font-bold uppercase tracking-wide bg-amber-100 text-amber-800 border border-amber-300">

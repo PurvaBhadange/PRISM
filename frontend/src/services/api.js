@@ -143,6 +143,14 @@ export const api = {
   // Stage 4: Grounded Investigation Assistant
   getAlertEvidencePack: (id) => fetchJson(`/api/alerts/${id}/evidence-pack`),
   getIncidentEvidencePack: (id) => fetchJson(`/api/incidents/${id}/evidence-pack`),
+  askAssistantAlert: (id, question) => fetchJson(`/api/alerts/${id}/assistant/explain`, {
+    method: 'POST',
+    body: JSON.stringify({ mode: 'template', user_notes: question || '' }),
+  }),
+  askAssistantSAR: (id, question) => fetchJson(`/api/incidents/${id}/assistant/sar-draft`, {
+    method: 'POST',
+    body: JSON.stringify({ mode: 'template', user_notes: question || '' }),
+  }),
   explainAlert: (id, data = {}) => fetchJson(`/api/alerts/${id}/assistant/explain`, {
     method: 'POST',
     body: JSON.stringify(data),

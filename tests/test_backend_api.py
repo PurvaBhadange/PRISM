@@ -714,3 +714,70 @@ def test_22_stage11_regression_alerts_max_page_size(client: TestClient):
     assert res_underflow.status_code == 422, f"Expected 422 for page_size=0, got {res_underflow.status_code}"
 
 
+def test_23_stage14_audit_verify_dual_chains(client: TestClient):
+    """
+    Stage 14 verification test:
+    - Asserts GET /api/audit/verify requires admin role (403 for analyst).
+    - Asserts GET /api/audit/verify checks both decisions and assistant_audit chains.
+    - Confirms is_valid, decisions_valid, assistant_valid, records_evaluated, head_hash, and assistant_head_hash.
+    """
+    # 1. Non-admin forbidden
+    res_forbidden = client.get("/api/audit/verify")
+    assert res_forbidden.status_code == 403, f"Expected 403 for analyst, got {res_forbidden.status_code}"
+
+    # 2. Authenticate as admin
+    auth_service = AuthService(db_path=os.environ.get("PRISM_AUTH_DB_PATH"))
+    try:
+        auth_service.create_user("test_admin_verifier", "AdminSecurePassword123!", "admin")
+    except ValueError:
+        pass
+
+    admin_login = client.post("/api/auth/login", json={
+        "username": "test_admin_verifier",
+        "password": "AdminSecurePassword123!"
+    })
+    assert admin_login.status_code == 200
+    csrf = admin_login.json().get("csrf_token", "")
+    admin_headers = {
+        "X-CSRF-Token": csrf,
+        "Origin": "http://testserver",
+    }
+
+    res_admin = client.get("/api/audit/verify", headers=admin_headers)
+    assert res_admin.status_code == 200
+    data = res_admin.json()
+    assert data["is_valid"] is True
+    assert data["decisions_valid"] is True
+    assert data["assistant_valid"] is True
+    assert "records_evaluated" in data
+    assert "head_hash" in data
+    assert "assistant_head_hash" in data
+
+    # 3. Record an assistant event and verify both chains are re-verified
+    store.decision_service.record_assistant_event(
+        event_type="alert_review",
+        target_type="alert",
+        target_id="ALERT_ML_00001",
+        user_id=1,
+        user_role="analyst",
+        mode="template",
+        draft_sha256="e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        notes="Stage 14 dual-chain verification test note",
+    )
+
+    res_after = client.get("/api/audit/verify", headers=admin_headers)
+    assert res_after.status_code == 200
+    data_after = res_after.json()
+    assert data_after["is_valid"] is True
+    assert data_after["assistant_valid"] is True
+    assert data_after["assistant_records_evaluated"] >= 1
+    assert data_after["assistant_head_hash"] != "0000000000000000000000000000000000000000000000000000000000000000"
+
+    # Switch client session back to analyst
+    client.post("/api/auth/login", json={
+        "username": "test_backend_analyst",
+        "password": "TestSecurePassword12345!"
+    })
+
+
+

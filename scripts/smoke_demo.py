@@ -106,33 +106,38 @@ def run_smoke_test() -> int:
     print("=" * 70)
 
     # 1. Health check with startup polling
-    print("\n[Check 1/9] Probing /health and /api/health endpoints (waiting up to 30s if starting)...")
-    health = None
+    print("\n[Check 1/9] Probing /health (unauthenticated) and /api/health (authenticated)...")
     start_time = time.time()
     last_err = None
+    public_ok = False
+    api_health = None
     while time.time() - start_time < 30:
         try:
-            health = http_get("/health")
-            if health.get("status") in ("healthy", "ok"):
-                # Also probe /api/health
-                try:
-                    api_health = http_get("/api/health")
-                    if api_health.get("datasets_loaded") is True:
-                        health = api_health
-                        break
-                except Exception:
-                    pass
+            # Unauthenticated public health check: no cookies
+            req_pub = urllib.request.Request(f"{BASE_URL}/health", headers={"User-Agent": "PRISM-SmokeTest/1.0"})
+            with urllib.request.urlopen(req_pub, timeout=5) as resp:
+                pub_data = json.loads(resp.read().decode("utf-8"))
+                if pub_data == {"status": "ok"}:
+                    public_ok = True
+
+            # Authenticated API health check: with session cookie
+            api_health = http_get("/api/health")
+            if public_ok and api_health.get("datasets_loaded") is True and "operational_model" in api_health:
+                break
         except Exception as e:
             last_err = e
             time.sleep(1)
 
-    if not health or health.get("status") not in ("healthy", "ok"):
+    if not public_ok or not api_health or api_health.get("status") != "healthy":
         print(f"  [FAIL] Failed to reach healthy API at {BASE_URL}: {last_err}")
         print("  Please ensure PRISM backend is running (run ./start_demo.ps1).")
         record_check("System Health Endpoint (/health)", "FAIL")
         return 1
 
-    print(f"  [PASS] Health OK (Service: {health.get('service', 'PRISM')}, Model: {health.get('operational_model', 'XGB_NoType_Seed_0')})")
+    assert pub_data == {"status": "ok"}, f"Expected {{'status': 'ok'}} from /health, got {pub_data}"
+    assert "operational_model" in api_health, "Missing operational_model in /api/health"
+
+    print(f"  [PASS] Health OK: /health returned {pub_data}; /api/health Model: {api_health.get('operational_model')}")
     record_check("System Health Endpoint (/health)", "PASS")
 
     # 2. Summary parity check against pipeline_summary.json

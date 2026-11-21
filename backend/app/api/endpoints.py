@@ -779,14 +779,31 @@ def get_audit_logs(
 
 @router.get("/api/audit/verify", response_model=AuditVerifyResponse, tags=["Audit"])
 def verify_audit_trail(user: dict = Depends(require_read_role("admin"))) -> AuditVerifyResponse:
-    """Verify cryptographic HMAC-SHA256 hash chaining of audit records (admin only)."""
-    is_valid, err_msg, count = store.decision_service.verify_chain()
+    """Verify cryptographic HMAC-SHA256 hash chaining across both decisions and assistant audit chains (admin only)."""
+    dec_valid, dec_err, dec_count = store.decision_service.verify_chain()
+    asst_valid, asst_err, asst_count = store.decision_service.verify_assistant_chain()
+
+    is_valid = bool(dec_valid and asst_valid)
+    total_records = dec_count + asst_count
     head_hash = store.decision_service.get_head_hash()
+    asst_head_hash = store.decision_service.get_assistant_head_hash()
+
+    err_msgs = []
+    if not dec_valid and dec_err:
+        err_msgs.append(f"Decisions chain: {dec_err}")
+    if not asst_valid and asst_err:
+        err_msgs.append(f"Assistant chain: {asst_err}")
+
     return AuditVerifyResponse(
         is_valid=is_valid,
-        records_evaluated=count,
+        records_evaluated=total_records,
         head_hash=head_hash,
-        error_message=err_msg,
+        error_message="; ".join(err_msgs) if err_msgs else None,
+        decisions_valid=dec_valid,
+        assistant_valid=asst_valid,
+        decisions_records_evaluated=dec_count,
+        assistant_records_evaluated=asst_count,
+        assistant_head_hash=asst_head_hash,
     )
 
 

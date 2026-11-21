@@ -98,6 +98,16 @@ class DecisionService:
                 return row["row_hash"]
         return GENESIS_HASH
 
+    def get_assistant_head_hash(self) -> str:
+        """Returns the row_hash of the latest assistant audit record or GENESIS_HASH if empty."""
+        with self._get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT row_hash FROM assistant_audit ORDER BY id DESC LIMIT 1")
+            row = cursor.fetchone()
+            if row and row["row_hash"]:
+                return row["row_hash"]
+        return GENESIS_HASH
+
     def record_decision(
         self,
         incident_id: str,
