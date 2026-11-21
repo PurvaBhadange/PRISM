@@ -54,14 +54,14 @@
 - In the filter bar, select **Partition: Test Split (Held-Out)** (`/alerts?tier=1&partition=test`).
 
 ### What to Say
-> *"Let's examine how PRISM manages analyst triage volume through our 3-tier confidence hierarchy:*
+> *"Let's examine how PRISM manages analyst triage volume through our 3-tier triage hierarchy:*
 >
-> *- **Tier 1 (Critical Corroborated)**: Contains 1,050 total alerts across the benchmark. These are not arbitrary scores: exactly 888 model alerts are corroborated by a regulatory typology rule, and 162 high-confidence rule detections are promoted directly into Tier 1.*
+> *- **Tier 1 (Critical Corroborated)**: Contains 1,050 total alerts across the benchmark. These are not arbitrary scores: exactly 888 model alerts are corroborated by a regulatory typology rule, and 162 high-priority rule detections are promoted directly into Tier 1.*
 > *- **Important Architectural Caveat**: Corroboration is established by **shared entity**, not necessarily by the exact same transaction edge. Furthermore, 133 of our ML alerts are corroborated by more than one typology rule, producing 1,021 rule-corroboration instances in total.*
 > *- **Tier 2 (ML Statistical Anomaly)**: Contains high-probability edge anomalies clearing our calibrated $F_2$ threshold of 0.0094. This threshold is specifically tuned on validation data to achieve ~95% fraud recall, accepting ~11.5% validation precision.*
 > *- **Tier 3 (Rule Typology Only)**: Preserves deterministic regulatory typologies uncorroborated by ML, guaranteeing zero silent omissions.*
 >
-> *Now, let's filter to the **Held-Out Test Partition** and inspect alert `ALERT_ML_00001` — the highest-ranked model alert for review."*
+> *Now, let's filter to the **Held-Out Test Partition** and inspect alert `ALERT_ML_00265` — the highest-ranked model alert for review."*
 
 ### Key Talking Points & Caveat Defenses
 - **Why not sum rule counts to get Tier 1?** Summing individual typology counts gives 1,021, not 888. The 133 difference represents multi-typology corroboration on the same entity.
@@ -72,21 +72,21 @@
 ## Minute 3: Deep Alert Forensics & TreeSHAP Explainability
 
 ### What to Click
-- Click on **`ALERT_ML_00001`** in the alerts table (`/alerts/ALERT_ML_00001`).
+- Click on **`ALERT_ML_00265`** in the alerts table (`/alerts/ALERT_ML_00265`).
 
 ### What to Say
-> *"Here in the Alert Forensics view for `ALERT_ML_00001`, the highest-ranked model alert for review, we observe a transaction edge between Sender `150240-812D22980` and Receiver `119-811C597B0`. Benchmark labels are used only for evaluation; the alert detail does not show them.
+> *"Here in the Alert Forensics view for `ALERT_ML_00265`, the highest-ranked model alert for review, we observe a transaction edge between Sender `241121-80F01B390` and Receiver `17863-810C289B0`. Benchmark labels are used only for evaluation; the alert detail does not show them.
 >
 > *Notice three critical surveillance signals:*
-> *1. **ML Score**: Operational XGBoost evaluated this edge with a risk score of `1.0000` (well above our `0.0094` threshold).*
-> *2. **Corroborating Typology**: Flagged by the **Circular Transaction** heuristic detector.*
-> *3. **Recurrence Level**: Tagged with neutral label `'Seen in 1 window'`.*
+> *1. **ML Score**: Operational XGBoost evaluated this edge with a risk score of `0.9982` (well above our `0.0094` threshold).*
+> *2. **Corroborating Typology**: Flagged by the **Smurfing / Structuring** heuristic detector.*
+> *3. **Recurrence Level**: Tagged with neutral label `'Seen in 3+ windows'`.*
 >
 > *Beneath the metrics, PRISM provides **TreeSHAP Local Attributions**. Rather than a black-box score, analysts see exactly which feature values drove the escalation: elevated transaction flow, abnormal sender velocity, and atypical payment rail concentration.*
 >
 > *Crucially, note the mandatory compliance banner: `'SHAP attributions indicate predictive correlation on historical benchmark data, not causal confirmation of suspicious activity. Requires analyst review.'` In strict accordance with model governance policy, PRISM never asserts legal guilt; it surfaces calibrated evidence for human adjudication."*
 >
-> *Now, let's click on the parent case: **`INC-25493`**."*
+> *Now, let's click on the parent case: **`INC-25610`**."*
 
 ### Key Talking Points & Caveat Defenses
 - **Are benchmark labels visible to the analyst?** No. Benchmark labels are used only for evaluation; the alert detail does not show them, preventing confirmation bias during investigation.
@@ -98,19 +98,21 @@
 ## Minute 4: Incident Clustering & Graph Topology Analytics
 
 ### What to Click
-- Click the link to **`INC-25493`** (`/incidents/INC-25493`).
+- Click the link to **`INC-25610`** (`/incidents/INC-25610`).
 - Scroll through the evidence summary markdown.
-- Click on Sender account **`150240-812D22980`** (`/accounts/150240-812D22980`).
-- Click **Explore Topology Subgraph** (`/accounts/150240-812D22980/graph`).
+- Click on Sender account **`241121-80F01B390`** (`/accounts/241121-80F01B390`).
+- Click **Explore Topology Subgraph** (`/accounts/241121-80F01B390/graph`).
 
 ### What to Say
 > *"Isolated transaction alerts miss coordinated laundering syndicates. PRISM clusters alerts using **Union-Find connected components** into unified Incidents.*
 >
-> *In `INC-25493`, the system grouped 431 member alerts across 258 interconnected accounts into a single coherent investigation with deduplicated transaction flow.*
+> *In `INC-25610`, the system grouped 12 member alerts across 12 interconnected accounts into a single coherent investigation with deduplicated transaction flow of $99,677.77.
+>
+> *Some incidents are very large because entity overlap merges clusters (for example one with 431 alerts); analysts would split them.**
 >
 > *Review the **Evidence Summary**: this narrative is generated by a deterministic template engine that strictly references verified database IDs. Notice how every referenced Alert ID and Transaction ID is hyperlinked and grounded in physical data — eliminating AI hallucination risks completely.*
 >
-> *Let's navigate to the primary account `150240-812D22980` and open the **Topology Subgraph**. Here we visualize the 1-hop ego network (5 nodes, 16 directed links). Nodes represent transacting accounts and directed links represent transaction edges. Red highlighted edges signify flagged suspicious flow.*
+> *Let's navigate to the primary account `241121-80F01B390` and open the **Topology Subgraph**. Here we visualize the 1-hop ego network (3 nodes, 2 directed links). Nodes represent transacting accounts and directed links represent transaction edges. Red highlighted edges signify flagged suspicious flow.*
 >
 > *Analysts can inspect immediate counterparties, detect rapid layering passes, and verify cyclic return flows with sub-second responsiveness."*
 
@@ -123,10 +125,10 @@
 ## Minute 5: Human-in-the-Loop Case Action & Model Governance
 
 ### What to Click
-- Scroll to the **Record Analyst Decision** form on `INC-25493` or `ALERT_ML_00001`.
+- Scroll to the **Record Analyst Decision** form on `INC-25610` or `ALERT_ML_00265`.
 - Select action: **Escalate for Senior AML Review**.
 - In the notes field, enter:
-  `"Rapid cyclic fund flow confirmed across clustered network INC-25493. Corroborated by circular typology. Escalating for formal Suspicious Activity Report (SAR) filing."`
+  `"Coordinated structuring activity confirmed across clustered network INC-25610. Corroborated by smurfing typology. Escalating for formal Suspicious Activity Report (SAR) filing."`
 - Click **Submit Case Decision**. Observe confirmation.
 - Navigate to **Audit Trail** (`/audit`).
 - Navigate to **Model & Limitations** (`/model-card`).

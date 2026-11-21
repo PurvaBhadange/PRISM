@@ -79,11 +79,10 @@ export default function IncidentDetailPage() {
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <span
-              className={`px-2 py-0.5 rounded text-xs font-semibold ${
-                incident.worst_severity === 'CRITICAL'
-                  ? 'bg-red-50 text-red-700 border border-red-200'
-                  : 'bg-amber-50 text-amber-800 border border-amber-200'
-              }`}
+              className={`px-2 py-0.5 rounded text-xs font-semibold ${incident.worst_severity === 'CRITICAL'
+                ? 'bg-red-50 text-red-700 border border-red-200'
+                : 'bg-amber-50 text-amber-800 border border-amber-200'
+                }`}
             >
               {incident.worst_severity} Severity
             </span>
@@ -91,13 +90,12 @@ export default function IncidentDetailPage() {
             {incident.partitions?.map((p) => (
               <span
                 key={p}
-                className={`px-1.5 py-0.5 rounded font-mono uppercase text-xs font-semibold ${
-                  p === 'test'
-                    ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                    : p === 'val'
+                className={`px-1.5 py-0.5 rounded font-mono uppercase text-xs font-semibold ${p === 'test'
+                  ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                  : p === 'val'
                     ? 'bg-purple-50 text-purple-700 border border-purple-200'
                     : 'bg-slate-100 text-slate-600'
-                }`}
+                  }`}
               >
                 {p}
               </span>

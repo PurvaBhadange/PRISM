@@ -617,3 +617,83 @@ def test_20_stage10_linkage_partitions_and_typology_fields(client: TestClient):
     assert t_metrics["illustrative_precision_at_raw_prevalence"] == 0.0022
     assert "uncalibrated_scores" in mc_data["governance_limits"]
     assert "Scores are uncalibrated" in mc_data["governance_limits"]["uncalibrated_scores"]
+
+
+def test_21_stage11_incidents_scope_and_demo_chain(client: TestClient):
+    """Verify Stage 11: default incidents out-of-sample scope (9,926), train-only (15,757), all (25,683), and demo chain."""
+    # 1. Default scope: GET /api/incidents without params
+    res_default = client.get("/api/incidents?page=1&page_size=50")
+    assert res_default.status_code == 200
+    def_data = res_default.json()
+    assert def_data["total"] == 9926, f"Expected 9,926 out-of-sample incidents by default, got {def_data['total']}"
+    for inc in def_data["items"]:
+        parts = inc.get("partitions", [])
+        assert ("val" in parts or "test" in parts), f"Default incident {inc['incident_id']} has no out-of-sample partition: {parts}"
+        assert inc.get("out_of_sample_alert_count", 0) > 0
+
+    # 2. Training-only scope: GET /api/incidents?partition=train
+    res_train = client.get("/api/incidents?partition=train&page=1&page_size=50")
+    assert res_train.status_code == 200
+    train_data = res_train.json()
+    assert train_data["total"] == 15757, f"Expected 15,757 training-only incidents, got {train_data['total']}"
+    for inc in train_data["items"]:
+        assert inc.get("partitions") == ["train"], f"Train-only incident has unexpected partitions: {inc.get('partitions')}"
+        assert inc.get("out_of_sample_alert_count", 0) == 0
+
+    # 3. All scope: GET /api/incidents?partition=all
+    res_all = client.get("/api/incidents?partition=all&page=1&page_size=50")
+    assert res_all.status_code == 200
+    all_data = res_all.json()
+    assert all_data["total"] == 25683, f"Expected 25,683 all incidents, got {all_data['total']}"
+
+    # 4. Deterministic demo chain
+    res_a = client.get("/api/alerts/ALERT_ML_00265")
+    assert res_a.status_code == 200
+    a_data = res_a.json()
+    assert a_data["tier"] == 1
+    assert a_data["partition"] == "test"
+    assert a_data["incident_id"] == "INC-25610"
+
+    res_inc = client.get("/api/incidents/INC-25610")
+    assert res_inc.status_code == 200
+    inc_data = res_inc.json()
+    assert len(inc_data["alert_ids"]) == 12
+    assert len(inc_data["entities"]) == 12
+    assert "ALERT_ML_00265" in inc_data["alert_ids"]
+
+    res_g = client.get("/api/accounts/241121-80F01B390/graph?hops=1&max_nodes=50")
+    assert res_g.status_code == 200
+    g_data = res_g.json()
+    assert len(g_data["nodes"]) >= 3
+    assert len(g_data["links"]) >= 2
+
+
+def test_22_stage11_regression_alerts_max_page_size(client: TestClient):
+    """
+    Regression test for Stage 11:
+    - /api/alerts?tier=1&partition=test&page=1&page_size=500 must return HTTP 200 with all items cleanly serialized
+      (including rule alerts that lack ml_score and algorithm), NEVER HTTP 500.
+    - Exceeding max page_size (e.g. 501) or page_size < 1 must return HTTP 422 with validation error, NEVER 500.
+    """
+    # 1. Exact query string from smoke_demo Check 3
+    res = client.get("/api/alerts?tier=1&partition=test&page=1&page_size=500")
+    assert res.status_code == 200, f"Expected 200 OK, got {res.status_code}: {res.text[:500]}"
+    data = res.json()
+    assert data["total"] > 0
+    assert len(data["items"]) == min(data["total"], 500)
+    # Verify rule alerts with null ml_score/algorithm are present and cleanly serialized
+    rule_items = [it for it in data["items"] if it.get("source") == "rule"]
+    assert len(rule_items) > 0, "Expected rule alerts in Tier 1 test partition"
+    for r in rule_items:
+        assert r["ml_score"] is None
+        assert r["algorithm"] is None
+
+    # 2. Page size boundary validation: page_size > 500 must return HTTP 422, NEVER 500
+    res_overflow = client.get("/api/alerts?tier=1&partition=test&page=1&page_size=501")
+    assert res_overflow.status_code == 422, f"Expected 422 for page_size=501, got {res_overflow.status_code}"
+
+    # 3. Page size boundary validation: page_size < 1 must return HTTP 422, NEVER 500
+    res_underflow = client.get("/api/alerts?tier=1&partition=test&page=1&page_size=0")
+    assert res_underflow.status_code == 422, f"Expected 422 for page_size=0, got {res_underflow.status_code}"
+
+

@@ -114,29 +114,71 @@ def run_smoke_test() -> int:
     print(f"  [PASS] Summary verified: {summary['total_alerts']:,} alerts, {summary['total_incidents']:,} incidents across 3 tiers.")
     record_check("Macro Surveillance Summary Parity against pipeline_summary.json", "PASS")
 
-    # 3. Fetch Tier 1 Alert from Test Partition and verify Linkage Chain
-    print("\n[Check 3/9] Fetching Tier 1 Alert from Held-Out Test Partition & Linkage...")
-    alerts_res = http_get("/api/alerts?tier=1&partition=test&page=1&page_size=5")
+    # 3. Select Deterministic Live Demo Chain (Tier 1 Test Alert -> Comprehensible Incident 4-12 alerts, <=12 entities -> Entity Ego Graph >=3 nodes, >=2 links)
+    print("\n[Check 3/9] Selecting Deterministic Live Demo Chain from Test Partition...")
+    alerts_res = http_get("/api/alerts?tier=1&partition=test&page=1&page_size=500")
     items = alerts_res.get("items", [])
     assert len(items) > 0, "No Tier 1 alerts found in test partition!"
-    target_alert = items[0]
-    alert_id = target_alert["alert_id"]
-    assert target_alert["tier"] == 1, "Alert tier is not 1"
-    assert target_alert["partition"] == "test", "Alert partition is not test"
 
-    # Detail fetch
+    # Sort deterministically by highest ml_score, then alert_id
+    items.sort(key=lambda a: (-float(a.get("ml_score") or 0.0), a.get("alert_id", "")))
+
+    selected_chain = None
+    relaxation_tiers = [
+        {"min_alerts": 4, "max_alerts": 12, "max_ents": 12, "min_nodes": 3, "min_links": 2, "label": "4-12 alerts, <=12 entities, >=3 nodes, >=2 links"},
+        {"min_alerts": 2, "max_alerts": 20, "max_ents": 20, "min_nodes": 2, "min_links": 1, "label": "relaxed: 2-20 alerts, <=20 entities, >=2 nodes, >=1 link"},
+        {"min_alerts": 1, "max_alerts": 100, "max_ents": 50, "min_nodes": 1, "min_links": 0, "label": "relaxed: 1-100 alerts, <=50 entities"},
+    ]
+
+    for r_tier in relaxation_tiers:
+        for cand_alert in items:
+            c_inc_id = cand_alert.get("incident_id")
+            if not c_inc_id:
+                continue
+            c_inc = http_get(f"/api/incidents/{c_inc_id}")
+            n_alerts = len(c_inc.get("alert_ids", []))
+            n_ents = len(c_inc.get("entities", []))
+            if not (r_tier["min_alerts"] <= n_alerts <= r_tier["max_alerts"]):
+                continue
+            if n_ents > r_tier["max_ents"]:
+                continue
+
+            cand_entities = cand_alert.get("entities", []) + c_inc.get("entities", [])
+            for ent in cand_entities:
+                g = http_get(f"/api/accounts/{ent}/graph?hops=1&max_nodes=50")
+                if len(g.get("nodes", [])) >= r_tier["min_nodes"] and len(g.get("links", [])) >= r_tier["min_links"]:
+                    selected_chain = {
+                        "alert": cand_alert,
+                        "incident": c_inc,
+                        "entity": ent,
+                        "graph": g,
+                        "limit_label": r_tier["label"]
+                    }
+                    break
+            if selected_chain:
+                break
+        if selected_chain:
+            break
+
+    assert selected_chain is not None, "Could not find a valid demo chain!"
+    target_alert = selected_chain["alert"]
+    alert_id = target_alert["alert_id"]
+    inc_detail = selected_chain["incident"]
+    inc_id = inc_detail["incident_id"]
+    chosen_entity = selected_chain["entity"]
+    graph = selected_chain["graph"]
+    limit_label = selected_chain["limit_label"]
+
     detail = http_get(f"/api/alerts/{alert_id}")
     assert detail["alert_id"] == alert_id, "Alert detail ID mismatch"
-    assert len(detail.get("entities", [])) >= 2, "Alert must contain sender and receiver entities"
-    assert detail.get("incident_id") is not None, f"Alert {alert_id} must have a linked parent incident_id"
-    inc_id = detail["incident_id"]
+    assert detail["tier"] == 1, "Alert tier is not 1"
+    assert detail["partition"] == "test", "Alert partition is not test"
     sender, receiver = detail["entities"][0], detail["entities"][1]
-    print(f"  [PASS] Test Partition Tier 1 Alert verified: {alert_id} ({sender} -> {receiver}, ML Score: {detail.get('ml_score')}, Parent Incident: {inc_id})")
+    print(f"  [PASS] Test Partition Tier 1 Alert verified: {alert_id} ({sender} -> {receiver}, ML Score: {detail.get('ml_score')}, Parent Incident: {inc_id}, Criterion: {limit_label})")
     record_check("Test Partition Tier 1 Alert Retrieval (/api/alerts)", "PASS")
 
     # 4. Fetch Linked Incident and Validate Deduplicated Flow Against Raw Transactions
     print(f"\n[Check 4/9] Fetching Linked Incident {inc_id} & Verifying Deduplicated Flow against transactions.parquet...")
-    inc_detail = http_get(f"/api/incidents/{inc_id}")
     assert inc_detail["incident_id"] == inc_id, "Incident ID mismatch"
     assert alert_id in inc_detail.get("alert_ids", []), f"Alert {alert_id} must be in incident {inc_id} alert_ids"
     assert len(inc_detail.get("entities", [])) > 0, "Incident has no member entities"
@@ -209,21 +251,12 @@ def run_smoke_test() -> int:
     print(f"  [PASS] Incident verified: {inc_id} ({len(inc_detail['entities'])} entities, {len(inc_detail['alert_ids'])} alerts, Partitions: {inc_detail.get('partitions')}, Deduplicated Flow: ${inc_flow:,.2f})")
     record_check("Incident Flow Deduplication Grounding against transactions.parquet", "PASS")
 
-    # 5. Fetch Account Ego-Graph along the Coherent Chain (assert non-trivial >1 node, >0 links)
+    # 5. Fetch Account Ego-Graph along the Coherent Chain (assert non-trivial >= 3 nodes, >= 2 links)
     print("\n[Check 5/9] Fetching Account Ego-Graph along Coherent Chain...")
-    chosen_entity = None
-    graph = None
-    for cand_entity in [sender, receiver] + inc_detail.get("entities", []):
-        g = http_get(f"/api/accounts/{cand_entity}/graph?hops=1&max_nodes=50")
-        if len(g.get("nodes", [])) > 1 and len(g.get("links", [])) > 0:
-            chosen_entity = cand_entity
-            graph = g
-            break
-
-    assert chosen_entity is not None, f"Could not find an entity in incident {inc_id} with non-trivial ego graph"
+    graph = http_get(f"/api/accounts/{chosen_entity}/graph?hops=1&max_nodes=50")
     assert graph["account_id"] == chosen_entity, "Graph target account mismatch"
-    assert len(graph.get("nodes", [])) > 1, f"Ego graph for {chosen_entity} must have > 1 node, got {len(graph.get('nodes', []))}"
-    assert len(graph.get("links", [])) > 0, f"Ego graph for {chosen_entity} must have > 0 links, got {len(graph.get('links', []))}"
+    assert len(graph.get("nodes", [])) >= 3, f"Ego graph for {chosen_entity} must have >= 3 nodes, got {len(graph.get('nodes', []))}"
+    assert len(graph.get("links", [])) >= 2, f"Ego graph for {chosen_entity} must have >= 2 links, got {len(graph.get('links', []))}"
     target_nodes = [n for n in graph["nodes"] if n.get("is_target")]
     assert len(target_nodes) == 1, "Graph must have exactly 1 target node"
     assert len(graph.get("links", [])) <= 150, "Graph links exceeded display threshold"

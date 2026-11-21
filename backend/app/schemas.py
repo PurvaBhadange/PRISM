@@ -71,11 +71,11 @@ class AlertItem(BaseModel):
     pattern_type: str
     severity: str
     confidence: float
-    ml_score: float
+    ml_score: Optional[float] = None
     entities: List[str]
     entity_names: Optional[List[str]] = None
     total_flow: float
-    algorithm: str
+    algorithm: Optional[str] = None
     source: str
     description: str
     recommendation: Optional[str] = None

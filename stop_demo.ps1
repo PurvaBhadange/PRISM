@@ -38,6 +38,17 @@ foreach ($p in $ports) {
             }
         }
     } catch {}
+    try {
+        $netstatLines = cmd.exe /c "netstat -ano | findstr :$p"
+        foreach ($line in ($netstatLines -split "`r?`n")) {
+            if ($line -match 'LISTENING\s+(\d+)') {
+                $ownerPid = [int]$matches[1]
+                if ($ownerPid -gt 0) {
+                    Stop-Process -Id $ownerPid -Force -ErrorAction SilentlyContinue
+                }
+            }
+        }
+    } catch {}
 }
 
 # Wait for sockets to be released by Windows kernel

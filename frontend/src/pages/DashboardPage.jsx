@@ -106,10 +106,11 @@ export default function DashboardPage() {
           <strong className="font-semibold text-amber-950 font-mono">{oosTier2.toLocaleString()} out-of-sample alerts</strong> ({tier_summary.tier2?.toLocaleString()} all-period alerts) because the operational model uses a recall-oriented threshold ({optimal_f2_threshold?.toFixed(4)}) calibrated on validation data to capture ~{valRecallPct}% of labeled fraud edges on the validation benchmark.
         </div>
         <Link
-          to="/alerts?tier=1"
-          className="inline-flex items-center px-3 py-1.5 bg-amber-900 text-white rounded text-xs font-medium hover:bg-amber-800 whitespace-nowrap self-start md:self-auto"
+          to="/alerts?tier=1&partition=oos"
+          className="inline-flex flex-col md:flex-row md:items-center items-start px-3 py-1.5 bg-amber-900 text-white rounded text-xs font-medium hover:bg-amber-800 whitespace-nowrap self-start md:self-auto gap-1"
         >
-          Review Tier 1 Queue ({tier_summary.tier1?.toLocaleString()})
+          <span>Review Tier 1 Queue ({oosTier1.toLocaleString()})</span>
+          <span className="text-2xs opacity-80 font-mono">({tier_summary.tier1?.toLocaleString()} all periods)</span>
         </Link>
       </div>
 
@@ -154,17 +155,17 @@ export default function DashboardPage() {
         <div className="flex justify-between items-center border-b border-slate-100 pb-2">
           <h2 className="text-sm font-semibold text-slate-900">Tier 1 Corroboration Architecture</h2>
           <span className="text-2xs font-mono bg-red-50 text-red-700 px-2 py-0.5 rounded border border-red-200">
-            {tier_summary.tier1?.toLocaleString()} Total Alerts
+            {tier_summary.tier1?.toLocaleString()} (all periods)
           </span>
         </div>
         <p className="text-xs font-mono text-slate-800 font-medium">
-          {corroboration_summary.ml_corroborated_by_rule || 888} model alerts corroborated by a rule + {corroboration_summary.rule_promoted || 162} rule alerts promoted
+          {(corroboration_summary.ml_corroborated_by_rule || 888).toLocaleString()} model alerts corroborated by a rule + {(corroboration_summary.rule_promoted || 162).toLocaleString()} rule alerts promoted
         </p>
         <p className="text-xs text-slate-600">
           Corroboration is by shared entity, not by the same transaction.
         </p>
         <p className="text-2xs text-slate-400">
-          Note: {corroboration_summary.multi_rule_corroborated_ml_alerts || 133} model alerts are corroborated by more than one typology rule ({corroboration_summary.rule_corroboration_instances || 1021} rule-corroboration instances total).
+          Note: {(corroboration_summary.multi_rule_corroborated_ml_alerts || 133).toLocaleString()} model alerts are corroborated by more than one typology rule ({(corroboration_summary.rule_corroboration_instances || 1021).toLocaleString()} rule-corroboration instances total).
         </p>
       </div>
 

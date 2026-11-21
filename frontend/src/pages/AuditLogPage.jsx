@@ -113,13 +113,12 @@ export default function AuditLogPage() {
                     <td className="py-2.5 px-3 text-slate-500 whitespace-nowrap">{log.timestamp}</td>
                     <td className="py-2.5 px-3 font-sans">
                       <span
-                        className={`px-1.5 py-0.5 rounded text-2xs uppercase font-bold ${
-                          log.action === 'escalate'
-                            ? 'bg-red-50 text-red-700 border border-red-200'
-                            : log.action === 'dismiss'
+                        className={`px-1.5 py-0.5 rounded text-2xs uppercase font-bold ${log.action === 'escalate'
+                          ? 'bg-red-50 text-red-700 border border-red-200'
+                          : log.action === 'dismiss'
                             ? 'bg-slate-100 text-slate-700'
                             : 'bg-amber-50 text-amber-800 border border-amber-200'
-                        }`}
+                          }`}
                       >
                         {log.action}
                       </span>

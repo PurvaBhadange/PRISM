@@ -318,7 +318,7 @@
       "corroboration_caveat": "Entity-level account sharing only; does not establish edge-level or topological agreement.",
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 14,
         "windows": [
           0,
@@ -373,7 +373,7 @@
       "corroboration_caveat": "Entity-level account sharing only; does not establish edge-level or topological agreement.",
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 16,
         "windows": [
           0,
@@ -431,7 +431,7 @@
       "corroboration_caveat": "Entity-level account sharing only; does not establish edge-level or topological agreement.",
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 14,
         "windows": [
           0,
@@ -487,7 +487,7 @@
       "corroboration_caveat": "Entity-level account sharing only; does not establish edge-level or topological agreement.",
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 14,
         "windows": [
           0,
@@ -543,7 +543,7 @@
       "corroboration_caveat": "Entity-level account sharing only; does not establish edge-level or topological agreement.",
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 16,
         "windows": [
           0,
@@ -601,7 +601,7 @@
       "corroboration_caveat": "Entity-level account sharing only; does not establish edge-level or topological agreement.",
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 16,
         "windows": [
           0,
@@ -659,7 +659,7 @@
       "corroboration_caveat": "Entity-level account sharing only; does not establish edge-level or topological agreement.",
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 14,
         "windows": [
           0,
@@ -714,7 +714,7 @@
       "corroboration_caveat": "Entity-level account sharing only; does not establish edge-level or topological agreement.",
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 14,
         "windows": [
           0,
@@ -770,7 +770,7 @@
       "corroboration_caveat": "Entity-level account sharing only; does not establish edge-level or topological agreement.",
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 13,
         "windows": [
           0,
@@ -825,7 +825,7 @@
       "corroboration_caveat": "Entity-level account sharing only; does not establish edge-level or topological agreement.",
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 13,
         "windows": [
           0,
@@ -877,7 +877,7 @@
       "corroboration_caveat": null,
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 7,
         "windows": [
           1,
@@ -926,7 +926,7 @@
       "corroboration_caveat": "Entity-level account sharing only; does not establish edge-level or topological agreement.",
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 16,
         "windows": [
           0,
@@ -985,7 +985,7 @@
       "corroboration_caveat": "Entity-level account sharing only; does not establish edge-level or topological agreement.",
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 16,
         "windows": [
           0,
@@ -1042,7 +1042,7 @@
       "corroboration_caveat": "Entity-level account sharing only; does not establish edge-level or topological agreement.",
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 16,
         "windows": [
           0,
@@ -1100,7 +1100,7 @@
       "corroboration_caveat": "Entity-level account sharing only; does not establish edge-level or topological agreement.",
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 14,
         "windows": [
           0,
@@ -1155,7 +1155,7 @@
       "corroboration_caveat": "Entity-level account sharing only; does not establish edge-level or topological agreement.",
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 11,
         "windows": [
           1,
@@ -1208,7 +1208,7 @@
       "corroboration_caveat": "Entity-level account sharing only; does not establish edge-level or topological agreement.",
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 11,
         "windows": [
           1,
@@ -1260,7 +1260,7 @@
       "corroboration_caveat": "Entity-level account sharing only; does not establish edge-level or topological agreement.",
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 16,
         "windows": [
           0,
@@ -1318,7 +1318,7 @@
       "corroboration_caveat": "Entity-level account sharing only; does not establish edge-level or topological agreement.",
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 16,
         "windows": [
           0,
@@ -1375,7 +1375,7 @@
       "corroboration_caveat": "Entity-level account sharing only; does not establish edge-level or topological agreement.",
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 13,
         "windows": [
           0,
@@ -1429,7 +1429,7 @@
       "corroboration_caveat": "Entity-level account sharing only; does not establish edge-level or topological agreement.",
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 14,
         "windows": [
           0,
@@ -1485,7 +1485,7 @@
       "corroboration_caveat": "Entity-level account sharing only; does not establish edge-level or topological agreement.",
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 14,
         "windows": [
           0,
@@ -1540,7 +1540,7 @@
       "corroboration_caveat": "Entity-level account sharing only; does not establish edge-level or topological agreement.",
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 14,
         "windows": [
           0,
@@ -1593,7 +1593,7 @@
       "corroboration_caveat": null,
       "escalation": {
         "level": 1,
-        "label": "Suspected (Single Window)",
+        "label": "Seen in 1 window",
         "window_count": 1,
         "windows": [
           9
@@ -1633,7 +1633,7 @@
       "corroboration_caveat": null,
       "escalation": {
         "level": 2,
-        "label": "Investigate (Multi-Window Re-offense)",
+        "label": "Seen in 2 windows",
         "window_count": 2,
         "windows": [
           9,
@@ -1676,7 +1676,7 @@
       "corroboration_caveat": "Entity-level account sharing only; does not establish edge-level or topological agreement.",
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 16,
         "windows": [
           0,
@@ -1731,7 +1731,7 @@
       "corroboration_caveat": null,
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 4,
         "windows": [
           1,
@@ -1776,7 +1776,7 @@
       "corroboration_caveat": "Entity-level account sharing only; does not establish edge-level or topological agreement.",
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 16,
         "windows": [
           0,
@@ -1831,7 +1831,7 @@
       "corroboration_caveat": null,
       "escalation": {
         "level": 2,
-        "label": "Investigate (Multi-Window Re-offense)",
+        "label": "Seen in 2 windows",
         "window_count": 2,
         "windows": [
           9,
@@ -1875,7 +1875,7 @@
       "corroboration_caveat": "Entity-level account sharing only; does not establish edge-level or topological agreement.",
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 14,
         "windows": [
           0,
@@ -1930,7 +1930,7 @@
       "corroboration_caveat": "Entity-level account sharing only; does not establish edge-level or topological agreement.",
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 16,
         "windows": [
           0,
@@ -1987,7 +1987,7 @@
       "corroboration_caveat": "Entity-level account sharing only; does not establish edge-level or topological agreement.",
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 14,
         "windows": [
           0,
@@ -2043,7 +2043,7 @@
       "corroboration_caveat": "Entity-level account sharing only; does not establish edge-level or topological agreement.",
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 14,
         "windows": [
           0,
@@ -2099,7 +2099,7 @@
       "corroboration_caveat": "Entity-level account sharing only; does not establish edge-level or topological agreement.",
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 6,
         "windows": [
           3,
@@ -2147,7 +2147,7 @@
       "corroboration_caveat": "Entity-level account sharing only; does not establish edge-level or topological agreement.",
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 8,
         "windows": [
           1,
@@ -2196,7 +2196,7 @@
       "corroboration_caveat": "Entity-level account sharing only; does not establish edge-level or topological agreement.",
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 14,
         "windows": [
           0,
@@ -2251,7 +2251,7 @@
       "corroboration_caveat": "Entity-level account sharing only; does not establish edge-level or topological agreement.",
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 14,
         "windows": [
           0,
@@ -2304,7 +2304,7 @@
       "corroboration_caveat": null,
       "escalation": {
         "level": 2,
-        "label": "Investigate (Multi-Window Re-offense)",
+        "label": "Seen in 2 windows",
         "window_count": 2,
         "windows": [
           7,
@@ -2345,7 +2345,7 @@
       "corroboration_caveat": null,
       "escalation": {
         "level": 2,
-        "label": "Investigate (Multi-Window Re-offense)",
+        "label": "Seen in 2 windows",
         "window_count": 2,
         "windows": [
           7,
@@ -2386,7 +2386,7 @@
       "corroboration_caveat": null,
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 4,
         "windows": [
           8,
@@ -2429,7 +2429,7 @@
       "corroboration_caveat": null,
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 4,
         "windows": [
           8,
@@ -2472,7 +2472,7 @@
       "corroboration_caveat": null,
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 3,
         "windows": [
           1,
@@ -2514,7 +2514,7 @@
       "corroboration_caveat": null,
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 3,
         "windows": [
           6,
@@ -2559,7 +2559,7 @@
       "corroboration_caveat": "Entity-level account sharing only; does not establish edge-level or topological agreement.",
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 14,
         "windows": [
           0,
@@ -2612,7 +2612,7 @@
       "corroboration_caveat": null,
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 4,
         "windows": [
           4,
@@ -2655,7 +2655,7 @@
       "corroboration_caveat": null,
       "escalation": {
         "level": 2,
-        "label": "Investigate (Multi-Window Re-offense)",
+        "label": "Seen in 2 windows",
         "window_count": 2,
         "windows": [
           7,
@@ -2696,7 +2696,7 @@
       "corroboration_caveat": null,
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 4,
         "windows": [
           8,
@@ -2739,7 +2739,7 @@
       "corroboration_caveat": null,
       "escalation": {
         "level": 2,
-        "label": "Investigate (Multi-Window Re-offense)",
+        "label": "Seen in 2 windows",
         "window_count": 2,
         "windows": [
           10,
@@ -2782,7 +2782,7 @@
       "corroboration_caveat": "Entity-level account sharing only; does not establish edge-level or topological agreement.",
       "escalation": {
         "level": 3,
-        "label": "Recurring Pattern (Serial Laundering Ring)",
+        "label": "Seen in 3+ windows",
         "window_count": 13,
         "windows": [
           0,
@@ -2834,7 +2834,7 @@
       "corroboration_caveat": null,
       "escalation": {
         "level": 2,
-        "label": "Investigate (Multi-Window Re-offense)",
+        "label": "Seen in 2 windows",
         "window_count": 2,
         "windows": [
           9,
@@ -2855,121 +2855,96 @@
 
 ---
 
-### 4. `GET /api/alerts/ALERT_ML_00001`
+### 4. `GET /api/alerts/ALERT_ML_00265`
 ```json
 {
-  "alert_id": "ALERT_ML_00001",
+  "alert_id": "ALERT_ML_00265",
   "pattern_type": "ML-Detected Anomaly",
   "severity": "CRITICAL",
-  "confidence": 100.0,
-  "ml_score": 1.0,
+  "confidence": 99.8,
+  "ml_score": 0.9982,
   "entities": [
-    "150240-812D22980",
-    "119-811C597B0"
+    "241121-80F01B390",
+    "17863-810C289B0"
   ],
   "entity_names": [
-    "150240-812D22980",
-    "119-811C597B0"
+    "241121-80F01B390",
+    "17863-810C289B0"
   ],
-  "total_flow": 63278.65,
+  "total_flow": 10627.58,
   "algorithm": "XGBoost_Model",
   "source": "ml",
-  "description": "ML model (XGBoost_Model) flagged the counterparty relationship 150240-812D22980 -> 119-811C597B0: risk score 1.00 on $63,278.65 across 7 transaction(s).",
+  "description": "ML model (XGBoost_Model) flagged the counterparty relationship 241121-80F01B390 -> 17863-810C289B0: risk score 1.00 on $10,627.58 across 1 transaction(s).",
   "recommendation": "Review SHAP feature attributions and counterparty graph paths.",
   "tier": 1,
   "tier_label": "Tier 1 (Weak Entity-Level Corroboration - Shared Account)",
   "corroborated_by": [
-    "Circular Transaction",
-    "Shell Company Funnel"
+    "Smurfing / Structuring"
   ],
   "corroboration_type": "weak_entity_level",
   "corroboration_caveat": "Entity-level account sharing only; does not establish edge-level or topological agreement.",
   "escalation": {
     "level": 3,
-    "label": "Recurring Pattern (Serial Laundering Ring)",
-    "window_count": 14,
+    "label": "Seen in 3+ windows",
+    "window_count": 4,
     "windows": [
-      0,
-      1,
-      2,
-      3,
-      4,
-      5,
-      6,
       7,
-      8,
       9,
       10,
-      12,
-      13,
-      14
+      11
     ],
-    "primary_recurring_entity": "150240-812D22980",
+    "primary_recurring_entity": "17863-810C289B0",
     "missing_timestamp": false,
     "status": "resolved"
   },
   "latest_decision": null,
   "partition": "test",
   "recurrence_label": "Seen in 3+ windows",
-  "incident_id": "INC-25493"
+  "incident_id": "INC-25610"
 }
 ```
 
 ---
 
-### 5. `POST /api/alerts/ALERT_ML_00001/decision`
+### 5. `POST /api/alerts/ALERT_ML_00265/decision`
 ```json
 {
   "id": 1,
-  "incident_id": "INC-25493",
-  "alert_id": "ALERT_ML_00001",
+  "incident_id": "INC-25610",
+  "alert_id": "ALERT_ML_00265",
   "action": "escalate",
   "note": "Documented sample decision on alert for SAR review.",
   "analyst_id": "analyst_docs_demo",
-  "timestamp": "2026-11-20T12:19:55.456575+00:00"
+  "timestamp": "2026-11-21T03:09:48.121743+00:00"
 }
 ```
 
 ---
 
-### 6. `GET /api/alerts/ALERT_ML_00001/narrative`
+### 6. `GET /api/alerts/ALERT_ML_00265/narrative`
 ```json
 {
-  "incident_id": "INC-ALERT_ML_00001",
-  "summary_markdown": "### Investigation Summary for Incident `INC-ALERT_ML_00001`\n\n**Incident Severity:** `CRITICAL` | **Primary Pattern:** `ML-Detected Anomaly` | **Max ML Risk Score:** `1.0000`\n**Constituent Alerts (1):** `ALERT_ML_00001`\n**Associated Accounts (2):** `150240-812D22980`, `119-811C597B0`\n\n#### 1. Investigative Evidence & Activity Scope\n- **Total Flow Volume:** Approximately **$63,278.65 USD** was transacted across 25 transaction(s).\n- **Observation Window:** Earliest recorded activity began at `2022-09-01 00:04:00`, with latest activity observed at `2022-09-04 18:56:00`.\n- **Corroborated Typologies:** `Circular Transaction`, `Shell Company Funnel`.\n- **Verified Transaction References (10 of 25):** `IBM00056463`, `IBM00035987`, `IBM00044839`, `IBM00012504`, `IBM00014911`, `IBM00063185`, `IBM00073641`, `IBM00050155`, `IBM00024567`, `IBM00032682`\n\n#### 2. Key Statistical Drivers (TreeSHAP & Graph Topology)\n- **High Outgoing Velocity:** Elevated out-strength relative to historical peer baselines.\n- **Counterparty Concentration:** Transactions focused along specific high-risk directed counterparty edges.\n- **Payment Channel Dynamics:** Transactions routed via automated payment rails with atypical temporal frequencies.\n\n#### 3. Methodological Caveats & Governance Safeguards\n- This summary was generated deterministically from laboratory benchmark transactions and edge risk classifications.\n- **Evidentiary Standard**: Risk scoring indicates topological anomaly and typology matching; it does not constitute legal verification of suspicious activity.\n- **Prevalence Note**: Evaluated on an enriched benchmark with a ~5.18% base rate (50x base-rate inflation over raw payment streams).\n\n> **MANDATORY NOTICE:** This case dossier **requires analyst review** prior to any regulatory filing, SAR submission, or account restriction.",
+  "incident_id": "INC-ALERT_ML_00265",
+  "summary_markdown": "### Investigation Summary for Incident `INC-ALERT_ML_00265`\n\n**Incident Severity:** `CRITICAL` | **Primary Pattern:** `ML-Detected Anomaly` | **Max ML Risk Score:** `0.9982`\n**Constituent Alerts (1):** `ALERT_ML_00265`\n**Associated Accounts (2):** `241121-80F01B390`, `17863-810C289B0`\n\n#### 1. Investigative Evidence & Activity Scope\n- **Total Flow Volume:** Approximately **$10,627.58 USD** was transacted across 11 transaction(s).\n- **Observation Window:** Earliest recorded activity began at `2022-09-06 01:21:00`, with latest activity observed at `2022-09-12 09:18:00`.\n- **Corroborated Typologies:** `Smurfing / Structuring`.\n- **Verified Transaction References (10 of 11):** `IBM00099646`, `IBM00034696`, `IBM00073992`, `IBM00016878`, `IBM00095948`, `IBM00034663`, `IBM00075926`, `IBM00087776`, `IBM00081896`, `IBM00045424`\n\n#### 2. Key Statistical Drivers (TreeSHAP & Graph Topology)\n- **High Outgoing Velocity:** Elevated out-strength relative to historical peer baselines.\n- **Counterparty Concentration:** Transactions focused along specific high-risk directed counterparty edges.\n- **Payment Channel Dynamics:** Transactions routed via automated payment rails with atypical temporal frequencies.\n\n#### 3. Methodological Caveats & Governance Safeguards\n- This summary was generated deterministically from laboratory benchmark transactions and edge risk classifications.\n- **Evidentiary Standard**: Risk scoring indicates topological anomaly and typology matching; it does not constitute legal verification of suspicious activity.\n- **Prevalence Note**: Evaluated on an enriched benchmark with a ~5.18% base rate (50x base-rate inflation over raw payment streams).\n\n> **MANDATORY NOTICE:** This case dossier **requires analyst review** prior to any regulatory filing, SAR submission, or account restriction.",
   "referenced_alert_ids": [
-    "ALERT_ML_00001"
+    "ALERT_ML_00265"
   ],
   "referenced_account_ids": [
-    "150240-812D22980",
-    "119-811C597B0"
+    "241121-80F01B390",
+    "17863-810C289B0"
   ],
   "referenced_transaction_ids": [
-    "IBM00056463",
-    "IBM00035987",
-    "IBM00044839",
-    "IBM00012504",
-    "IBM00014911",
-    "IBM00063185",
-    "IBM00073641",
-    "IBM00050155",
-    "IBM00024567",
-    "IBM00032682",
-    "IBM00056811",
-    "IBM00045332",
-    "IBM00009596",
-    "IBM00048059",
-    "IBM00001766",
-    "IBM00089783",
-    "IBM00083094",
-    "IBM00006490",
-    "IBM00016021",
-    "IBM00037764",
-    "IBM00024000",
-    "IBM00081058",
-    "IBM00048051",
-    "IBM00031290",
-    "IBM00039225"
+    "IBM00099646",
+    "IBM00034696",
+    "IBM00073992",
+    "IBM00016878",
+    "IBM00095948",
+    "IBM00034663",
+    "IBM00075926",
+    "IBM00087776",
+    "IBM00081896",
+    "IBM00045424",
+    "IBM00017434"
   ],
   "requires_analyst_review": true,
   "caveats": [
@@ -2982,16 +2957,16 @@
 
 ---
 
-### 7. `GET /api/alerts/ALERT_ML_00001/explanation`
+### 7. `GET /api/alerts/ALERT_ML_00265/explanation`
 ```json
 {
-  "alert_id": "ALERT_ML_00001",
+  "alert_id": "ALERT_ML_00265",
   "entities": [
-    "150240-812D22980",
-    "119-811C597B0"
+    "241121-80F01B390",
+    "17863-810C289B0"
   ],
-  "ml_score": 1.0,
-  "confidence": 100.0,
+  "ml_score": 0.9982,
+  "confidence": 99.8,
   "severity": "CRITICAL",
   "tier": 1,
   "tier_label": "Tier 1 (Weak Entity-Level Corroboration - Shared Account)",
@@ -3023,10 +2998,9 @@
     }
   ],
   "fired_typology_rules": [
-    "Circular Transaction",
-    "Shell Company Funnel"
+    "Smurfing / Structuring"
   ],
-  "risk_narrative": "The operational XGBoost model flagged directed counterparty edge 150240-812D22980 -> 119-811C597B0 with a model score (uncalibrated) of 1.0000. Key risk drivers include elevated transaction velocity and payment channel concentration. The counterparty relationship was corroborated by rule detector(s): Circular Transaction, Shell Company Funnel.",
+  "risk_narrative": "The operational XGBoost model flagged directed counterparty edge 241121-80F01B390 -> 17863-810C289B0 with a model score (uncalibrated) of 0.9982. Key risk drivers include elevated transaction velocity and payment channel concentration. The counterparty relationship was corroborated by rule detector(s): Smurfing / Structuring.",
   "caveat": "SHAP attributions indicate predictive correlation on historical benchmark data, not causal confirmation of suspicious activity. Requires analyst review."
 }
 ```
@@ -3036,10 +3010,10 @@
 ### 8. `GET /api/incidents?page=1&limit=2`
 ```json
 {
-  "total": 25683,
+  "total": 9926,
   "page": 1,
   "page_size": 50,
-  "total_pages": 514,
+  "total_pages": 199,
   "items": [
     {
       "incident_id": "INC-0001",
@@ -3106,48 +3080,6 @@
       "out_of_sample_alert_count": 5
     },
     {
-      "incident_id": "INC-0003",
-      "alert_ids": [
-        "ALERT_ML_00035",
-        "ALERT_ML_00040",
-        "ALERT_ML_00056",
-        "ALERT_ML_00062",
-        "ALERT_ML_00064",
-        "ALERT_ML_00092",
-        "ALERT_ML_00127",
-        "ALERT_ML_00153",
-        "ALERT_ML_00172",
-        "ALERT_ML_00270"
-      ],
-      "alert_count": 10,
-      "entities": [
-        "1024-8009FD760",
-        "12735-80150CB00",
-        "1362-8003A56A0",
-        "1362-800463160",
-        "1411-800BFED10",
-        "1547-8018245C0",
-        "1674-801309540",
-        "21174-800776AF0",
-        "3149-8013DB9A0",
-        "5464-802125640"
-      ],
-      "entity_count": 10,
-      "worst_severity": "CRITICAL",
-      "primary_pattern": "ML-Detected Anomaly",
-      "patterns": [
-        "ML-Detected Anomaly"
-      ],
-      "max_ml_score": 0.9998,
-      "total_flow": 159854.28,
-      "clustering_rationale": "Grouped 10 alert(s) sharing 10 counterparty account(s).",
-      "decisions": [],
-      "partitions": [
-        "train"
-      ],
-      "out_of_sample_alert_count": 0
-    },
-    {
       "incident_id": "INC-0004",
       "alert_ids": [
         "ALERT_ML_00115",
@@ -3208,42 +3140,6 @@
         "test"
       ],
       "out_of_sample_alert_count": 4
-    },
-    {
-      "incident_id": "INC-0006",
-      "alert_ids": [
-        "ALERT_ML_00107",
-        "ALERT_ML_00214",
-        "ALERT_ML_00225",
-        "ALERT_ML_00245",
-        "ALERT_ML_00386",
-        "ALERT_RULE_CYCLE_0001",
-        "ALERT_RULE_LAYER_0009"
-      ],
-      "alert_count": 7,
-      "entities": [
-        "112064-8049EE130",
-        "17321-809F265F0",
-        "222268-8087B9410",
-        "227143-80C9CEC30",
-        "5836-804853540"
-      ],
-      "entity_count": 5,
-      "worst_severity": "CRITICAL",
-      "primary_pattern": "ML-Detected Anomaly",
-      "patterns": [
-        "Circular Transaction",
-        "ML-Detected Anomaly",
-        "Rapid Layering"
-      ],
-      "max_ml_score": 0.9993,
-      "total_flow": 42633.77,
-      "clustering_rationale": "Grouped 7 alert(s) sharing 5 counterparty account(s).",
-      "decisions": [],
-      "partitions": [
-        "train"
-      ],
-      "out_of_sample_alert_count": 0
     },
     {
       "incident_id": "INC-0007",
@@ -3414,61 +3310,6 @@
       "out_of_sample_alert_count": 14
     },
     {
-      "incident_id": "INC-0011",
-      "alert_ids": [
-        "ALERT_ML_00339",
-        "ALERT_ML_00340",
-        "ALERT_ML_00344",
-        "ALERT_ML_00409",
-        "ALERT_ML_00569",
-        "ALERT_ML_00609",
-        "ALERT_ML_00656",
-        "ALERT_ML_00703",
-        "ALERT_ML_00863",
-        "ALERT_ML_00874",
-        "ALERT_ML_01068",
-        "ALERT_ML_01227",
-        "ALERT_ML_01241",
-        "ALERT_ML_01242",
-        "ALERT_ML_01358",
-        "ALERT_ML_01449",
-        "ALERT_ML_01506",
-        "ALERT_ML_01706",
-        "ALERT_ML_04899",
-        "ALERT_RULE_SMURF_0024"
-      ],
-      "alert_count": 20,
-      "entities": [
-        "111425-8073E9CC0",
-        "113744-810183CE0",
-        "13037-802CA6580",
-        "13264-80C208360",
-        "1362-800410C30",
-        "1522-801348970",
-        "17732-805A58280",
-        "19329-805A91C10",
-        "214-809510B10",
-        "22205-807195E30",
-        "23842-8017D32A0",
-        "26302-809CDB340"
-      ],
-      "entity_count": 12,
-      "worst_severity": "CRITICAL",
-      "primary_pattern": "ML-Detected Anomaly",
-      "patterns": [
-        "ML-Detected Anomaly",
-        "Smurfing / Structuring"
-      ],
-      "max_ml_score": 0.9978,
-      "total_flow": 161752.6,
-      "clustering_rationale": "Grouped 20 alert(s) sharing 12 counterparty account(s).",
-      "decisions": [],
-      "partitions": [
-        "train"
-      ],
-      "out_of_sample_alert_count": 0
-    },
-    {
       "incident_id": "INC-0012",
       "alert_ids": [
         "ALERT_ML_01800"
@@ -3492,53 +3333,6 @@
         "test"
       ],
       "out_of_sample_alert_count": 1
-    },
-    {
-      "incident_id": "INC-0013",
-      "alert_ids": [
-        "ALERT_ML_01607",
-        "ALERT_ML_01668",
-        "ALERT_ML_01756",
-        "ALERT_ML_01759",
-        "ALERT_ML_01765",
-        "ALERT_ML_01791",
-        "ALERT_ML_01792",
-        "ALERT_ML_01841",
-        "ALERT_ML_01864",
-        "ALERT_ML_01881",
-        "ALERT_ML_01924",
-        "ALERT_ML_01967"
-      ],
-      "alert_count": 12,
-      "entities": [
-        "1-800320950",
-        "1132-80BEC50F0",
-        "14099-803322B20",
-        "14290-807CD6A10",
-        "14757-805E7CD20",
-        "15-803B24460",
-        "15040-806D34860",
-        "238845-80EACA880",
-        "240243-80EB88FD0",
-        "30380-80BC53290",
-        "34692-80CB24CD0",
-        "39678-80EEAAE70",
-        "5140-8052C3ED0"
-      ],
-      "entity_count": 13,
-      "worst_severity": "CRITICAL",
-      "primary_pattern": "ML-Detected Anomaly",
-      "patterns": [
-        "ML-Detected Anomaly"
-      ],
-      "max_ml_score": 0.9509,
-      "total_flow": 100008.89,
-      "clustering_rationale": "Grouped 12 alert(s) sharing 13 counterparty account(s).",
-      "decisions": [],
-      "partitions": [
-        "train"
-      ],
-      "out_of_sample_alert_count": 0
     },
     {
       "incident_id": "INC-0014",
@@ -3695,31 +3489,6 @@
       "out_of_sample_alert_count": 1
     },
     {
-      "incident_id": "INC-0018",
-      "alert_ids": [
-        "ALERT_ML_02073"
-      ],
-      "alert_count": 1,
-      "entities": [
-        "31208-80C250BD0",
-        "70-100428660"
-      ],
-      "entity_count": 2,
-      "worst_severity": "HIGH",
-      "primary_pattern": "ML-Detected Anomaly",
-      "patterns": [
-        "ML-Detected Anomaly"
-      ],
-      "max_ml_score": 0.8357,
-      "total_flow": 535.96,
-      "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
-      "decisions": [],
-      "partitions": [
-        "train"
-      ],
-      "out_of_sample_alert_count": 0
-    },
-    {
       "incident_id": "INC-0019",
       "alert_ids": [
         "ALERT_ML_01412",
@@ -3805,43 +3574,6 @@
         "test"
       ],
       "out_of_sample_alert_count": 1
-    },
-    {
-      "incident_id": "INC-0021",
-      "alert_ids": [
-        "ALERT_ML_01451",
-        "ALERT_ML_01798",
-        "ALERT_ML_01868",
-        "ALERT_ML_01949",
-        "ALERT_ML_01977",
-        "ALERT_ML_01998",
-        "ALERT_ML_02125"
-      ],
-      "alert_count": 7,
-      "entities": [
-        "11296-80632ED10",
-        "118202-806E22460",
-        "16354-80D08E230",
-        "17425-8071F9B50",
-        "21-803E21640",
-        "22155-808D89450",
-        "2454-80B8BB1D0",
-        "29814-80AEF4AC0"
-      ],
-      "entity_count": 8,
-      "worst_severity": "CRITICAL",
-      "primary_pattern": "ML-Detected Anomaly",
-      "patterns": [
-        "ML-Detected Anomaly"
-      ],
-      "max_ml_score": 0.9692,
-      "total_flow": 66522.36,
-      "clustering_rationale": "Grouped 7 alert(s) sharing 8 counterparty account(s).",
-      "decisions": [],
-      "partitions": [
-        "train"
-      ],
-      "out_of_sample_alert_count": 0
     },
     {
       "incident_id": "INC-0022",
@@ -3942,53 +3674,6 @@
       "out_of_sample_alert_count": 1
     },
     {
-      "incident_id": "INC-0025",
-      "alert_ids": [
-        "ALERT_ML_00208",
-        "ALERT_ML_00248",
-        "ALERT_ML_00385",
-        "ALERT_ML_00493",
-        "ALERT_ML_01034",
-        "ALERT_ML_01217",
-        "ALERT_ML_01338",
-        "ALERT_ML_01388",
-        "ALERT_ML_01453",
-        "ALERT_ML_01473",
-        "ALERT_ML_01648",
-        "ALERT_ML_01650",
-        "ALERT_ML_01669",
-        "ALERT_ML_02171",
-        "ALERT_ML_08575"
-      ],
-      "alert_count": 15,
-      "entities": [
-        "124331-8100B34B0",
-        "143242-8108DB590",
-        "17554-806B16210",
-        "2053-80C27C850",
-        "20822-80B136B30",
-        "214100-80A8E3230",
-        "21550-802B9B160",
-        "22345-801DB4300",
-        "29064-80A99BDA0",
-        "6075-802974110"
-      ],
-      "entity_count": 10,
-      "worst_severity": "CRITICAL",
-      "primary_pattern": "ML-Detected Anomaly",
-      "patterns": [
-        "ML-Detected Anomaly"
-      ],
-      "max_ml_score": 0.9986,
-      "total_flow": 135574.13,
-      "clustering_rationale": "Grouped 15 alert(s) sharing 10 counterparty account(s).",
-      "decisions": [],
-      "partitions": [
-        "train"
-      ],
-      "out_of_sample_alert_count": 0
-    },
-    {
       "incident_id": "INC-0026",
       "alert_ids": [
         "ALERT_ML_02177"
@@ -4014,126 +3699,6 @@
       "out_of_sample_alert_count": 1
     },
     {
-      "incident_id": "INC-0027",
-      "alert_ids": [
-        "ALERT_ML_02190"
-      ],
-      "alert_count": 1,
-      "entities": [
-        "13037-801267440",
-        "70-100428660"
-      ],
-      "entity_count": 2,
-      "worst_severity": "MEDIUM",
-      "primary_pattern": "ML-Detected Anomaly",
-      "patterns": [
-        "ML-Detected Anomaly"
-      ],
-      "max_ml_score": 0.7735,
-      "total_flow": 33.43,
-      "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
-      "decisions": [],
-      "partitions": [
-        "train"
-      ],
-      "out_of_sample_alert_count": 0
-    },
-    {
-      "incident_id": "INC-0028",
-      "alert_ids": [
-        "ALERT_ML_02191"
-      ],
-      "alert_count": 1,
-      "entities": [
-        "4503-802134DE0",
-        "70-100428660"
-      ],
-      "entity_count": 2,
-      "worst_severity": "MEDIUM",
-      "primary_pattern": "ML-Detected Anomaly",
-      "patterns": [
-        "ML-Detected Anomaly"
-      ],
-      "max_ml_score": 0.7718,
-      "total_flow": 273.0,
-      "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
-      "decisions": [],
-      "partitions": [
-        "train"
-      ],
-      "out_of_sample_alert_count": 0
-    },
-    {
-      "incident_id": "INC-0029",
-      "alert_ids": [
-        "ALERT_ML_02195"
-      ],
-      "alert_count": 1,
-      "entities": [
-        "23537-807240790",
-        "70-100428660"
-      ],
-      "entity_count": 2,
-      "worst_severity": "MEDIUM",
-      "primary_pattern": "ML-Detected Anomaly",
-      "patterns": [
-        "ML-Detected Anomaly"
-      ],
-      "max_ml_score": 0.7716,
-      "total_flow": 6565.79,
-      "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
-      "decisions": [],
-      "partitions": [
-        "train"
-      ],
-      "out_of_sample_alert_count": 0
-    },
-    {
-      "incident_id": "INC-0030",
-      "alert_ids": [
-        "ALERT_ML_01003",
-        "ALERT_ML_01160",
-        "ALERT_ML_01181",
-        "ALERT_ML_01196",
-        "ALERT_ML_01239",
-        "ALERT_ML_01299",
-        "ALERT_ML_01581",
-        "ALERT_ML_01808",
-        "ALERT_ML_01956",
-        "ALERT_ML_02133",
-        "ALERT_ML_02205"
-      ],
-      "alert_count": 11,
-      "entities": [
-        "117453-80887AC50",
-        "117698-80BF3BF90",
-        "1412-80E012220",
-        "1522-80063CFF0",
-        "15768-808242040",
-        "18067-80E45CEA0",
-        "20-805EBB270",
-        "210319-803CC8F60",
-        "232304-80D9A31F0",
-        "240492-80FEF3A50",
-        "25866-80E27AA10",
-        "4503-80C0D5B50"
-      ],
-      "entity_count": 12,
-      "worst_severity": "CRITICAL",
-      "primary_pattern": "ML-Detected Anomaly",
-      "patterns": [
-        "ML-Detected Anomaly"
-      ],
-      "max_ml_score": 0.9873,
-      "total_flow": 72132.16,
-      "clustering_rationale": "Grouped 11 alert(s) sharing 12 counterparty account(s).",
-      "decisions": [],
-      "partitions": [
-        "train"
-      ],
-      "out_of_sample_alert_count": 0
-    },
-    {
       "incident_id": "INC-0031",
       "alert_ids": [
         "ALERT_ML_02215"
@@ -4157,56 +3722,6 @@
         "test"
       ],
       "out_of_sample_alert_count": 1
-    },
-    {
-      "incident_id": "INC-0032",
-      "alert_ids": [
-        "ALERT_ML_02219"
-      ],
-      "alert_count": 1,
-      "entities": [
-        "2843-8005CEB10",
-        "70-100428660"
-      ],
-      "entity_count": 2,
-      "worst_severity": "MEDIUM",
-      "primary_pattern": "ML-Detected Anomaly",
-      "patterns": [
-        "ML-Detected Anomaly"
-      ],
-      "max_ml_score": 0.7541,
-      "total_flow": 9061.79,
-      "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
-      "decisions": [],
-      "partitions": [
-        "train"
-      ],
-      "out_of_sample_alert_count": 0
-    },
-    {
-      "incident_id": "INC-0033",
-      "alert_ids": [
-        "ALERT_ML_02239"
-      ],
-      "alert_count": 1,
-      "entities": [
-        "21258-8008902F0",
-        "70-100428660"
-      ],
-      "entity_count": 2,
-      "worst_severity": "MEDIUM",
-      "primary_pattern": "ML-Detected Anomaly",
-      "patterns": [
-        "ML-Detected Anomaly"
-      ],
-      "max_ml_score": 0.7442,
-      "total_flow": 6519.67,
-      "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
-      "decisions": [],
-      "partitions": [
-        "train"
-      ],
-      "out_of_sample_alert_count": 0
     },
     {
       "incident_id": "INC-0034",
@@ -4409,31 +3924,6 @@
       "out_of_sample_alert_count": 1
     },
     {
-      "incident_id": "INC-0040",
-      "alert_ids": [
-        "ALERT_ML_02282"
-      ],
-      "alert_count": 1,
-      "entities": [
-        "11899-806AE5E50",
-        "70-100428660"
-      ],
-      "entity_count": 2,
-      "worst_severity": "MEDIUM",
-      "primary_pattern": "ML-Detected Anomaly",
-      "patterns": [
-        "ML-Detected Anomaly"
-      ],
-      "max_ml_score": 0.7165,
-      "total_flow": 11111.53,
-      "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
-      "decisions": [],
-      "partitions": [
-        "train"
-      ],
-      "out_of_sample_alert_count": 0
-    },
-    {
       "incident_id": "INC-0041",
       "alert_ids": [
         "ALERT_ML_02283"
@@ -4509,93 +3999,6 @@
       "out_of_sample_alert_count": 1
     },
     {
-      "incident_id": "INC-0044",
-      "alert_ids": [
-        "ALERT_ML_02290"
-      ],
-      "alert_count": 1,
-      "entities": [
-        "13037-8070D6340",
-        "70-100428660"
-      ],
-      "entity_count": 2,
-      "worst_severity": "MEDIUM",
-      "primary_pattern": "ML-Detected Anomaly",
-      "patterns": [
-        "ML-Detected Anomaly"
-      ],
-      "max_ml_score": 0.713,
-      "total_flow": 10427.73,
-      "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
-      "decisions": [],
-      "partitions": [
-        "train"
-      ],
-      "out_of_sample_alert_count": 0
-    },
-    {
-      "incident_id": "INC-0045",
-      "alert_ids": [
-        "ALERT_ML_01634",
-        "ALERT_ML_01673",
-        "ALERT_ML_01836",
-        "ALERT_ML_02192",
-        "ALERT_ML_02211",
-        "ALERT_ML_02295",
-        "ALERT_RULE_LAYER_0002",
-        "ALERT_RULE_LAYER_0003",
-        "ALERT_RULE_LAYER_0004"
-      ],
-      "alert_count": 9,
-      "entities": [
-        "117143-806ED9F10",
-        "12979-80D9A9270",
-        "140257-80F0169B0",
-        "24941-809DC9020",
-        "27-80C771F80"
-      ],
-      "entity_count": 5,
-      "worst_severity": "CRITICAL",
-      "primary_pattern": "ML-Detected Anomaly",
-      "patterns": [
-        "ML-Detected Anomaly",
-        "Rapid Layering"
-      ],
-      "max_ml_score": 0.9484,
-      "total_flow": 92310.39,
-      "clustering_rationale": "Grouped 9 alert(s) sharing 5 counterparty account(s).",
-      "decisions": [],
-      "partitions": [
-        "train"
-      ],
-      "out_of_sample_alert_count": 0
-    },
-    {
-      "incident_id": "INC-0046",
-      "alert_ids": [
-        "ALERT_ML_02300"
-      ],
-      "alert_count": 1,
-      "entities": [
-        "4242-801A37630",
-        "70-100428660"
-      ],
-      "entity_count": 2,
-      "worst_severity": "MEDIUM",
-      "primary_pattern": "ML-Detected Anomaly",
-      "patterns": [
-        "ML-Detected Anomaly"
-      ],
-      "max_ml_score": 0.708,
-      "total_flow": 10752.78,
-      "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
-      "decisions": [],
-      "partitions": [
-        "train"
-      ],
-      "out_of_sample_alert_count": 0
-    },
-    {
       "incident_id": "INC-0047",
       "alert_ids": [
         "ALERT_ML_02305"
@@ -4646,40 +4049,13 @@
       "out_of_sample_alert_count": 1
     },
     {
-      "incident_id": "INC-0049",
+      "incident_id": "INC-0051",
       "alert_ids": [
-        "ALERT_ML_02234",
-        "ALERT_ML_02309"
-      ],
-      "alert_count": 2,
-      "entities": [
-        "128737-80AD1F390",
-        "238190-80E4FDA80",
-        "3420-80292C690"
-      ],
-      "entity_count": 3,
-      "worst_severity": "MEDIUM",
-      "primary_pattern": "ML-Detected Anomaly",
-      "patterns": [
-        "ML-Detected Anomaly"
-      ],
-      "max_ml_score": 0.7464,
-      "total_flow": 24340.98,
-      "clustering_rationale": "Grouped 2 alert(s) sharing 3 counterparty account(s).",
-      "decisions": [],
-      "partitions": [
-        "train"
-      ],
-      "out_of_sample_alert_count": 0
-    },
-    {
-      "incident_id": "INC-0050",
-      "alert_ids": [
-        "ALERT_ML_02310"
+        "ALERT_ML_02311"
       ],
       "alert_count": 1,
       "entities": [
-        "11471-800FA28B0",
+        "16586-80B391A00",
         "70-100428660"
       ],
       "entity_count": 2,
@@ -4688,14 +4064,502 @@
       "patterns": [
         "ML-Detected Anomaly"
       ],
-      "max_ml_score": 0.6994,
-      "total_flow": 5352.94,
+      "max_ml_score": 0.6986,
+      "total_flow": 11976.68,
       "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
       "decisions": [],
       "partitions": [
-        "train"
+        "test"
       ],
-      "out_of_sample_alert_count": 0
+      "out_of_sample_alert_count": 1
+    },
+    {
+      "incident_id": "INC-0052",
+      "alert_ids": [
+        "ALERT_ML_02312"
+      ],
+      "alert_count": 1,
+      "entities": [
+        "19601-80C26C8B0",
+        "70-100428660"
+      ],
+      "entity_count": 2,
+      "worst_severity": "MEDIUM",
+      "primary_pattern": "ML-Detected Anomaly",
+      "patterns": [
+        "ML-Detected Anomaly"
+      ],
+      "max_ml_score": 0.6986,
+      "total_flow": 15871.94,
+      "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
+      "decisions": [],
+      "partitions": [
+        "test"
+      ],
+      "out_of_sample_alert_count": 1
+    },
+    {
+      "incident_id": "INC-0053",
+      "alert_ids": [
+        "ALERT_ML_02319"
+      ],
+      "alert_count": 1,
+      "entities": [
+        "11904-801A758E0",
+        "70-100428660"
+      ],
+      "entity_count": 2,
+      "worst_severity": "MEDIUM",
+      "primary_pattern": "ML-Detected Anomaly",
+      "patterns": [
+        "ML-Detected Anomaly"
+      ],
+      "max_ml_score": 0.6925,
+      "total_flow": 331304.81,
+      "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
+      "decisions": [],
+      "partitions": [
+        "val"
+      ],
+      "out_of_sample_alert_count": 1
+    },
+    {
+      "incident_id": "INC-0055",
+      "alert_ids": [
+        "ALERT_ML_02321"
+      ],
+      "alert_count": 1,
+      "entities": [
+        "225156-809C31A60",
+        "70-100428660"
+      ],
+      "entity_count": 2,
+      "worst_severity": "MEDIUM",
+      "primary_pattern": "ML-Detected Anomaly",
+      "patterns": [
+        "ML-Detected Anomaly"
+      ],
+      "max_ml_score": 0.6908,
+      "total_flow": 423.23,
+      "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
+      "decisions": [],
+      "partitions": [
+        "test"
+      ],
+      "out_of_sample_alert_count": 1
+    },
+    {
+      "incident_id": "INC-0056",
+      "alert_ids": [
+        "ALERT_ML_02324"
+      ],
+      "alert_count": 1,
+      "entities": [
+        "45951-811108EA0",
+        "70-100428660"
+      ],
+      "entity_count": 2,
+      "worst_severity": "MEDIUM",
+      "primary_pattern": "ML-Detected Anomaly",
+      "patterns": [
+        "ML-Detected Anomaly"
+      ],
+      "max_ml_score": 0.6881,
+      "total_flow": 27015765.68,
+      "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
+      "decisions": [],
+      "partitions": [
+        "test"
+      ],
+      "out_of_sample_alert_count": 1
+    },
+    {
+      "incident_id": "INC-0058",
+      "alert_ids": [
+        "ALERT_ML_02333"
+      ],
+      "alert_count": 1,
+      "entities": [
+        "1412-802D514B0",
+        "70-100428660"
+      ],
+      "entity_count": 2,
+      "worst_severity": "MEDIUM",
+      "primary_pattern": "ML-Detected Anomaly",
+      "patterns": [
+        "ML-Detected Anomaly"
+      ],
+      "max_ml_score": 0.6818,
+      "total_flow": 5955950.52,
+      "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
+      "decisions": [],
+      "partitions": [
+        "val"
+      ],
+      "out_of_sample_alert_count": 1
+    },
+    {
+      "incident_id": "INC-0059",
+      "alert_ids": [
+        "ALERT_ML_02337"
+      ],
+      "alert_count": 1,
+      "entities": [
+        "228597-812B466F0",
+        "70-100428660"
+      ],
+      "entity_count": 2,
+      "worst_severity": "MEDIUM",
+      "primary_pattern": "ML-Detected Anomaly",
+      "patterns": [
+        "ML-Detected Anomaly"
+      ],
+      "max_ml_score": 0.6804,
+      "total_flow": 296.53,
+      "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
+      "decisions": [],
+      "partitions": [
+        "test"
+      ],
+      "out_of_sample_alert_count": 1
+    },
+    {
+      "incident_id": "INC-0060",
+      "alert_ids": [
+        "ALERT_ML_02338"
+      ],
+      "alert_count": 1,
+      "entities": [
+        "221332-807F3B7B0",
+        "70-100428660"
+      ],
+      "entity_count": 2,
+      "worst_severity": "MEDIUM",
+      "primary_pattern": "ML-Detected Anomaly",
+      "patterns": [
+        "ML-Detected Anomaly"
+      ],
+      "max_ml_score": 0.6787,
+      "total_flow": 698.88,
+      "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
+      "decisions": [],
+      "partitions": [
+        "val"
+      ],
+      "out_of_sample_alert_count": 1
+    },
+    {
+      "incident_id": "INC-0064",
+      "alert_ids": [
+        "ALERT_ML_02353"
+      ],
+      "alert_count": 1,
+      "entities": [
+        "219184-80FEA8640",
+        "70-100428660"
+      ],
+      "entity_count": 2,
+      "worst_severity": "MEDIUM",
+      "primary_pattern": "ML-Detected Anomaly",
+      "patterns": [
+        "ML-Detected Anomaly"
+      ],
+      "max_ml_score": 0.6668,
+      "total_flow": 20099.66,
+      "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
+      "decisions": [],
+      "partitions": [
+        "test"
+      ],
+      "out_of_sample_alert_count": 1
+    },
+    {
+      "incident_id": "INC-0068",
+      "alert_ids": [
+        "ALERT_ML_00452",
+        "ALERT_ML_00614",
+        "ALERT_ML_00687",
+        "ALERT_ML_00727",
+        "ALERT_ML_00769",
+        "ALERT_ML_00774",
+        "ALERT_ML_01076",
+        "ALERT_ML_01125",
+        "ALERT_ML_01179",
+        "ALERT_ML_01788",
+        "ALERT_ML_01848",
+        "ALERT_ML_01917",
+        "ALERT_ML_02041",
+        "ALERT_ML_02090",
+        "ALERT_ML_02365",
+        "ALERT_ML_04517",
+        "ALERT_ML_06620",
+        "ALERT_ML_16255",
+        "ALERT_ML_25787"
+      ],
+      "alert_count": 19,
+      "entities": [
+        "10-80049A310",
+        "122055-80932E380",
+        "12461-81286FA70",
+        "1292-8003B00D0",
+        "1420-80437D050",
+        "1522-8009C77C0",
+        "1522-800C78E20",
+        "1522-802D0FB40",
+        "16163-807CA3510",
+        "1665-8005D13F0",
+        "16787-806C896A0",
+        "1853-8055AE170",
+        "212818-804A8B6A0",
+        "21749-800B68E00",
+        "219805-807B705E0",
+        "22164-800EF3D90",
+        "24811-802043170",
+        "26024-802DB2F60",
+        "2915-800C64BB0",
+        "513-8007354D0"
+      ],
+      "entity_count": 20,
+      "worst_severity": "CRITICAL",
+      "primary_pattern": "ML-Detected Anomaly",
+      "patterns": [
+        "ML-Detected Anomaly"
+      ],
+      "max_ml_score": 0.9969,
+      "total_flow": 2319511.42,
+      "clustering_rationale": "Grouped 19 alert(s) sharing 20 counterparty account(s).",
+      "decisions": [],
+      "partitions": [
+        "train",
+        "val",
+        "test"
+      ],
+      "out_of_sample_alert_count": 3
+    },
+    {
+      "incident_id": "INC-0069",
+      "alert_ids": [
+        "ALERT_ML_02368"
+      ],
+      "alert_count": 1,
+      "entities": [
+        "22736-80D4CE170",
+        "70-100428660"
+      ],
+      "entity_count": 2,
+      "worst_severity": "MEDIUM",
+      "primary_pattern": "ML-Detected Anomaly",
+      "patterns": [
+        "ML-Detected Anomaly"
+      ],
+      "max_ml_score": 0.6572,
+      "total_flow": 11890.63,
+      "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
+      "decisions": [],
+      "partitions": [
+        "test"
+      ],
+      "out_of_sample_alert_count": 1
+    },
+    {
+      "incident_id": "INC-0072",
+      "alert_ids": [
+        "ALERT_ML_02373"
+      ],
+      "alert_count": 1,
+      "entities": [
+        "1292-8042727B0",
+        "70-100428660"
+      ],
+      "entity_count": 2,
+      "worst_severity": "MEDIUM",
+      "primary_pattern": "ML-Detected Anomaly",
+      "patterns": [
+        "ML-Detected Anomaly"
+      ],
+      "max_ml_score": 0.6549,
+      "total_flow": 67.39,
+      "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
+      "decisions": [],
+      "partitions": [
+        "test"
+      ],
+      "out_of_sample_alert_count": 1
+    },
+    {
+      "incident_id": "INC-0073",
+      "alert_ids": [
+        "ALERT_ML_02379"
+      ],
+      "alert_count": 1,
+      "entities": [
+        "152980-813FE9B60",
+        "70-100428660"
+      ],
+      "entity_count": 2,
+      "worst_severity": "MEDIUM",
+      "primary_pattern": "ML-Detected Anomaly",
+      "patterns": [
+        "ML-Detected Anomaly"
+      ],
+      "max_ml_score": 0.651,
+      "total_flow": 10708.6,
+      "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
+      "decisions": [],
+      "partitions": [
+        "test"
+      ],
+      "out_of_sample_alert_count": 1
+    },
+    {
+      "incident_id": "INC-0075",
+      "alert_ids": [
+        "ALERT_ML_02394"
+      ],
+      "alert_count": 1,
+      "entities": [
+        "12-8032F7300",
+        "70-100428660"
+      ],
+      "entity_count": 2,
+      "worst_severity": "MEDIUM",
+      "primary_pattern": "ML-Detected Anomaly",
+      "patterns": [
+        "ML-Detected Anomaly"
+      ],
+      "max_ml_score": 0.6457,
+      "total_flow": 236.94,
+      "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
+      "decisions": [],
+      "partitions": [
+        "test"
+      ],
+      "out_of_sample_alert_count": 1
+    },
+    {
+      "incident_id": "INC-0076",
+      "alert_ids": [
+        "ALERT_ML_02395"
+      ],
+      "alert_count": 1,
+      "entities": [
+        "2439-807D71BD0",
+        "70-100428660"
+      ],
+      "entity_count": 2,
+      "worst_severity": "MEDIUM",
+      "primary_pattern": "ML-Detected Anomaly",
+      "patterns": [
+        "ML-Detected Anomaly"
+      ],
+      "max_ml_score": 0.6454,
+      "total_flow": 1178589.54,
+      "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
+      "decisions": [],
+      "partitions": [
+        "test"
+      ],
+      "out_of_sample_alert_count": 1
+    },
+    {
+      "incident_id": "INC-0077",
+      "alert_ids": [
+        "ALERT_ML_02400"
+      ],
+      "alert_count": 1,
+      "entities": [
+        "18902-803842940",
+        "70-100428660"
+      ],
+      "entity_count": 2,
+      "worst_severity": "MEDIUM",
+      "primary_pattern": "ML-Detected Anomaly",
+      "patterns": [
+        "ML-Detected Anomaly"
+      ],
+      "max_ml_score": 0.6444,
+      "total_flow": 12393.22,
+      "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
+      "decisions": [],
+      "partitions": [
+        "val"
+      ],
+      "out_of_sample_alert_count": 1
+    },
+    {
+      "incident_id": "INC-0078",
+      "alert_ids": [
+        "ALERT_ML_02402"
+      ],
+      "alert_count": 1,
+      "entities": [
+        "10-807D4B1C0",
+        "70-100428660"
+      ],
+      "entity_count": 2,
+      "worst_severity": "MEDIUM",
+      "primary_pattern": "ML-Detected Anomaly",
+      "patterns": [
+        "ML-Detected Anomaly"
+      ],
+      "max_ml_score": 0.6438,
+      "total_flow": 168.85,
+      "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
+      "decisions": [],
+      "partitions": [
+        "test"
+      ],
+      "out_of_sample_alert_count": 1
+    },
+    {
+      "incident_id": "INC-0081",
+      "alert_ids": [
+        "ALERT_ML_02418"
+      ],
+      "alert_count": 1,
+      "entities": [
+        "4503-80A1C1A40",
+        "70-100428660"
+      ],
+      "entity_count": 2,
+      "worst_severity": "MEDIUM",
+      "primary_pattern": "ML-Detected Anomaly",
+      "patterns": [
+        "ML-Detected Anomaly"
+      ],
+      "max_ml_score": 0.6353,
+      "total_flow": 12720.52,
+      "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
+      "decisions": [],
+      "partitions": [
+        "val"
+      ],
+      "out_of_sample_alert_count": 1
+    },
+    {
+      "incident_id": "INC-0082",
+      "alert_ids": [
+        "ALERT_ML_02420"
+      ],
+      "alert_count": 1,
+      "entities": [
+        "16136-80E5DCF10",
+        "70-100428660"
+      ],
+      "entity_count": 2,
+      "worst_severity": "MEDIUM",
+      "primary_pattern": "ML-Detected Anomaly",
+      "patterns": [
+        "ML-Detected Anomaly"
+      ],
+      "max_ml_score": 0.6344,
+      "total_flow": 13664463.76,
+      "clustering_rationale": "Grouped 1 alert(s) sharing 2 counterparty account(s).",
+      "decisions": [],
+      "partitions": [
+        "val"
+      ],
+      "out_of_sample_alert_count": 1
     }
   ]
 }
@@ -4703,83 +4567,133 @@
 
 ---
 
-### 9. `GET /api/incidents/INC-0001`
+### 9. `GET /api/incidents/INC-25610`
 ```json
 {
-  "incident_id": "INC-0001",
+  "incident_id": "INC-25610",
   "alert_ids": [
-    "ALERT_ML_00072",
-    "ALERT_ML_00123",
-    "ALERT_ML_00131",
-    "ALERT_ML_00159"
+    "ALERT_ML_00265",
+    "ALERT_ML_00748",
+    "ALERT_ML_00843",
+    "ALERT_ML_00864",
+    "ALERT_ML_00960",
+    "ALERT_ML_00961",
+    "ALERT_ML_00964",
+    "ALERT_ML_00989",
+    "ALERT_ML_01013",
+    "ALERT_ML_01489",
+    "ALERT_ML_05151",
+    "ALERT_RULE_SMURF_0017"
   ],
-  "alert_count": 4,
+  "alert_count": 12,
   "entities": [
-    "123288-80C3B54A0",
-    "239453-80E57ABE0",
-    "25637-808FC9C70",
-    "2843-80FBDD530"
+    "116425-806478850",
+    "117143-8064AAA20",
+    "13554-810F5ED30",
+    "139298-80E95D6A0",
+    "14277-8067EE4E0",
+    "14549-804E76DF0",
+    "17863-810C289B0",
+    "18067-8038A96B0",
+    "228540-810E62EB0",
+    "231744-80C1898B0",
+    "241121-80F01B390",
+    "28800-80BF6C070"
   ],
-  "entity_count": 4,
+  "entity_count": 12,
   "worst_severity": "CRITICAL",
   "primary_pattern": "ML-Detected Anomaly",
   "patterns": [
-    "ML-Detected Anomaly"
+    "ML-Detected Anomaly",
+    "Smurfing / Structuring"
   ],
-  "max_ml_score": 0.9995,
-  "total_flow": 60784.36,
-  "clustering_rationale": "Grouped 4 alert(s) sharing 4 counterparty account(s).",
-  "decisions": [],
+  "max_ml_score": 0.9982,
+  "total_flow": 99677.77,
+  "clustering_rationale": "Grouped 12 alert(s) sharing 12 counterparty account(s).",
+  "decisions": [
+    {
+      "id": 1,
+      "incident_id": "INC-25610",
+      "alert_id": "ALERT_ML_00265",
+      "action": "escalate",
+      "note": "Documented sample decision on alert for SAR review.",
+      "analyst_id": "analyst_docs_demo",
+      "timestamp": "2026-11-21T03:09:48.121743+00:00"
+    }
+  ],
   "partitions": [
     "train",
     "val",
     "test"
   ],
-  "out_of_sample_alert_count": 2
+  "out_of_sample_alert_count": 10
 }
 ```
 
 ---
 
-### 10. `POST /api/incidents/INC-0001/decision`
+### 10. `POST /api/incidents/INC-25610/decision`
 ```json
 {
   "id": 2,
-  "incident_id": "INC-0001",
+  "incident_id": "INC-25610",
   "alert_id": null,
   "action": "needs-info",
   "note": "Documented sample incident disposition requesting KYC refresh.",
   "analyst_id": "analyst_docs_demo",
-  "timestamp": "2026-11-20T12:19:55.528058+00:00"
+  "timestamp": "2026-11-21T03:09:48.203170+00:00"
 }
 ```
 
 ---
 
-### 11. `POST /api/incidents/INC-0001/summary`
+### 11. `POST /api/incidents/INC-25610/summary`
 ```json
 {
-  "incident_id": "INC-0001",
-  "summary_markdown": "### Investigation Summary for Incident `INC-0001`\n\n**Incident Severity:** `CRITICAL` | **Primary Pattern:** `ML-Detected Anomaly` | **Max ML Risk Score:** `0.9995`\n**Constituent Alerts (4):** `ALERT_ML_00072`, `ALERT_ML_00123`, `ALERT_ML_00131`, `ALERT_ML_00159`\n**Associated Accounts (4):** `123288-80C3B54A0`, `239453-80E57ABE0`, `25637-808FC9C70`, `2843-80FBDD530`\n\n#### 1. Investigative Evidence & Activity Scope\n- **Total Flow Volume:** Approximately **$60,784.36 USD** was transacted across 6 transaction(s).\n- **Observation Window:** Earliest recorded activity began at `2022-09-07 03:44:00`, with latest activity observed at `2022-09-10 22:20:00`.\n- **Corroborated Typologies:** None (ML statistical anomaly only).\n- **Verified Transaction References (6 of 6):** `IBM00078706`, `IBM00015906`, `IBM00016961`, `IBM00043121`, `IBM00044527`, `IBM00036212`\n\n#### 2. Key Statistical Drivers (TreeSHAP & Graph Topology)\n- **High Outgoing Velocity:** Elevated out-strength relative to historical peer baselines.\n- **Counterparty Concentration:** Transactions focused along specific high-risk directed counterparty edges.\n- **Payment Channel Dynamics:** Transactions routed via automated payment rails with atypical temporal frequencies.\n\n#### 3. Methodological Caveats & Governance Safeguards\n- This summary was generated deterministically from laboratory benchmark transactions and edge risk classifications.\n- **Evidentiary Standard**: Risk scoring indicates topological anomaly and typology matching; it does not constitute legal verification of suspicious activity.\n- **Prevalence Note**: Evaluated on an enriched benchmark with a ~5.18% base rate (50x base-rate inflation over raw payment streams).\n\n> **MANDATORY NOTICE:** This case dossier **requires analyst review** prior to any regulatory filing, SAR submission, or account restriction.",
+  "incident_id": "INC-25610",
+  "summary_markdown": "### Investigation Summary for Incident `INC-25610`\n\n**Incident Severity:** `CRITICAL` | **Primary Pattern:** `ML-Detected Anomaly` | **Max ML Risk Score:** `0.9982`\n**Constituent Alerts (12):** `ALERT_ML_00265`, `ALERT_ML_00748`, `ALERT_ML_00843`, `ALERT_ML_00864`, `ALERT_ML_00960`, `ALERT_ML_00961`, `ALERT_ML_00964`, `ALERT_ML_00989`, `ALERT_ML_01013`, `ALERT_ML_01489`, `ALERT_ML_05151`, `ALERT_RULE_SMURF_0017`\n**Associated Accounts (12):** `116425-806478850`, `117143-8064AAA20`, `13554-810F5ED30`, `139298-80E95D6A0`, `14277-8067EE4E0`, `14549-804E76DF0`, `17863-810C289B0`, `18067-8038A96B0`...\n\n#### 1. Investigative Evidence & Activity Scope\n- **Total Flow Volume:** Approximately **$99,677.77 USD** was transacted across 13 transaction(s).\n- **Observation Window:** Earliest recorded activity began at `2022-09-06 00:30:00`, with latest activity observed at `2022-09-12 09:18:00`.\n- **Corroborated Typologies:** `Smurfing / Structuring`, `ML-Detected Anomaly`.\n- **Verified Transaction References (10 of 13):** `IBM00081337`, `IBM00099646`, `IBM00034696`, `IBM00073992`, `IBM00070945`, `IBM00016878`, `IBM00095948`, `IBM00034663`, `IBM00075926`, `IBM00087776`\n\n#### 2. Key Statistical Drivers (TreeSHAP & Graph Topology)\n- **High Outgoing Velocity:** Elevated out-strength relative to historical peer baselines.\n- **Counterparty Concentration:** Transactions focused along specific high-risk directed counterparty edges.\n- **Payment Channel Dynamics:** Transactions routed via automated payment rails with atypical temporal frequencies.\n\n#### 3. Methodological Caveats & Governance Safeguards\n- This summary was generated deterministically from laboratory benchmark transactions and edge risk classifications.\n- **Evidentiary Standard**: Risk scoring indicates topological anomaly and typology matching; it does not constitute legal verification of suspicious activity.\n- **Prevalence Note**: Evaluated on an enriched benchmark with a ~5.18% base rate (50x base-rate inflation over raw payment streams).\n\n> **MANDATORY NOTICE:** This case dossier **requires analyst review** prior to any regulatory filing, SAR submission, or account restriction.",
   "referenced_alert_ids": [
-    "ALERT_ML_00072",
-    "ALERT_ML_00123",
-    "ALERT_ML_00131",
-    "ALERT_ML_00159"
+    "ALERT_ML_00265",
+    "ALERT_ML_00748",
+    "ALERT_ML_00843",
+    "ALERT_ML_00864",
+    "ALERT_ML_00960",
+    "ALERT_ML_00961",
+    "ALERT_ML_00964",
+    "ALERT_ML_00989",
+    "ALERT_ML_01013",
+    "ALERT_ML_01489",
+    "ALERT_ML_05151",
+    "ALERT_RULE_SMURF_0017"
   ],
   "referenced_account_ids": [
-    "123288-80C3B54A0",
-    "239453-80E57ABE0",
-    "25637-808FC9C70",
-    "2843-80FBDD530"
+    "116425-806478850",
+    "117143-8064AAA20",
+    "13554-810F5ED30",
+    "139298-80E95D6A0",
+    "14277-8067EE4E0",
+    "14549-804E76DF0",
+    "17863-810C289B0",
+    "18067-8038A96B0",
+    "228540-810E62EB0",
+    "231744-80C1898B0",
+    "241121-80F01B390",
+    "28800-80BF6C070"
   ],
   "referenced_transaction_ids": [
-    "IBM00078706",
-    "IBM00015906",
-    "IBM00016961",
-    "IBM00043121",
-    "IBM00044527",
-    "IBM00036212"
+    "IBM00081337",
+    "IBM00099646",
+    "IBM00034696",
+    "IBM00073992",
+    "IBM00070945",
+    "IBM00016878",
+    "IBM00095948",
+    "IBM00034663",
+    "IBM00075926",
+    "IBM00087776",
+    "IBM00081896",
+    "IBM00045424",
+    "IBM00017434"
   ],
   "requires_analyst_review": true,
   "caveats": [
@@ -4792,30 +4706,53 @@
 
 ---
 
-### 12. `GET /api/incidents/INC-0001/narrative`
+### 12. `GET /api/incidents/INC-25610/narrative`
 ```json
 {
-  "incident_id": "INC-0001",
-  "summary_markdown": "### Investigation Summary for Incident `INC-0001`\n\n**Incident Severity:** `CRITICAL` | **Primary Pattern:** `ML-Detected Anomaly` | **Max ML Risk Score:** `0.9995`\n**Constituent Alerts (4):** `ALERT_ML_00072`, `ALERT_ML_00123`, `ALERT_ML_00131`, `ALERT_ML_00159`\n**Associated Accounts (4):** `123288-80C3B54A0`, `239453-80E57ABE0`, `25637-808FC9C70`, `2843-80FBDD530`\n\n#### 1. Investigative Evidence & Activity Scope\n- **Total Flow Volume:** Approximately **$60,784.36 USD** was transacted across 6 transaction(s).\n- **Observation Window:** Earliest recorded activity began at `2022-09-07 03:44:00`, with latest activity observed at `2022-09-10 22:20:00`.\n- **Corroborated Typologies:** None (ML statistical anomaly only).\n- **Verified Transaction References (6 of 6):** `IBM00078706`, `IBM00015906`, `IBM00016961`, `IBM00043121`, `IBM00044527`, `IBM00036212`\n\n#### 2. Key Statistical Drivers (TreeSHAP & Graph Topology)\n- **High Outgoing Velocity:** Elevated out-strength relative to historical peer baselines.\n- **Counterparty Concentration:** Transactions focused along specific high-risk directed counterparty edges.\n- **Payment Channel Dynamics:** Transactions routed via automated payment rails with atypical temporal frequencies.\n\n#### 3. Methodological Caveats & Governance Safeguards\n- This summary was generated deterministically from laboratory benchmark transactions and edge risk classifications.\n- **Evidentiary Standard**: Risk scoring indicates topological anomaly and typology matching; it does not constitute legal verification of suspicious activity.\n- **Prevalence Note**: Evaluated on an enriched benchmark with a ~5.18% base rate (50x base-rate inflation over raw payment streams).\n\n> **MANDATORY NOTICE:** This case dossier **requires analyst review** prior to any regulatory filing, SAR submission, or account restriction.",
+  "incident_id": "INC-25610",
+  "summary_markdown": "### Investigation Summary for Incident `INC-25610`\n\n**Incident Severity:** `CRITICAL` | **Primary Pattern:** `ML-Detected Anomaly` | **Max ML Risk Score:** `0.9982`\n**Constituent Alerts (12):** `ALERT_ML_00265`, `ALERT_ML_00748`, `ALERT_ML_00843`, `ALERT_ML_00864`, `ALERT_ML_00960`, `ALERT_ML_00961`, `ALERT_ML_00964`, `ALERT_ML_00989`, `ALERT_ML_01013`, `ALERT_ML_01489`, `ALERT_ML_05151`, `ALERT_RULE_SMURF_0017`\n**Associated Accounts (12):** `116425-806478850`, `117143-8064AAA20`, `13554-810F5ED30`, `139298-80E95D6A0`, `14277-8067EE4E0`, `14549-804E76DF0`, `17863-810C289B0`, `18067-8038A96B0`...\n\n#### 1. Investigative Evidence & Activity Scope\n- **Total Flow Volume:** Approximately **$99,677.77 USD** was transacted across 13 transaction(s).\n- **Observation Window:** Earliest recorded activity began at `2022-09-06 00:30:00`, with latest activity observed at `2022-09-12 09:18:00`.\n- **Corroborated Typologies:** `Smurfing / Structuring`, `ML-Detected Anomaly`.\n- **Verified Transaction References (10 of 13):** `IBM00081337`, `IBM00099646`, `IBM00034696`, `IBM00073992`, `IBM00070945`, `IBM00016878`, `IBM00095948`, `IBM00034663`, `IBM00075926`, `IBM00087776`\n\n#### 2. Key Statistical Drivers (TreeSHAP & Graph Topology)\n- **High Outgoing Velocity:** Elevated out-strength relative to historical peer baselines.\n- **Counterparty Concentration:** Transactions focused along specific high-risk directed counterparty edges.\n- **Payment Channel Dynamics:** Transactions routed via automated payment rails with atypical temporal frequencies.\n\n#### 3. Methodological Caveats & Governance Safeguards\n- This summary was generated deterministically from laboratory benchmark transactions and edge risk classifications.\n- **Evidentiary Standard**: Risk scoring indicates topological anomaly and typology matching; it does not constitute legal verification of suspicious activity.\n- **Prevalence Note**: Evaluated on an enriched benchmark with a ~5.18% base rate (50x base-rate inflation over raw payment streams).\n\n> **MANDATORY NOTICE:** This case dossier **requires analyst review** prior to any regulatory filing, SAR submission, or account restriction.",
   "referenced_alert_ids": [
-    "ALERT_ML_00072",
-    "ALERT_ML_00123",
-    "ALERT_ML_00131",
-    "ALERT_ML_00159"
+    "ALERT_ML_00265",
+    "ALERT_ML_00748",
+    "ALERT_ML_00843",
+    "ALERT_ML_00864",
+    "ALERT_ML_00960",
+    "ALERT_ML_00961",
+    "ALERT_ML_00964",
+    "ALERT_ML_00989",
+    "ALERT_ML_01013",
+    "ALERT_ML_01489",
+    "ALERT_ML_05151",
+    "ALERT_RULE_SMURF_0017"
   ],
   "referenced_account_ids": [
-    "123288-80C3B54A0",
-    "239453-80E57ABE0",
-    "25637-808FC9C70",
-    "2843-80FBDD530"
+    "116425-806478850",
+    "117143-8064AAA20",
+    "13554-810F5ED30",
+    "139298-80E95D6A0",
+    "14277-8067EE4E0",
+    "14549-804E76DF0",
+    "17863-810C289B0",
+    "18067-8038A96B0",
+    "228540-810E62EB0",
+    "231744-80C1898B0",
+    "241121-80F01B390",
+    "28800-80BF6C070"
   ],
   "referenced_transaction_ids": [
-    "IBM00078706",
-    "IBM00015906",
-    "IBM00016961",
-    "IBM00043121",
-    "IBM00044527",
-    "IBM00036212"
+    "IBM00081337",
+    "IBM00099646",
+    "IBM00034696",
+    "IBM00073992",
+    "IBM00070945",
+    "IBM00016878",
+    "IBM00095948",
+    "IBM00034663",
+    "IBM00075926",
+    "IBM00087776",
+    "IBM00081896",
+    "IBM00045424",
+    "IBM00017434"
   ],
   "requires_analyst_review": true,
   "caveats": [
@@ -4828,38 +4765,27 @@
 
 ---
 
-### 13. `GET /api/accounts/150240-812D22980`
+### 13. `GET /api/accounts/241121-80F01B390`
 ```json
 {
-  "account_id": "150240-812D22980",
-  "in_degree": 5,
-  "out_degree": 4,
-  "total_received_usd": 38803235.5484,
-  "total_sent_usd": 277757.9794,
-  "net_flow_usd": 38525477.569,
-  "transaction_count": 39,
+  "account_id": "241121-80F01B390",
+  "in_degree": 1,
+  "out_degree": 1,
+  "total_received_usd": 8390.2255,
+  "total_sent_usd": 10627.58,
+  "net_flow_usd": -2237.3544999999995,
+  "transaction_count": 2,
   "active_days": 1,
   "counterparties": [
-    "119-811C597B0",
-    "150240-812D22980",
-    "222-811B83280",
-    "48211-811EC3910",
-    "48309-811C599A0"
+    "139298-80E95D6A0",
+    "17863-810C289B0"
   ],
   "associated_alert_ids": [
-    "ALERT_ML_00001",
-    "ALERT_ML_00005",
-    "ALERT_ML_00010",
-    "ALERT_ML_00025",
-    "ALERT_ML_00048",
-    "ALERT_ML_00053",
-    "ALERT_ML_00437",
-    "ALERT_ML_00437",
-    "ALERT_ML_27601",
-    "ALERT_RULE_CYCLE_0003"
+    "ALERT_ML_00265",
+    "ALERT_ML_05151"
   ],
   "associated_incident_ids": [
-    "INC-25493"
+    "INC-25610"
   ],
   "is_flagged": true
 }
@@ -4867,166 +4793,52 @@
 
 ---
 
-### 14. `GET /api/accounts/150240-812D22980/graph?hops=1&max_nodes=10`
+### 14. `GET /api/accounts/241121-80F01B390/graph?hops=1&max_nodes=10`
 ```json
 {
-  "account_id": "150240-812D22980",
+  "account_id": "241121-80F01B390",
   "hops": 1,
-  "node_count": 5,
-  "edge_count": 16,
+  "node_count": 3,
+  "edge_count": 2,
   "nodes": [
     {
-      "id": "48211-811EC3910",
+      "id": "17863-810C289B0",
+      "in_degree": 10,
+      "out_degree": 0,
+      "total_volume": 91287.54,
+      "is_target": false,
+      "is_flagged": true
+    },
+    {
+      "id": "139298-80E95D6A0",
       "in_degree": 0,
-      "out_degree": 2,
-      "total_volume": 66.6729,
+      "out_degree": 1,
+      "total_volume": 8390.2255,
       "is_target": false,
       "is_flagged": true
     },
     {
-      "id": "150240-812D22980",
-      "in_degree": 5,
-      "out_degree": 4,
-      "total_volume": 39080993.5278,
+      "id": "241121-80F01B390",
+      "in_degree": 1,
+      "out_degree": 1,
+      "total_volume": 19017.805500000002,
       "is_target": true,
-      "is_flagged": true
-    },
-    {
-      "id": "119-811C597B0",
-      "in_degree": 4,
-      "out_degree": 4,
-      "total_volume": 20312574.5506,
-      "is_target": false,
-      "is_flagged": true
-    },
-    {
-      "id": "222-811B83280",
-      "in_degree": 4,
-      "out_degree": 5,
-      "total_volume": 349763.7275,
-      "is_target": false,
-      "is_flagged": true
-    },
-    {
-      "id": "48309-811C599A0",
-      "in_degree": 5,
-      "out_degree": 4,
-      "total_volume": 51618822.6052,
-      "is_target": false,
       "is_flagged": true
     }
   ],
   "links": [
     {
-      "source": "48211-811EC3910",
-      "target": "150240-812D22980",
-      "total_amount": 41.4774,
+      "source": "139298-80E95D6A0",
+      "target": "241121-80F01B390",
+      "total_amount": 8390.2255,
       "transaction_count": 1,
       "is_flagged": false
     },
     {
-      "source": "150240-812D22980",
-      "target": "119-811C597B0",
-      "total_amount": 63278.652200000004,
-      "transaction_count": 7,
-      "is_flagged": false
-    },
-    {
-      "source": "150240-812D22980",
-      "target": "150240-812D22980",
-      "total_amount": 19079.2437,
+      "source": "241121-80F01B390",
+      "target": "17863-810C289B0",
+      "total_amount": 10627.58,
       "transaction_count": 1,
-      "is_flagged": false
-    },
-    {
-      "source": "150240-812D22980",
-      "target": "222-811B83280",
-      "total_amount": 78503.556,
-      "transaction_count": 7,
-      "is_flagged": false
-    },
-    {
-      "source": "150240-812D22980",
-      "target": "48309-811C599A0",
-      "total_amount": 116896.5275,
-      "transaction_count": 10,
-      "is_flagged": false
-    },
-    {
-      "source": "119-811C597B0",
-      "target": "119-811C597B0",
-      "total_amount": 3762518.7099,
-      "transaction_count": 1,
-      "is_flagged": false
-    },
-    {
-      "source": "119-811C597B0",
-      "target": "150240-812D22980",
-      "total_amount": 30525.5774,
-      "transaction_count": 3,
-      "is_flagged": false
-    },
-    {
-      "source": "119-811C597B0",
-      "target": "222-811B83280",
-      "total_amount": 44945.9668,
-      "transaction_count": 7,
-      "is_flagged": false
-    },
-    {
-      "source": "119-811C597B0",
-      "target": "48309-811C599A0",
-      "total_amount": 6853390.9816000005,
-      "transaction_count": 10,
-      "is_flagged": false
-    },
-    {
-      "source": "222-811B83280",
-      "target": "119-811C597B0",
-      "total_amount": 59987.695,
-      "transaction_count": 5,
-      "is_flagged": false
-    },
-    {
-      "source": "222-811B83280",
-      "target": "150240-812D22980",
-      "total_amount": 45472.1015,
-      "transaction_count": 5,
-      "is_flagged": false
-    },
-    {
-      "source": "222-811B83280",
-      "target": "48309-811C599A0",
-      "total_amount": 76557.95479999999,
-      "transaction_count": 7,
-      "is_flagged": false
-    },
-    {
-      "source": "48309-811C599A0",
-      "target": "119-811C597B0",
-      "total_amount": 5735408.2578,
-      "transaction_count": 10,
-      "is_flagged": false
-    },
-    {
-      "source": "48309-811C599A0",
-      "target": "150240-812D22980",
-      "total_amount": 38708117.148399994,
-      "transaction_count": 4,
-      "is_flagged": false
-    },
-    {
-      "source": "48309-811C599A0",
-      "target": "222-811B83280",
-      "total_amount": 23950.805,
-      "transaction_count": 3,
-      "is_flagged": false
-    },
-    {
-      "source": "48309-811C599A0",
-      "target": "48309-811C599A0",
-      "total_amount": 52114.2305,
-      "transaction_count": 4,
       "is_flagged": false
     }
   ]
@@ -5040,21 +4852,21 @@
 [
   {
     "id": 2,
-    "incident_id": "INC-0001",
+    "incident_id": "INC-25610",
     "alert_id": null,
     "action": "needs-info",
     "note": "Documented sample incident disposition requesting KYC refresh.",
     "analyst_id": "analyst_docs_demo",
-    "timestamp": "2026-11-20T12:19:55.528058+00:00"
+    "timestamp": "2026-11-21T03:09:48.203170+00:00"
   },
   {
     "id": 1,
-    "incident_id": "INC-25493",
-    "alert_id": "ALERT_ML_00001",
+    "incident_id": "INC-25610",
+    "alert_id": "ALERT_ML_00265",
     "action": "escalate",
     "note": "Documented sample decision on alert for SAR review.",
     "analyst_id": "analyst_docs_demo",
-    "timestamp": "2026-11-20T12:19:55.456575+00:00"
+    "timestamp": "2026-11-21T03:09:48.121743+00:00"
   }
 ]
 ```

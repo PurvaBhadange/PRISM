@@ -45,12 +45,14 @@ VIEWPORTS = [
 
 PAGES = [
     ("dashboard", "/"),
+    ("dashboard_top", "/"),
+    ("dashboard_typology", "/"),
     ("alerts_default", "/alerts"),
-    ("alert_detail_tier1", "/alerts/ALERT_ML_00001"),
+    ("alert_detail_tier1", "/alerts/ALERT_ML_00265"),
     ("incidents_list", "/incidents"),
-    ("incident_detail", "/incidents/INC-25493"),
-    ("account_profile", "/accounts/150240-812D22980"),
-    ("ego_graph", "/accounts/150240-812D22980/graph"),
+    ("incident_detail", "/incidents/INC-25610"),
+    ("account_profile", "/accounts/241121-80F01B390"),
+    ("ego_graph", "/accounts/241121-80F01B390/graph"),
     ("audit_log", "/audit"),
     ("model_limitations", "/model-card"),
     ("empty_state", "/alerts?min_score=0.9999&partition=val"),
@@ -96,9 +98,13 @@ def main():
 
     # 1. Start Backend
     print("\n[1/4] Launching backend server on port 8000...")
+    b_env = os.environ.copy()
+    temp_screen_db = ROOT_DIR / "data/screenshots_temp_decisions.db"
+    b_env["PRISM_DB_PATH"] = str(temp_screen_db)
     backend_proc = subprocess.Popen(
         [sys.executable, "-m", "uvicorn", "backend.app.main:app", "--port", "8000"],
         cwd=str(ROOT_DIR),
+        env=b_env,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
@@ -141,7 +147,7 @@ def main():
         # Decision confirmation state: visit alert detail and capture
         for vp_name, vp_size in VIEWPORTS:
             out_file = OUTPUT_DIR / f"decision_confirmation_{vp_name}.png"
-            capture_screenshot(f"{FRONTEND_URL}/alerts/ALERT_ML_00001", out_file, vp_size)
+            capture_screenshot(f"{FRONTEND_URL}/alerts/ALERT_ML_00265", out_file, vp_size)
             print(f"  [OK] {out_file.name} -> Decision Interface State")
 
         # Loading state placeholder / simulation

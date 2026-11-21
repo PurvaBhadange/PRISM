@@ -175,6 +175,9 @@ class PRISMDataStore:
             else:
                 a["recurrence_label"] = "Seen in 3+ windows"
 
+            if "escalation" in a and isinstance(a["escalation"], dict):
+                a["escalation"]["label"] = a["recurrence_label"]
+
     def _enrich_incidents_and_compute_distinct_flow(self) -> None:
         """Deduplicate incident aggregate flows and compute distinct alerted transaction volume per partition independently from raw transactions."""
         if self.df_clean.empty:

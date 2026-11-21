@@ -63,6 +63,8 @@ export const api = {
     const qs = new URLSearchParams();
     if (params.severity) qs.set('severity', params.severity);
     if (params.pattern) qs.set('pattern', params.pattern);
+    if (params.partition) qs.set('partition', params.partition);
+    if (params.out_of_sample_only !== undefined) qs.set('out_of_sample_only', params.out_of_sample_only);
     if (params.page) qs.set('page', params.page);
     if (params.page_size) qs.set('page_size', params.page_size);
     return fetchJson(`/api/incidents?${qs.toString()}`);

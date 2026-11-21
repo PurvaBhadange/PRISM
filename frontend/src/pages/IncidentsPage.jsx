@@ -19,10 +19,9 @@ export default function IncidentsPage() {
     setLoading(true);
     setError(null);
     try {
-      const params = { page, page_size: 50 };
+      const params = { page, page_size: 50, partition: scope };
       if (severity) params.severity = severity;
       if (pattern) params.pattern = pattern;
-      if (scope === 'oos') params.out_of_sample_only = true;
       const res = await api.getIncidents(params);
       setIncidents(res.items || []);
       setTotal(res.total);
@@ -54,8 +53,8 @@ export default function IncidentsPage() {
           <p className="text-xs text-slate-500 mt-0.5">
             Connected subgraphs formed by Union-Find entity overlap with high-degree hub filtering.
           </p>
-          <p className="text-2xs text-slate-500 font-mono mt-0.5">
-            Severity rule: Worst severity among member alerts.
+          <p className="text-xs text-slate-500 mt-0.5">
+            Severity rule: Worst severity among member alerts (CRITICAL &gt; HIGH &gt; MEDIUM &gt; LOW).
           </p>
         </div>
 
@@ -68,7 +67,8 @@ export default function IncidentsPage() {
             className="border border-slate-200 rounded px-2 py-0.5 bg-white text-slate-900 font-mono text-xs"
           >
             <option value="oos">Out-of-sample (val/test alerts)</option>
-            <option value="all">All incidents (incl. training-only)</option>
+            <option value="train">Training only</option>
+            <option value="all">All</option>
           </select>
         </div>
       </div>
@@ -143,13 +143,12 @@ export default function IncidentsPage() {
                     </td>
                     <td className="py-2.5 px-3 font-sans">
                       <span
-                        className={`px-1.5 py-0.5 rounded text-2xs font-bold ${
-                          inc.worst_severity === 'CRITICAL'
-                            ? 'bg-red-50 text-red-700 border border-red-200'
-                            : inc.worst_severity === 'HIGH'
+                        className={`px-1.5 py-0.5 rounded text-2xs font-bold ${inc.worst_severity === 'CRITICAL'
+                          ? 'bg-red-50 text-red-700 border border-red-200'
+                          : inc.worst_severity === 'HIGH'
                             ? 'bg-amber-50 text-amber-800 border border-amber-200'
                             : 'bg-slate-100 text-slate-700'
-                        }`}
+                          }`}
                       >
                         {inc.worst_severity}
                       </span>
@@ -159,13 +158,12 @@ export default function IncidentsPage() {
                         {inc.partitions?.map((p) => (
                           <span
                             key={p}
-                            className={`px-1.5 py-0.5 rounded font-semibold uppercase text-3xs ${
-                              p === 'test'
-                                ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                                : p === 'val'
+                            className={`px-1.5 py-0.5 rounded font-semibold uppercase text-3xs ${p === 'test'
+                              ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                              : p === 'val'
                                 ? 'bg-purple-50 text-purple-700 border border-purple-200'
                                 : 'bg-slate-100 text-slate-600'
-                            }`}
+                              }`}
                           >
                             {p}
                           </span>

@@ -30,29 +30,29 @@ print("Querying live endpoints for all 16 application routes...")
 resp_health = client.get("/health").json()
 resp_summary = client.get("/api/summary").json()
 resp_alerts = client.get("/api/alerts?page=1&limit=2&partition=test").json()
-resp_alert_detail = client.get("/api/alerts/ALERT_ML_00001").json()
-resp_alert_decision = client.post("/api/alerts/ALERT_ML_00001/decision", json={
+resp_alert_detail = client.get("/api/alerts/ALERT_ML_00265").json()
+resp_alert_decision = client.post("/api/alerts/ALERT_ML_00265/decision", json={
     "action": "escalate",
     "note": "Documented sample decision on alert for SAR review.",
     "analyst_id": "analyst_docs_demo"
 }).json()
-resp_alert_narrative = client.get("/api/alerts/ALERT_ML_00001/narrative").json()
-resp_explanation = client.get("/api/alerts/ALERT_ML_00001/explanation").json()
+resp_alert_narrative = client.get("/api/alerts/ALERT_ML_00265/narrative").json()
+resp_explanation = client.get("/api/alerts/ALERT_ML_00265/explanation").json()
 
 resp_incidents = client.get("/api/incidents?page=1&limit=2").json()
-resp_incident_detail = client.get("/api/incidents/INC-0001").json()
-resp_incident_decision = client.post("/api/incidents/INC-0001/decision", json={
+resp_incident_detail = client.get("/api/incidents/INC-25610").json()
+resp_incident_decision = client.post("/api/incidents/INC-25610/decision", json={
     "action": "needs-info",
     "note": "Documented sample incident disposition requesting KYC refresh.",
     "analyst_id": "analyst_docs_demo"
 }).json()
-resp_incident_summary_post = client.post("/api/incidents/INC-0001/summary", json={
-    "incident_id": "INC-0001"
+resp_incident_summary_post = client.post("/api/incidents/INC-25610/summary", json={
+    "incident_id": "INC-25610"
 }).json()
-resp_incident_narrative = client.get("/api/incidents/INC-0001/narrative").json()
+resp_incident_narrative = client.get("/api/incidents/INC-25610/narrative").json()
 
-resp_account = client.get("/api/accounts/150240-812D22980").json()
-resp_graph = client.get("/api/accounts/150240-812D22980/graph?hops=1&max_nodes=10").json()
+resp_account = client.get("/api/accounts/241121-80F01B390").json()
+resp_graph = client.get("/api/accounts/241121-80F01B390/graph?hops=1&max_nodes=10").json()
 resp_audit = client.get("/api/audit/logs?limit=2").json()
 resp_model_card = client.get("/api/model-card").json()
 
@@ -116,28 +116,28 @@ doc_content = f"""# PRISM Financial Crime Intelligence API Reference
 
 ---
 
-### 4. `GET /api/alerts/ALERT_ML_00001`
+### 4. `GET /api/alerts/ALERT_ML_00265`
 ```json
 {to_pretty_json(resp_alert_detail)}
 ```
 
 ---
 
-### 5. `POST /api/alerts/ALERT_ML_00001/decision`
+### 5. `POST /api/alerts/ALERT_ML_00265/decision`
 ```json
 {to_pretty_json(resp_alert_decision)}
 ```
 
 ---
 
-### 6. `GET /api/alerts/ALERT_ML_00001/narrative`
+### 6. `GET /api/alerts/ALERT_ML_00265/narrative`
 ```json
 {to_pretty_json(resp_alert_narrative)}
 ```
 
 ---
 
-### 7. `GET /api/alerts/ALERT_ML_00001/explanation`
+### 7. `GET /api/alerts/ALERT_ML_00265/explanation`
 ```json
 {to_pretty_json(resp_explanation)}
 ```
@@ -151,42 +151,42 @@ doc_content = f"""# PRISM Financial Crime Intelligence API Reference
 
 ---
 
-### 9. `GET /api/incidents/INC-0001`
+### 9. `GET /api/incidents/INC-25610`
 ```json
 {to_pretty_json(resp_incident_detail)}
 ```
 
 ---
 
-### 10. `POST /api/incidents/INC-0001/decision`
+### 10. `POST /api/incidents/INC-25610/decision`
 ```json
 {to_pretty_json(resp_incident_decision)}
 ```
 
 ---
 
-### 11. `POST /api/incidents/INC-0001/summary`
+### 11. `POST /api/incidents/INC-25610/summary`
 ```json
 {to_pretty_json(resp_incident_summary_post)}
 ```
 
 ---
 
-### 12. `GET /api/incidents/INC-0001/narrative`
+### 12. `GET /api/incidents/INC-25610/narrative`
 ```json
 {to_pretty_json(resp_incident_narrative)}
 ```
 
 ---
 
-### 13. `GET /api/accounts/150240-812D22980`
+### 13. `GET /api/accounts/241121-80F01B390`
 ```json
 {to_pretty_json(resp_account)}
 ```
 
 ---
 
-### 14. `GET /api/accounts/150240-812D22980/graph?hops=1&max_nodes=10`
+### 14. `GET /api/accounts/241121-80F01B390/graph?hops=1&max_nodes=10`
 ```json
 {to_pretty_json(resp_graph)}
 ```

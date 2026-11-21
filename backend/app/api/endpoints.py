@@ -10,21 +10,9 @@ from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, HTTPException, Query, status
 
 from backend.app.data_store import store
-from backend.app.schemas import (
-    AccountOverview,
-    AlertItem,
-    DecisionCreateRequest,
-    DecisionRecord,
-    ExplanationResponse,
-    GraphResponse,
-    HealthResponse,
-    IncidentItem,
-    IncidentSummaryRequest,
-    IncidentSummaryResponse,
-    PaginatedAlertsResponse,
-    PaginatedIncidentsResponse,
-    SummaryResponse,
-)
+from backend.app.schemas import (AccountOverview,AlertItem,DecisionCreateRequest,DecisionRecord,
+ExplanationResponse,GraphResponse,HealthResponse,IncidentItem,IncidentSummaryRequest,
+IncidentSummaryResponse,PaginatedAlertsResponse,PaginatedIncidentsResponse,SummaryResponse,)
 from backend.app.services.summary_service import generate_incident_evidence_summary
 
 router = APIRouter()
@@ -309,7 +297,7 @@ def get_alert(alert_id: str) -> AlertItem:
 def list_incidents(
     severity: Optional[str] = Query(None, description="Filter by Worst Severity: CRITICAL, HIGH, MEDIUM, LOW"),
     pattern: Optional[str] = Query(None, description="Filter by Primary Pattern"),
-    partition: Optional[str] = Query(None, description="Filter by partition: 'oos', 'val', 'test', 'train', or 'all'"),
+    partition: Optional[str] = Query("oos", description="Filter by partition: 'oos' (default, val/test alerts), 'train'/'training' (training only), or 'all'"),
     out_of_sample_only: Optional[bool] = Query(None, description="Show only incidents with at least one out-of-sample alert"),
     page: int = Query(1, ge=1, description="Page number (1-based)"),
     page_size: int = Query(50, ge=1, le=500, description="Page size (max 500)"),
@@ -319,18 +307,24 @@ def list_incidents(
 
     if out_of_sample_only is True:
         filtered = [inc for inc in filtered if inc.get("out_of_sample_alert_count", 0) > 0]
+    elif out_of_sample_only is False:
+        pass
     elif partition is not None:
         p_clean = partition.strip().lower()
-        if p_clean in ("oos", "out-of-sample", "out_of_sample"):
+        if p_clean in ("oos", "out-of-sample", "out_of_sample", "val_test"):
             filtered = [inc for inc in filtered if inc.get("out_of_sample_alert_count", 0) > 0]
+        elif p_clean in ("train", "training", "train_only", "training_only", "training only"):
+            filtered = [inc for inc in filtered if inc.get("out_of_sample_alert_count", 0) == 0]
         elif p_clean in ("val", "validation"):
             filtered = [inc for inc in filtered if "val" in inc.get("partitions", [])]
         elif p_clean in ("test",):
             filtered = [inc for inc in filtered if "test" in inc.get("partitions", [])]
-        elif p_clean in ("train", "training"):
-            filtered = [inc for inc in filtered if "train" in inc.get("partitions", [])]
-        elif p_clean in ("all",):
+        elif p_clean in ("all", "all incl. training", "all incl training"):
             pass
+        else:
+            filtered = [inc for inc in filtered if inc.get("out_of_sample_alert_count", 0) > 0]
+    else:
+        filtered = [inc for inc in filtered if inc.get("out_of_sample_alert_count", 0) > 0]
 
     if severity is not None:
         sev_upper = severity.strip().upper()
