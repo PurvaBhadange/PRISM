@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\purva\\OneDrive\\Desktop\\PROJECTS\\PRISM\\PRISM\\.archify\\architecture-prism-system-20261122-031330\\candidate.json",
+    "sha256": "312670b3a05e5d9c30b6f90dce880548b72eb833c553d31cbcd0ba864737f03b",
+    "bytes": 10006
+  },
+  "artifact": {
+    "path": "C:\\Users\\purva\\OneDrive\\Desktop\\PROJECTS\\PRISM\\PRISM\\.archify\\architecture-prism-system-20261122-031330\\prism-architecture.html",
+    "sha256": "8cefde8e97600cc0b4e1d6fa264dc7745c9841e49c422286aea62a7f8be57dee",
+    "bytes": 863144
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "fail"
+  },
+  "failedStage": "browser-check",
+  "diagnostics": [
+    {
+      "code": "viewer/evidence-path-conflict",
+      "severity": "error",
+      "message": "browser-check will not replace the existing unowned evidence path \"C:\\Users\\purva\\OneDrive\\Desktop\\PROJECTS\\PRISM\\PRISM\\.archify\\architecture-prism-system-20261122-031330\\prism-architecture.browser-check.json\".",
+      "subject": {
+        "artifact": "C:\\Users\\purva\\OneDrive\\Desktop\\PROJECTS\\PRISM\\PRISM\\.archify\\architecture-prism-system-20261122-031330\\prism-architecture.html",
+        "evidencePath": "C:\\Users\\purva\\OneDrive\\Desktop\\PROJECTS\\PRISM\\PRISM\\.archify\\architecture-prism-system-20261122-031330\\prism-architecture.browser-check.json"
+      },
+      "evidence": {
+        "reason": {
+          "code": "ownership-artifact-mismatch"
+        }
+      },
+      "supportedFixes": [
+        "move the conflicting file aside, or choose a separate --out-dir, then rerun browser-check"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\purva\\OneDrive\\Desktop\\PROJECTS\\PRISM\\PRISM\\.archify\\architecture-prism-system-20261122-031330\\prism-architecture.finalize.json",
+    "summaryReceipt": "C:\\Users\\purva\\OneDrive\\Desktop\\PROJECTS\\PRISM\\PRISM\\.archify\\architecture-prism-system-20261122-031330\\prism-architecture.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\purva\\OneDrive\\Desktop\\PROJECTS\\PRISM\\PRISM\\.archify\\architecture-prism-system-20261122-031330\\prism-architecture.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.2.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-11-21T21:45:06.929Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 2492,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  }
+}

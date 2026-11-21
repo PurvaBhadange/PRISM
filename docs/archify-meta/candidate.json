@@ -1,0 +1,392 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "PRISM Financial Crime Intelligence Platform Architecture",
+    "output": ".archify/architecture-prism-system-20261122-031330/prism-architecture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/local/PRISM.git",
+      "link_mode": "local-only",
+      "revision": "1e17696c566bfcdea25e9641f6c1d545142d9d7f"
+    }
+  },
+  "components": [
+    {
+      "id": "ui",
+      "type": "frontend",
+      "label": "Analyst Workstation UI",
+      "sublabel": "React 19 / Vite 8 / Tailwind 4",
+      "tag": "SPA :5173",
+      "pos": [40, 40],
+      "size": [170, 64],
+      "sources": [
+        {
+          "path": "frontend/src/App.jsx",
+          "line": 40,
+          "end_line": 65,
+          "label": "UI Router"
+        }
+      ]
+    },
+    {
+      "id": "mw",
+      "type": "security",
+      "label": "Security Middleware",
+      "sublabel": "CORS / Rate Limit / Headers",
+      "tag": "Sliding Window",
+      "pos": [320, 40],
+      "size": [170, 64],
+      "sources": [
+        {
+          "path": "backend/app/core/middleware.py",
+          "line": 29,
+          "end_line": 55,
+          "label": "SecurityHardeningMiddleware"
+        }
+      ]
+    },
+    {
+      "id": "auth",
+      "type": "security",
+      "label": "Authentication Authority",
+      "sublabel": "Argon2id & Session Store",
+      "tag": "CSRF + HttpOnly",
+      "pos": [620, 40],
+      "size": [170, 64],
+      "sources": [
+        {
+          "path": "backend/app/services/auth_service.py",
+          "line": 30,
+          "end_line": 65,
+          "label": "AuthService"
+        }
+      ]
+    },
+    {
+      "id": "authdb",
+      "type": "database",
+      "label": "Credentials Database",
+      "sublabel": "SQLite auth.db (WAL)",
+      "tag": "RBAC Store",
+      "pos": [930, 40],
+      "size": [170, 64],
+      "sources": [
+        {
+          "path": "backend/app/services/auth_service.py",
+          "line": 52,
+          "end_line": 78,
+          "label": "auth.db schema"
+        }
+      ]
+    },
+    {
+      "id": "assistant",
+      "type": "backend",
+      "label": "Investigation Assistant",
+      "sublabel": "Evidence Packs & SAR Drafter",
+      "tag": "Grounding Validator",
+      "pos": [40, 190],
+      "size": [170, 64],
+      "sources": [
+        {
+          "path": "backend/app/services/assistant_service.py",
+          "line": 49,
+          "end_line": 75,
+          "label": "AssistantService"
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "FastAPI REST Server",
+      "sublabel": "16 Protected Routes :8000",
+      "tag": "ASGI Engine",
+      "pos": [320, 190],
+      "size": [170, 64],
+      "sources": [
+        {
+          "path": "backend/app/main.py",
+          "line": 44,
+          "end_line": 86,
+          "label": "FastAPI App"
+        }
+      ]
+    },
+    {
+      "id": "audit",
+      "type": "security",
+      "label": "Decision Audit Service",
+      "sublabel": "HMAC-SHA256 Hash Chain",
+      "tag": "Tamper-Evident",
+      "pos": [620, 190],
+      "size": [170, 64],
+      "sources": [
+        {
+          "path": "backend/app/services/decision_service.py",
+          "line": 20,
+          "end_line": 50,
+          "label": "DecisionService"
+        }
+      ]
+    },
+    {
+      "id": "decisionsdb",
+      "type": "database",
+      "label": "Analyst Audit Log",
+      "sublabel": "SQLite decisions.db",
+      "tag": "Genesis Hash Linked",
+      "pos": [930, 190],
+      "size": [170, 64],
+      "sources": [
+        {
+          "path": "backend/app/services/decision_service.py",
+          "line": 34,
+          "end_line": 50,
+          "label": "decisions.db schema"
+        }
+      ]
+    },
+    {
+      "id": "pipelinedata",
+      "type": "database",
+      "label": "Pipeline Storage",
+      "sublabel": "Parquet & JSON Outputs",
+      "tag": "v2 Surveillance Data",
+      "pos": [40, 340],
+      "size": [170, 64],
+      "sources": [
+        {
+          "path": "backend/app/data_store.py",
+          "line": 30,
+          "end_line": 40,
+          "label": "Artifact Paths"
+        }
+      ]
+    },
+    {
+      "id": "datastore",
+      "type": "backend",
+      "label": "Surveillance DataStore",
+      "sublabel": "In-Memory Entity Index",
+      "tag": "Sub-ms Querying",
+      "pos": [320, 340],
+      "size": [170, 64],
+      "sources": [
+        {
+          "path": "backend/app/data_store.py",
+          "line": 26,
+          "end_line": 60,
+          "label": "PRISMDataStore"
+        }
+      ]
+    },
+    {
+      "id": "graph",
+      "type": "backend",
+      "label": "Graph Intelligence Engine",
+      "sublabel": "Ego Subgraphs & Cycles",
+      "tag": "NetworkX / FalkorDB",
+      "pos": [620, 340],
+      "size": [170, 64],
+      "sources": [
+        {
+          "path": "backend/app/services/graph_backend.py",
+          "line": 17,
+          "end_line": 50,
+          "label": "GraphBackend"
+        }
+      ]
+    },
+    {
+      "id": "xgb",
+      "type": "backend",
+      "label": "Operational ML Champion",
+      "sublabel": "30-Feature XGBoost Model",
+      "tag": "Seed 0 (F2=0.0094)",
+      "pos": [320, 490],
+      "size": [170, 64],
+      "sources": [
+        {
+          "path": "ml/models/xgboost_model.py",
+          "line": 17,
+          "end_line": 50,
+          "label": "XGBoost Classifier"
+        }
+      ]
+    },
+    {
+      "id": "gnn",
+      "type": "backend",
+      "label": "GNN Benchmark Models",
+      "sublabel": "DirectionalGraphSAGE / GAT",
+      "tag": "Inductive Embeddings",
+      "pos": [620, 490],
+      "size": [170, 64],
+      "sources": [
+        {
+          "path": "ml/models/gnn/models.py",
+          "line": 23,
+          "end_line": 50,
+          "label": "DirectionalGraphSAGE"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "Identity & Security Boundary",
+      "wraps": ["mw", "auth", "authdb"]
+    },
+    {
+      "kind": "region",
+      "label": "Tamper-Evident Audit Plane",
+      "wraps": ["audit", "decisionsdb"]
+    },
+    {
+      "kind": "region",
+      "label": "In-Memory Surveillance & Graph Plane",
+      "wraps": ["pipelinedata", "datastore", "graph"]
+    },
+    {
+      "kind": "region",
+      "label": "Machine Learning & Graph Neural Networks Tier",
+      "wraps": ["xgb", "gnn"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "conn-ui-mw",
+      "from": "ui",
+      "to": "mw",
+      "label": "HTTPS :8000",
+      "variant": "emphasis"
+    },
+    {
+      "id": "conn-mw-api",
+      "from": "mw",
+      "to": "api",
+      "label": "validated dispatch",
+      "variant": "default"
+    },
+    {
+      "id": "conn-mw-auth",
+      "from": "mw",
+      "to": "auth",
+      "label": "validate session",
+      "variant": "security"
+    },
+    {
+      "id": "conn-auth-db",
+      "from": "auth",
+      "to": "authdb",
+      "label": "user query",
+      "variant": "default"
+    },
+    {
+      "id": "conn-api-assistant",
+      "from": "api",
+      "to": "assistant",
+      "label": "SAR / explain",
+      "variant": "default"
+    },
+    {
+      "id": "conn-assistant-data",
+      "from": "assistant",
+      "to": "datastore",
+      "label": "evidence fetch",
+      "variant": "default",
+      "fromSide": "right",
+      "toSide": "top"
+    },
+    {
+      "id": "conn-api-audit",
+      "from": "api",
+      "to": "audit",
+      "label": "record action",
+      "variant": "security"
+    },
+    {
+      "id": "conn-audit-db",
+      "from": "audit",
+      "to": "decisionsdb",
+      "label": "HMAC chain write",
+      "variant": "default"
+    },
+    {
+      "id": "conn-api-data",
+      "from": "api",
+      "to": "datastore",
+      "label": "query alerts / incidents",
+      "variant": "default"
+    },
+    {
+      "id": "conn-data-storage",
+      "from": "pipelinedata",
+      "to": "datastore",
+      "label": "load startup parquet",
+      "variant": "dashed"
+    },
+    {
+      "id": "conn-data-graph",
+      "from": "datastore",
+      "to": "graph",
+      "label": "extract topology",
+      "variant": "default"
+    },
+    {
+      "id": "conn-data-xgb",
+      "from": "datastore",
+      "to": "xgb",
+      "label": "TreeSHAP explanation",
+      "variant": "default"
+    },
+    {
+      "id": "conn-xgb-gnn",
+      "from": "xgb",
+      "to": "gnn",
+      "label": "paired bootstrap test",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Analyst Workstation",
+      "items": [
+        "React 19 + Vite 8 SPA with Unslop design and role-based views (viewer, analyst, admin)",
+        "Interactive topology visualizer rendering bounded directed ego subgraphs",
+        "Grounded Investigation Assistant panel for evidence-grounded FinCEN SAR drafting"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Surveillance Core",
+      "items": [
+        "FastAPI asynchronous REST engine serving 16 hardened surveillance endpoints",
+        "PRISMDataStore in-memory index loaded at startup for sub-millisecond query latency",
+        "Pluggable GraphBackend supporting NetworkX in-memory and FalkorDB graph backends"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Security & Audit Governance",
+      "items": [
+        "Argon2id password hashing with Scrypt fallback and strict HTTP-only session cookies",
+        "HMAC-SHA256 dual cryptographic hash chaining across decisions and assistant audit logs",
+        "Mandatory legal non-guilt narrative safeguards prohibiting prejudicial terminology"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Dual ML & GNN Architecture",
+      "items": [
+        "Operational Champion: 30-feature XGBoost classifier with F2-calibrated optimal threshold (0.0094)",
+        "Experimental GNN Benchmark: Direction-preserving GraphSAGE and GAT models over dynamic transaction graphs",
+        "Pre-registered fusion decision rule with validation-selected weights and paired bootstrap 95% CIs"
+      ]
+    }
+  ]
+}

@@ -26,51 +26,23 @@
 
 ## 2. System Architecture
 
-```text
-                               ┌────────────────────────────────────────────────────────┐
-                               │       IBM AML Synthetic Transaction Stream             │
-                               │        (100,000 Transactions / 18 Days)                │
-                               └──────────────────────────┬─────────────────────────────┘
-                                                          │
-                               ┌──────────────────────────┴─────────────────────────────┐
-                               │   Chronological Splitter & Ingestion Pipeline          │
-                               │   Train: Days 1–7 | Val: 7.7–9.2 | Test: 9.2–18.7      │
-                               └──────────┬───────────────────────────────┬─────────────┘
-                                          │                               │
-                ┌─────────────────────────┴─────────────┐   ┌─────────────┴─────────────┐
-                │   Leak-Free Feature Extractor         │   │  NetworkX Directed Graph  │
-                │   (24 Deployment-Valid Features)      │   │  (118,911 Accounts)       │
-                └─────────────────────────┬─────────────┘   └─────────────┬─────────────┘
-                                          │                               │
-                               ┌──────────┴─────────────┐   ┌─────────────┴─────────────┐
-                               │  Operational XGBoost   │   │  5 Typology Detectors     │
-                               │  (Optimal F2 = 0.0094) │   │  (50 Alert Hard Cap)      │
-                               └──────────┬─────────────┘   └─────────────┬─────────────┘
-                                          │                               │
-                                          └───────────────┬───────────────┘
-                                                          ▼
-                               ┌────────────────────────────────────────────────────────┐
-                               │            3-Tier Surveillance Hierarchy               │
-                               │  Tier 1: Dual Corroboration (888 ML + 162 Promoted)    │
-                               │  Tier 2: ML Statistical Anomalies (Recall = ~95%)      │
-                               │  Tier 3: Uncorroborated Rule Detections (30 Alerts)    │
-                               └──────────────────────────┬─────────────────────────────┘
-                                                          │
-                               ┌──────────────────────────┴─────────────────────────────┐
-                               │       Incident Clustering Engine (Union-Find)          │
-                               │            25,683 Multi-Entity Cases                   │
-                               └──────────────────────────┬─────────────────────────────┘
-                                                          │
-                               ┌──────────────────────────┴─────────────────────────────┐
-                               │      FastAPI Serving Engine & SQLite Decision Store     │
-                               │  Sub-millisecond queries | SHA-256 Audit Trails        │
-                               └──────────────────────────┬─────────────────────────────┘
-                                                          │
-                               ┌──────────────────────────┴─────────────────────────────┐
-                               │       PRISM Surveillance Workstation (React 19)        │
-                               │  Dashboard | Alert Triage | Ego Graph | Case Audit     │
-                               └────────────────────────────────────────────────────────┘
-```
+[![PRISM System Architecture](docs/prism-architecture.png)](https://purvabhadange.github.io/PRISM/)
+
+> 🌐 **Interactive System Architecture**: Explore the live interactive architecture diagram with dark/light themes, signal-flow motion tracing, and component source code links at:  
+> 👉 [**https://purvabhadange.github.io/PRISM/**](https://purvabhadange.github.io/PRISM/)
+
+### Subsystem Breakdown & Architecture Topology
+
+| Subsystem Layer | Core Component | Key Technologies | Architectural Role & Responsibilities |
+| :--- | :--- | :--- | :--- |
+| **Presentation Tier** | **Analyst Workstation UI** | React 19, Vite 8, Tailwind CSS v4 | Responsive surveillance workstation with role-based views (Viewer, Analyst, Admin), interactive SVG ego-graph topologies, and real-time triage queues. |
+| **Security Perimeter** | **Hardening Middleware & AuthService** | Argon2id, Scrypt, Strict Cookies, CSRF | In-memory sliding-window rate limiting, HTTP-only SameSite=Strict cookies, cryptographic password hashing, and brute-force lockout safeguards. |
+| **Application Core** | **FastAPI Asynchronous Gateway** | FastAPI, Starlette, Uvicorn (Port 8000) | 16 high-performance REST routes handling surveillance queries, evidence pack compilation, and audit trail verification. |
+| **Audit & Governance** | **Decision Audit Service** | SQLite (decisions.db), HMAC-SHA256 | Immutable cryptographic hash chaining across case management actions and AI assistant logs with genesis hash verification. |
+| **Surveillance Store** | **In-Memory PRISMDataStore** | Pandas, NumPy, Parquet, NetworkX | Pre-indexes 100k transactions and 118k accounts at startup for sub-millisecond query latency and rapid multi-hop ego-graph extraction. |
+| **ML & AI Analytics** | **XGBoost Champion & GNN Benchmark** | XGBoost, PyTorch Geometric, TreeSHAP | F2-calibrated operational edge classifier (optimal threshold 0.0094) benchmarked against DirectionalGraphSAGE and DirectionalGAT. |
+| **Grounded Assistant** | **Investigation Assistant** | Python, Deterministic Natural Language Templates | Evidence-grounded FinCEN SAR narrative drafting with programmatic non-guilt compliance safeguards. |
+
 
 ---
 
@@ -157,7 +129,8 @@ python scripts/smoke_demo.py
 
 ### Step 1: Install Dependencies & Unpack Demonstration Bundle
 ```powershell
-# Clone or navigate to PRISM root
+# Clone repository
+git clone https://github.com/PurvaBhadange/PRISM.git
 cd PRISM
 
 # Install Python requirements (using pinned dependencies)
