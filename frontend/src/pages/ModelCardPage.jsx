@@ -21,7 +21,7 @@ export default function ModelCardPage() {
   if (loading) return <div className="py-20 text-center text-xs text-slate-400 font-mono">Loading model governance card...</div>;
   if (error || !modelCard) return <div className="p-6 bg-red-50 text-red-700 text-xs font-mono">{error || 'Model card not available'}</div>;
 
-  const { operational_model = {}, governance_limits = {} } = modelCard;
+  const { operational_model = {}, governance_limits = {}, experimental_models = null } = modelCard;
   const valMetrics = operational_model.validation_metrics || {};
   const testMetrics = operational_model.test_metrics || {};
   const prevSplits = operational_model.fraud_prevalence_by_split || {};
@@ -143,6 +143,98 @@ export default function ModelCardPage() {
           </div>
         </div>
       </div>
+
+      {/* Experimental GNN Research Comparison Table */}
+      {experimental_models && (
+        <div className="bg-white border border-slate-200 rounded-md p-5 space-y-4">
+          <div className="border-b border-slate-100 pb-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900">Experimental GNN Research Models</h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Evaluation of graph neural architectures across random seeds (0, 1, 2) against the operational XGBoost baseline.
+              </p>
+            </div>
+            <span className="inline-flex items-center px-2.5 py-1 rounded text-2xs font-bold uppercase tracking-wide bg-amber-100 text-amber-800 border border-amber-300">
+              EXPERIMENTAL RESEARCH — NOT IN PRODUCTION
+            </span>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 text-slate-700 font-semibold border-b border-slate-200">
+                <tr>
+                  <th className="py-2.5 px-3">Model / Architecture</th>
+                  <th className="py-2.5 px-3">Test AUPRC (mean ± std)</th>
+                  <th className="py-2.5 px-3">Test ROC-AUC (mean ± std)</th>
+                  <th className="py-2.5 px-3">Latency (ms/edge)</th>
+                  <th className="py-2.5 px-3">Deployment Decision</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 font-mono text-2xs text-slate-800">
+                {/* Operational Baseline Row */}
+                <tr className="bg-blue-50/40">
+                  <td className="py-2.5 px-3 font-semibold text-slate-900 font-sans">
+                    {experimental_models.operational_baseline?.model || 'Operational XGBoost'}
+                    <span className="ml-2 text-2xs font-normal text-blue-700 font-mono">[Current Production]</span>
+                  </td>
+                  <td className="py-2.5 px-3 font-bold text-blue-900">
+                    {experimental_models.operational_baseline?.test_auprc?.toFixed(4)}
+                  </td>
+                  <td className="py-2.5 px-3">
+                    {testMetrics.roc_auc ? testMetrics.roc_auc.toFixed(4) : '0.7973'}
+                  </td>
+                  <td className="py-2.5 px-3">
+                    &lt;0.001
+                  </td>
+                  <td className="py-2.5 px-3 font-sans font-semibold text-emerald-700">
+                    OPERATIONAL (Retained)
+                  </td>
+                </tr>
+                {/* Evaluated GNN Models */}
+                {Object.entries(experimental_models.models || {}).map(([key, m]) => {
+                  const auMean = m.aggregated_metrics?.test?.auprc?.mean ?? m.mean_test_auprc;
+                  const auStd = m.aggregated_metrics?.test?.auprc?.std ?? m.std_test_auprc;
+                  const rocMean = m.aggregated_metrics?.test?.roc_auc?.mean ?? m.mean_test_roc_auc;
+                  const rocStd = m.aggregated_metrics?.test?.roc_auc?.std ?? m.std_test_roc_auc;
+                  const lat = m.latency_benchmark_batch_1024?.per_edge_ms ?? m.latency_ms_per_edge;
+                  const dec = m.decision || 'REJECTED - operational pipeline remains XGBoost';
+
+                  return (
+                    <tr key={key} className="hover:bg-slate-50">
+                      <td className="py-2.5 px-3 font-sans font-medium text-slate-900">
+                        {m.architecture || key}
+                      </td>
+                      <td className="py-2.5 px-3">
+                        {auMean !== undefined ? `${auMean.toFixed(4)} ± ${auStd?.toFixed(4) || '0.0000'}` : '—'}
+                      </td>
+                      <td className="py-2.5 px-3">
+                        {rocMean !== undefined ? `${rocMean.toFixed(4)} ± ${rocStd?.toFixed(4) || '0.0000'}` : '—'}
+                      </td>
+                      <td className="py-2.5 px-3">
+                        {lat !== undefined ? lat.toFixed(4) : '—'}
+                      </td>
+                      <td className="py-2.5 px-3 font-sans font-semibold text-rose-700">
+                        {dec}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {experimental_models.final_decision && (
+            <div className="p-3 bg-amber-50/70 border border-amber-200 rounded text-xs text-amber-900 space-y-1">
+              <div className="font-semibold text-amber-950">Governance Board Determination</div>
+              <div>
+                {typeof experimental_models.final_decision === 'string'
+                  ? `Governance determination: ${experimental_models.final_decision}. Operational pipeline strictly frozen to XGBoost baseline.`
+                  : experimental_models.final_decision.rationale}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Explicit System Limitations Table */}
       <div className="bg-white border border-slate-200 rounded-md p-5 space-y-4">

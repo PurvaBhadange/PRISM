@@ -5,7 +5,9 @@ Implements all surveillance, alert intelligence, incident investigation, and aud
 
 from __future__ import annotations
 
+import json
 import math
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
@@ -536,6 +538,17 @@ def get_model_card(user: dict = Depends(require_read_role("viewer"))) -> Dict[st
         "test": {"fraud_prevalence": 0.1027, "fraud_count": 1540, "total_records": 15000},
     }
 
+    comparison_path = store.model_card_path.parent / "gnn_comparison.json"
+    if not comparison_path.exists():
+        comparison_path = Path("data/models/gnn_comparison.json")
+    experimental_models = None
+    if comparison_path.exists():
+        try:
+            with open(comparison_path, "r", encoding="utf-8") as f:
+                experimental_models = json.load(f)
+        except Exception:
+            pass
+
     return {
         "model_card": store.model_card,
         "operational_model": {
@@ -546,6 +559,7 @@ def get_model_card(user: dict = Depends(require_read_role("viewer"))) -> Dict[st
             "test_metrics": test_metrics,
             "fraud_prevalence_by_split": split_prevalences,
         },
+        "experimental_models": experimental_models,
         "governance_limits": {
             "synthetic_benchmark": "Synthetic benchmark with artificially enriched fraud prevalence (50x uplift over IBM AML HI-Small source: original benchmark prevalence 0.103% enriched to 5.177%).",
             "base_rate_shift": "Laboratory prevalence is 5.177% overall (~50x inflation over 0.1% real-world bank streams).",

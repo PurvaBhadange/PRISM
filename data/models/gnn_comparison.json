@@ -1,0 +1,526 @@
+{
+  "status": "completed",
+  "timestamp": "2026-11-21T05:38:07Z",
+  "operational_baseline": {
+    "model": "XGBoost_NoType_Seed_0",
+    "test_auprc": 0.3534,
+    "source": "data/models/prism_best_model.pkl"
+  },
+  "models": {
+    "DirectionalGraphSAGE": {
+      "architecture": "DirectionalGraphSAGE (Bidirectional SAGEConv, 2 layers, 64 hidden)",
+      "aggregated_metrics": {
+        "validation": {
+          "auprc": {
+            "mean": 0.2725,
+            "std": 0.0724,
+            "values": [
+              0.1734,
+              0.3001,
+              0.3441
+            ]
+          },
+          "roc_auc": {
+            "mean": 0.786,
+            "std": 0.0573,
+            "values": [
+              0.7049,
+              0.8246,
+              0.8284
+            ]
+          },
+          "precision": {
+            "mean": 0.1133,
+            "std": 0.0129,
+            "values": [
+              0.0951,
+              0.1216,
+              0.1231
+            ]
+          },
+          "recall": {
+            "mean": 0.6996,
+            "std": 0.1228,
+            "values": [
+              0.5261,
+              0.7926,
+              0.7802
+            ]
+          },
+          "f2": {
+            "mean": 0.3433,
+            "std": 0.0476,
+            "values": [
+              0.276,
+              0.3767,
+              0.3773
+            ]
+          }
+        },
+        "test": {
+          "auprc": {
+            "mean": 0.3905,
+            "std": 0.0669,
+            "values": [
+              0.2983,
+              0.4551,
+              0.418
+            ]
+          },
+          "roc_auc": {
+            "mean": 0.8225,
+            "std": 0.0366,
+            "values": [
+              0.7736,
+              0.8617,
+              0.8323
+            ]
+          },
+          "precision": {
+            "mean": 0.2206,
+            "std": 0.0028,
+            "values": [
+              0.2244,
+              0.2197,
+              0.2176
+            ]
+          },
+          "recall": {
+            "mean": 0.7887,
+            "std": 0.1257,
+            "values": [
+              0.6119,
+              0.8928,
+              0.8613
+            ]
+          },
+          "f2": {
+            "mean": 0.5165,
+            "std": 0.0439,
+            "values": [
+              0.4548,
+              0.5536,
+              0.5411
+            ]
+          }
+        },
+        "seeds": [
+          0,
+          1,
+          2
+        ]
+      },
+      "runs": [
+        {
+          "seed": 0,
+          "best_epoch": 2,
+          "training_time": 11.41,
+          "val_metrics": {
+            "model_name": "DirectionalGraphSAGE_val_s0",
+            "threshold": 0.4823,
+            "precision": 0.0951,
+            "recall": 0.5261,
+            "f1": 0.1611,
+            "f2": 0.276,
+            "auprc": 0.1734,
+            "roc_auc": 0.7049,
+            "true_positives": 383,
+            "false_positives": 3644,
+            "true_negatives": 10186,
+            "false_negatives": 345,
+            "total_samples": 14558,
+            "fraud_prevalence": 0.05
+          },
+          "test_metrics": {
+            "model_name": "DirectionalGraphSAGE_test_s0",
+            "threshold": 0.4823,
+            "precision": 0.2244,
+            "recall": 0.6119,
+            "f1": 0.3284,
+            "f2": 0.4548,
+            "auprc": 0.2983,
+            "roc_auc": 0.7736,
+            "true_positives": 913,
+            "false_positives": 3156,
+            "true_negatives": 10012,
+            "false_negatives": 579,
+            "total_samples": 14660,
+            "fraud_prevalence": 0.1018
+          },
+          "artifact_file": "gnn_ext_directionalgraphsage_seed0.pt"
+        },
+        {
+          "seed": 1,
+          "best_epoch": 100,
+          "training_time": 69.34,
+          "val_metrics": {
+            "model_name": "DirectionalGraphSAGE_val_s1",
+            "threshold": 0.4239,
+            "precision": 0.1216,
+            "recall": 0.7926,
+            "f1": 0.2108,
+            "f2": 0.3767,
+            "auprc": 0.3001,
+            "roc_auc": 0.8246,
+            "true_positives": 577,
+            "false_positives": 4169,
+            "true_negatives": 9661,
+            "false_negatives": 151,
+            "total_samples": 14558,
+            "fraud_prevalence": 0.05
+          },
+          "test_metrics": {
+            "model_name": "DirectionalGraphSAGE_test_s1",
+            "threshold": 0.4239,
+            "precision": 0.2197,
+            "recall": 0.8928,
+            "f1": 0.3527,
+            "f2": 0.5536,
+            "auprc": 0.4551,
+            "roc_auc": 0.8617,
+            "true_positives": 1332,
+            "false_positives": 4730,
+            "true_negatives": 8438,
+            "false_negatives": 160,
+            "total_samples": 14660,
+            "fraud_prevalence": 0.1018
+          },
+          "artifact_file": "gnn_ext_directionalgraphsage_seed1.pt"
+        },
+        {
+          "seed": 2,
+          "best_epoch": 100,
+          "training_time": 1737.13,
+          "val_metrics": {
+            "model_name": "DirectionalGraphSAGE_val_s2",
+            "threshold": 0.2674,
+            "precision": 0.1231,
+            "recall": 0.7802,
+            "f1": 0.2126,
+            "f2": 0.3773,
+            "auprc": 0.3441,
+            "roc_auc": 0.8284,
+            "true_positives": 568,
+            "false_positives": 4047,
+            "true_negatives": 9783,
+            "false_negatives": 160,
+            "total_samples": 14558,
+            "fraud_prevalence": 0.05
+          },
+          "test_metrics": {
+            "model_name": "DirectionalGraphSAGE_test_s2",
+            "threshold": 0.2674,
+            "precision": 0.2176,
+            "recall": 0.8613,
+            "f1": 0.3474,
+            "f2": 0.5411,
+            "auprc": 0.418,
+            "roc_auc": 0.8323,
+            "true_positives": 1285,
+            "false_positives": 4620,
+            "true_negatives": 8548,
+            "false_negatives": 207,
+            "total_samples": 14660,
+            "fraud_prevalence": 0.1018
+          },
+          "artifact_file": "gnn_ext_directionalgraphsage_seed2.pt"
+        }
+      ]
+    },
+    "DirectionalGAT": {
+      "architecture": "DirectionalGAT (GATv2Conv, 4 heads, 2 layers, 64 hidden)",
+      "aggregated_metrics": {
+        "validation": {
+          "auprc": {
+            "mean": 0.1277,
+            "std": 0.0098,
+            "values": [
+              0.1353,
+              0.1139,
+              0.1338
+            ]
+          },
+          "roc_auc": {
+            "mean": 0.7128,
+            "std": 0.0041,
+            "values": [
+              0.7163,
+              0.7151,
+              0.707
+            ]
+          },
+          "precision": {
+            "mean": 0.0881,
+            "std": 0.0089,
+            "values": [
+              0.0809,
+              0.0827,
+              0.1006
+            ]
+          },
+          "recall": {
+            "mean": 0.728,
+            "std": 0.1024,
+            "values": [
+              0.7885,
+              0.8118,
+              0.5838
+            ]
+          },
+          "f2": {
+            "mean": 0.2927,
+            "std": 0.0045,
+            "values": [
+              0.2867,
+              0.2937,
+              0.2977
+            ]
+          }
+        },
+        "test": {
+          "auprc": {
+            "mean": 0.191,
+            "std": 0.0134,
+            "values": [
+              0.19,
+              0.1752,
+              0.2079
+            ]
+          },
+          "roc_auc": {
+            "mean": 0.7438,
+            "std": 0.0178,
+            "values": [
+              0.7288,
+              0.7338,
+              0.7689
+            ]
+          },
+          "precision": {
+            "mean": 0.1743,
+            "std": 0.0164,
+            "values": [
+              0.1615,
+              0.1639,
+              0.1974
+            ]
+          },
+          "recall": {
+            "mean": 0.8872,
+            "std": 0.0494,
+            "values": [
+              0.9155,
+              0.9283,
+              0.8177
+            ]
+          },
+          "f2": {
+            "mean": 0.4853,
+            "std": 0.0122,
+            "values": [
+              0.4735,
+              0.4803,
+              0.5022
+            ]
+          }
+        },
+        "seeds": [
+          0,
+          1,
+          2
+        ]
+      },
+      "runs": [
+        {
+          "seed": 0,
+          "best_epoch": 9,
+          "training_time": 31.47,
+          "val_metrics": {
+            "model_name": "DirectionalGAT_val_s0",
+            "threshold": 0.4129,
+            "precision": 0.0809,
+            "recall": 0.7885,
+            "f1": 0.1467,
+            "f2": 0.2867,
+            "auprc": 0.1353,
+            "roc_auc": 0.7163,
+            "true_positives": 574,
+            "false_positives": 6524,
+            "true_negatives": 7306,
+            "false_negatives": 154,
+            "total_samples": 14558,
+            "fraud_prevalence": 0.05
+          },
+          "test_metrics": {
+            "model_name": "DirectionalGAT_test_s0",
+            "threshold": 0.4129,
+            "precision": 0.1615,
+            "recall": 0.9155,
+            "f1": 0.2746,
+            "f2": 0.4735,
+            "auprc": 0.19,
+            "roc_auc": 0.7288,
+            "true_positives": 1366,
+            "false_positives": 7091,
+            "true_negatives": 6077,
+            "false_negatives": 126,
+            "total_samples": 14660,
+            "fraud_prevalence": 0.1018
+          },
+          "artifact_file": "gnn_ext_directionalgat_seed0.pt"
+        },
+        {
+          "seed": 1,
+          "best_epoch": 6,
+          "training_time": 29.13,
+          "val_metrics": {
+            "model_name": "DirectionalGAT_val_s1",
+            "threshold": 0.4736,
+            "precision": 0.0827,
+            "recall": 0.8118,
+            "f1": 0.1501,
+            "f2": 0.2937,
+            "auprc": 0.1139,
+            "roc_auc": 0.7151,
+            "true_positives": 591,
+            "false_positives": 6557,
+            "true_negatives": 7273,
+            "false_negatives": 137,
+            "total_samples": 14558,
+            "fraud_prevalence": 0.05
+          },
+          "test_metrics": {
+            "model_name": "DirectionalGAT_test_s1",
+            "threshold": 0.4736,
+            "precision": 0.1639,
+            "recall": 0.9283,
+            "f1": 0.2786,
+            "f2": 0.4803,
+            "auprc": 0.1752,
+            "roc_auc": 0.7338,
+            "true_positives": 1385,
+            "false_positives": 7064,
+            "true_negatives": 6104,
+            "false_negatives": 107,
+            "total_samples": 14660,
+            "fraud_prevalence": 0.1018
+          },
+          "artifact_file": "gnn_ext_directionalgat_seed1.pt"
+        },
+        {
+          "seed": 2,
+          "best_epoch": 6,
+          "training_time": 24.48,
+          "val_metrics": {
+            "model_name": "DirectionalGAT_val_s2",
+            "threshold": 0.4715,
+            "precision": 0.1006,
+            "recall": 0.5838,
+            "f1": 0.1716,
+            "f2": 0.2977,
+            "auprc": 0.1338,
+            "roc_auc": 0.707,
+            "true_positives": 425,
+            "false_positives": 3801,
+            "true_negatives": 10029,
+            "false_negatives": 303,
+            "total_samples": 14558,
+            "fraud_prevalence": 0.05
+          },
+          "test_metrics": {
+            "model_name": "DirectionalGAT_test_s2",
+            "threshold": 0.4715,
+            "precision": 0.1974,
+            "recall": 0.8177,
+            "f1": 0.3181,
+            "f2": 0.5022,
+            "auprc": 0.2079,
+            "roc_auc": 0.7689,
+            "true_positives": 1220,
+            "false_positives": 4959,
+            "true_negatives": 8209,
+            "false_negatives": 272,
+            "total_samples": 14660,
+            "fraud_prevalence": 0.1018
+          },
+          "artifact_file": "gnn_ext_directionalgat_seed2.pt"
+        }
+      ]
+    }
+  },
+  "best_gnn_candidate": {
+    "architecture": "DirectionalGraphSAGE",
+    "seed": 2,
+    "val_auprc": 0.3441,
+    "test_auprc": 0.418,
+    "artifact_file": "gnn_ext_directionalgraphsage_seed2.pt"
+  },
+  "paired_bootstrap": {
+    "mean_diff": 0.0648,
+    "ci_95": [
+      0.0436,
+      0.0871
+    ],
+    "n_resamples": 1000,
+    "ci_strictly_positive": true
+  },
+  "fusion_evaluation": {
+    "best_blend_weight_gnn": 0.9,
+    "grid_search": {
+      "0.0": 0.3306,
+      "0.1": 0.3353,
+      "0.2": 0.3356,
+      "0.3": 0.3369,
+      "0.4": 0.3384,
+      "0.5": 0.3406,
+      "0.6": 0.3438,
+      "0.7": 0.3472,
+      "0.8": 0.3526,
+      "0.9": 0.3575,
+      "1.0": 0.3441
+    },
+    "xgb_val_base_auprc": 0.3306,
+    "fusion_val_auprc": 0.3575,
+    "val_auprc_gain": 0.0269,
+    "optimal_threshold": 0.6879,
+    "val_metrics": {
+      "model_name": "Fusion_Val",
+      "threshold": 0.6879,
+      "precision": 0.1245,
+      "recall": 0.7775,
+      "f1": 0.2146,
+      "f2": 0.3794,
+      "auprc": 0.3575,
+      "roc_auc": 0.8324,
+      "true_positives": 566,
+      "false_positives": 3981,
+      "true_negatives": 9849,
+      "false_negatives": 162,
+      "total_samples": 14558,
+      "fraud_prevalence": 0.05
+    },
+    "test_metrics": {
+      "model_name": "Fusion_Test",
+      "threshold": 0.6879,
+      "precision": 0.2318,
+      "recall": 0.7078,
+      "f1": 0.3492,
+      "f2": 0.5017,
+      "auprc": 0.439,
+      "roc_auc": 0.8365,
+      "true_positives": 1056,
+      "false_positives": 3500,
+      "true_negatives": 9668,
+      "false_negatives": 436,
+      "total_samples": 14660,
+      "fraud_prevalence": 0.1018
+    },
+    "bootstrap_95_ci": [
+      0.0436,
+      0.0871
+    ],
+    "recommend_adoption": true,
+    "decision": "recommend fusion"
+  },
+  "final_decision": "recommend fusion"
+}
