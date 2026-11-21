@@ -228,7 +228,7 @@ Run-Step "7. End-to-End Platform Smoke Test (smoke_demo.py)" 240 {
     $isAlive = $false
     try {
         $h = Invoke-RestMethod -Uri "http://127.0.0.1:$backendPort/health" -TimeoutSec 2 -ErrorAction Stop
-        if ($h.status -eq "healthy") { $isAlive = $true }
+        if ($h.status -in @("ok", "healthy")) { $isAlive = $true }
     } catch {
         $isAlive = $false
     }
@@ -249,7 +249,7 @@ Run-Step "7. End-to-End Platform Smoke Test (smoke_demo.py)" 240 {
         while ($swHealth.Elapsed.TotalSeconds -lt 60) {
             try {
                 $res = Invoke-RestMethod -Uri "http://127.0.0.1:$backendPort/health" -TimeoutSec 1 -ErrorAction Stop
-                if ($res.status -eq "healthy") {
+                if ($res.status -in @("ok", "healthy")) {
                     $healthy = $true
                     Log-Output "Detached background backend started and healthy in $([math]::Round($swHealth.Elapsed.TotalSeconds, 2))s."
                     break

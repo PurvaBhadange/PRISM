@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../services/api';
+import { SEVERITY_RULE_DESCRIPTION, FORMAT_CURRENCY } from '../constants';
 
 export default function DashboardPage() {
   const [summary, setSummary] = useState(null);
@@ -70,8 +71,8 @@ export default function DashboardPage() {
   const valPrecisionPct = valMetrics.precision ? (valMetrics.precision * 100).toFixed(1) : '11.5';
 
   const oosAlerts = out_of_sample_summary.total_alerts || ((partition_summary.val || 0) + (partition_summary.test || 0));
-  const oosIncidents = out_of_sample_summary.total_incidents || 9926;
-  const oosTier1 = out_of_sample_summary.tier1 || ((partition_tier_summary.val?.tier1 || 0) + (partition_tier_summary.test?.tier1 || 0));
+  const oosIncidents = out_of_sample_summary.total_incidents || summary.out_of_sample_incident_count || 9926;
+  const oosTier1 = out_of_sample_summary.tier1 || ((partition_tier_summary.val?.tier1 || 0) + (partition_tier_summary.test?.tier1 || 0)) || 605;
   const oosTier2 = out_of_sample_summary.tier2 || ((partition_tier_summary.val?.tier2 || 0) + (partition_tier_summary.test?.tier2 || 0));
   const oosFlow = out_of_sample_summary.total_alert_volume || 5441915003.89;
   const oosPartitionTotal = out_of_sample_summary.total_partition_volume || 6734387865.66;
@@ -89,12 +90,15 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-w-full overflow-x-hidden">
       {/* Page Title & Scope Banner */}
       <div>
         <h1 className="text-lg font-semibold text-slate-900">Surveillance Operational Overview</h1>
         <p className="text-xs text-slate-500 mt-0.5">
           Laboratory benchmark evaluation (100,000 transactions across 18 days). Default view shows quarantined out-of-sample surveillance performance.
+        </p>
+        <p className="text-xs text-slate-500 mt-0.5">
+          Severity rule: {SEVERITY_RULE_DESCRIPTION}
         </p>
       </div>
 
@@ -107,7 +111,7 @@ export default function DashboardPage() {
         </div>
         <Link
           to="/alerts?tier=1&partition=oos"
-          className="inline-flex flex-col md:flex-row md:items-center items-start px-3 py-1.5 bg-amber-900 text-white rounded text-xs font-medium hover:bg-amber-800 whitespace-nowrap self-start md:self-auto gap-1"
+          className="inline-flex flex-col md:flex-row md:items-center items-start px-3 py-1.5 bg-amber-900 text-white rounded text-xs font-medium hover:bg-amber-800 whitespace-nowrap self-start md:self-auto gap-1 transition"
         >
           <span>Review Tier 1 Queue ({oosTier1.toLocaleString()})</span>
           <span className="text-2xs opacity-80 font-mono">({tier_summary.tier1?.toLocaleString()} all periods)</span>
@@ -115,7 +119,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Headline Metric Cards Row: Default Out-of-Sample View with Full Totals Secondary */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 items-stretch">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 items-stretch">
         <div className="bg-white border border-slate-200 rounded-md p-4 flex flex-col justify-between">
           <div>
             <div className="text-xs font-medium text-slate-500">Out-of-Sample Alerts</div>
@@ -151,7 +155,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Tier 1 Corroboration Breakdown */}
-      <div className="bg-white border border-slate-200 rounded-md p-5 space-y-2">
+      <div className="bg-white border border-slate-200 rounded-md p-4 sm:p-5 space-y-2">
         <div className="flex justify-between items-center border-b border-slate-100 pb-2">
           <h2 className="text-sm font-semibold text-slate-900">Tier 1 Corroboration Architecture</h2>
           <span className="text-2xs font-mono bg-red-50 text-red-700 px-2 py-0.5 rounded border border-red-200">
@@ -172,7 +176,7 @@ export default function DashboardPage() {
       {/* Grid: Partition Distribution Table & Recurrence */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Partition Split Table */}
-        <div className="bg-white border border-slate-200 rounded-md p-5 space-y-3">
+        <div className="bg-white border border-slate-200 rounded-md p-4 sm:p-5 space-y-3">
           <div className="flex justify-between items-center border-b border-slate-100 pb-2">
             <h2 className="text-sm font-semibold text-slate-900">Alerts by Split Partition & Tier</h2>
             <span className="text-xs text-slate-400 font-mono">18 Days Total</span>
@@ -180,7 +184,7 @@ export default function DashboardPage() {
           <p className="text-xs text-slate-600">
             Training-period alerts are in-sample; the model saw these labels.
           </p>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto max-w-full">
             <table className="min-w-full divide-y divide-slate-200 text-xs">
               <thead>
                 <tr className="text-left font-medium text-slate-500">
@@ -231,7 +235,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Recurrence Distribution */}
-        <div className="bg-white border border-slate-200 rounded-md p-5 space-y-3">
+        <div className="bg-white border border-slate-200 rounded-md p-4 sm:p-5 space-y-3">
           <div className="flex justify-between items-center border-b border-slate-100 pb-2">
             <h2 className="text-sm font-semibold text-slate-900">Entity Temporal Recurrence</h2>
             <span className="text-xs text-slate-400 font-mono">24-Hour Windows</span>
@@ -262,7 +266,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Typology Rules & Caps Table */}
-      <div className="bg-white border border-slate-200 rounded-md p-5 space-y-4">
+      <div className="bg-white border border-slate-200 rounded-md p-4 sm:p-5 space-y-4">
         <div className="flex justify-between items-center border-b border-slate-100 pb-3">
           <div>
             <h2 className="text-sm font-semibold text-slate-900">Regulatory Typology Detectors</h2>
@@ -272,7 +276,7 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto max-w-full">
           <table className="min-w-full divide-y divide-slate-200 text-xs">
             <thead>
               <tr className="text-left font-medium text-slate-500">

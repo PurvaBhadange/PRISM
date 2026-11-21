@@ -11,6 +11,27 @@ export default function GraphViewPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const fgRef = useRef();
+  const containerRef = useRef();
+  const [dimensions, setDimensions] = useState({ width: 800, height: 600 });
+
+  useEffect(() => {
+    if (!containerRef.current) return;
+    const updateDimensions = () => {
+      if (containerRef.current) {
+        const clientWidth = containerRef.current.clientWidth;
+        if (clientWidth > 0) {
+          setDimensions({
+            width: clientWidth,
+            height: Math.min(620, Math.max(450, window.innerHeight - 260)),
+          });
+        }
+      }
+    };
+    updateDimensions();
+    const observer = new ResizeObserver(updateDimensions);
+    observer.observe(containerRef.current);
+    return () => observer.disconnect();
+  }, []);
 
   const fetchGraph = async () => {
     setLoading(true);
@@ -30,6 +51,12 @@ export default function GraphViewPage() {
         })),
       };
       setGraphData(formatted);
+      // Center graph after rendering
+      setTimeout(() => {
+        if (fgRef.current) {
+          fgRef.current.zoomToFit(400, 20);
+        }
+      }, 500);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -42,15 +69,15 @@ export default function GraphViewPage() {
   }, [id, hops, maxNodes]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 max-w-full overflow-x-hidden">
       {/* Breadcrumb & Navigation */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex items-center space-x-2 text-xs text-slate-500">
           <Link to={`/accounts/${id}`} className="hover:underline text-slate-700">
             Account Profile
           </Link>
           <span>/</span>
-          <span className="font-mono text-slate-900 font-medium">Ego Graph ({id})</span>
+          <span className="font-mono text-slate-900 font-medium break-all">Ego Graph ({id})</span>
         </div>
 
         {/* Controls */}
@@ -83,7 +110,11 @@ export default function GraphViewPage() {
       </div>
 
       {/* Canvas Card */}
-      <div className="bg-white border border-slate-200 rounded-md overflow-hidden relative" style={{ height: '620px' }}>
+      <div
+        ref={containerRef}
+        className="bg-white border border-slate-200 rounded-md overflow-hidden relative w-full"
+        style={{ height: `${dimensions.height}px` }}
+      >
         {loading && (
           <div className="absolute inset-0 bg-white/70 z-10 flex items-center justify-center text-xs font-mono text-slate-500">
             Rendering directed ego neighborhood...
@@ -98,8 +129,8 @@ export default function GraphViewPage() {
           <ForceGraph2D
             ref={fgRef}
             graphData={graphData}
-            width={1100}
-            height={620}
+            width={dimensions.width}
+            height={dimensions.height}
             nodeLabel={(n) => `${n.id} (In: ${n.in_degree}, Out: ${n.out_degree}, Vol: $${n.total_volume.toLocaleString()})`}
             nodeColor={(n) => (n.is_target ? '#0f172a' : n.is_flagged ? '#b91c1c' : '#94a3b8')}
             linkColor={(l) => (l.is_flagged ? '#ef4444' : '#cbd5e1')}

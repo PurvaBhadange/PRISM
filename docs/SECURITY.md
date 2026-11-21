@@ -69,23 +69,25 @@ Security controls are layered across the entire transaction processing and analy
 ## 5. Automated Vulnerability Audits
 
 ### 5.1 Python Backend Dependencies (`pip-audit`)
-An automated vulnerability scan of the Python environment was performed using `pip-audit`:
+An automated vulnerability scan of the Python environment was performed on **2026-11-21** using `pip-audit`:
 ```text
 $ python -m pip_audit
 No known vulnerabilities found
 ```
-- **Audited Packages:** All packages in `requirements.txt` and `requirements-full.txt` (FastAPI, Uvicorn, Pydantic, Pandas, PyArrow, NetworkX, Argon2-cffi, Scikit-Learn, PyTorch, PyG, XGBoost).
-- **Vulnerabilities Identified:** **0**
+- **Execution Date:** 2026-11-21
+- **Audited Packages:** All packages in `requirements.txt` and `requirements-full.txt` (FastAPI, Uvicorn, Pydantic, Pandas, PyArrow, NetworkX, Argon2-cffi, Scikit-Learn, PyTorch, PyG, XGBoost; 74 total).
+- **Vulnerabilities Identified:** **0** (Finding count: 0)
 - **Action Required:** None.
 
 ### 5.2 Frontend JavaScript Dependencies (`npm audit`)
-An automated vulnerability scan of the frontend client was performed using `npm audit`:
+An automated vulnerability scan of the frontend client was performed on **2026-11-21** using `npm audit`:
 ```text
 $ cd frontend && npm.cmd audit
 found 0 vulnerabilities
 ```
-- **Audited Packages:** React 19, Vite, Tailwind CSS 4, Lucide React, and associated build tools.
-- **Vulnerabilities Identified:** **0**
+- **Execution Date:** 2026-11-21
+- **Audited Packages:** React 19, Vite, Tailwind CSS 4, Lucide React, and associated build tools (132 total packages).
+- **Vulnerabilities Identified:** **0** (Finding count: 0)
 - **Action Required:** None.
 
 ---

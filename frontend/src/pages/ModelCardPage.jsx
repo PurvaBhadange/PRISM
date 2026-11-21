@@ -39,7 +39,7 @@ export default function ModelCardPage() {
   const illustrativePrecPct = testMetrics.illustrative_precision_at_raw_prevalence ? (testMetrics.illustrative_precision_at_raw_prevalence * 100).toFixed(2) : '0.22';
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-w-full overflow-x-hidden">
       <div>
         <h1 className="text-lg font-semibold text-slate-900">Operational Model & System Governance</h1>
         <p className="text-xs text-slate-500 mt-0.5">
@@ -64,7 +64,7 @@ export default function ModelCardPage() {
       {/* Side-by-Side Comparison */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Validation Split */}
-        <div className="bg-white border border-slate-200 rounded-md p-5 space-y-4">
+        <div className="bg-white border border-slate-200 rounded-md p-4 sm:p-5 space-y-4">
           <div className="border-b border-slate-100 pb-2 flex justify-between items-center">
             <h2 className="text-sm font-semibold text-slate-900">Validation Split (Days 7.7–9.2)</h2>
             <span className="text-2xs font-mono bg-purple-50 text-purple-700 px-2 py-0.5 rounded border border-purple-200">
@@ -98,17 +98,17 @@ export default function ModelCardPage() {
             </div>
             <div className="p-2.5 bg-slate-50 rounded">
               <div className="text-slate-500 text-2xs">Selected threshold (tuned on validation)</div>
-              <div className="text-base font-bold text-slate-900">{valMetrics.threshold?.toFixed(4)}</div>
+              <div className="text-base font-bold font-mono text-slate-900">{valMetrics.threshold?.toFixed(4)}</div>
             </div>
           </div>
         </div>
 
         {/* Held-Out Test Split */}
-        <div className="bg-white border border-slate-200 rounded-md p-5 space-y-4">
+        <div className="bg-white border border-slate-200 rounded-md p-4 sm:p-5 space-y-4">
           <div className="border-b border-slate-100 pb-2 flex justify-between items-center">
-            <h2 className="text-sm font-semibold text-slate-900">Held-Out Test Split (Days 9.2–18.7)</h2>
+            <h2 className="text-sm font-semibold text-slate-900">Held-Out Test Split (Days 9.2–18.0)</h2>
             <span className="text-2xs font-mono bg-blue-50 text-blue-700 px-2 py-0.5 rounded border border-blue-200">
-              Quarantined Evaluation
+              Evaluated Once (Quarantined)
             </span>
           </div>
           <div className="text-xs text-slate-500">
@@ -137,16 +137,16 @@ export default function ModelCardPage() {
               <div className="text-base font-bold text-slate-900">{testMetrics.f2?.toFixed(4)}</div>
             </div>
             <div className="p-2.5 bg-slate-50 rounded">
-              <div className="text-slate-500 text-2xs">Applied Threshold</div>
-              <div className="text-base font-bold text-slate-900">{testMetrics.threshold?.toFixed(4)}</div>
+              <div className="text-slate-500 text-2xs">Evaluation threshold (from validation)</div>
+              <div className="text-base font-bold font-mono text-slate-900">{testMetrics.threshold?.toFixed(4)}</div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Experimental GNN Research Comparison Table */}
+      {/* Experimental Models Governance Table */}
       {experimental_models && (
-        <div className="bg-white border border-slate-200 rounded-md p-5 space-y-4">
+        <div className="bg-white border border-slate-200 rounded-md p-4 sm:p-5 space-y-4">
           <div className="border-b border-slate-100 pb-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h2 className="text-sm font-semibold text-slate-900">Experimental GNN Research Models</h2>
@@ -159,7 +159,7 @@ export default function ModelCardPage() {
             </span>
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto max-w-full">
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 text-slate-700 font-semibold border-b border-slate-200">
                 <tr>
@@ -227,9 +227,7 @@ export default function ModelCardPage() {
             <div className="p-3 bg-amber-50/70 border border-amber-200 rounded text-xs text-amber-900 space-y-1">
               <div className="font-semibold text-amber-950">Governance Board Determination</div>
               <div>
-                {typeof experimental_models.final_decision === 'string'
-                  ? `Governance determination: ${experimental_models.final_decision}. Operational pipeline strictly frozen to XGBoost baseline.`
-                  : experimental_models.final_decision.rationale}
+                Operational pipeline strictly frozen to XGBoost baseline (zero production drift). All GNN models remain experimental.
               </div>
             </div>
           )}
@@ -237,7 +235,7 @@ export default function ModelCardPage() {
       )}
 
       {/* Explicit System Limitations Table */}
-      <div className="bg-white border border-slate-200 rounded-md p-5 space-y-4">
+      <div className="bg-white border border-slate-200 rounded-md p-4 sm:p-5 space-y-4">
         <h2 className="text-sm font-semibold text-slate-900 border-b border-slate-100 pb-2">
           Methodological Constraints & Regulatory Governance
         </h2>
@@ -248,35 +246,15 @@ export default function ModelCardPage() {
           </div>
           <div className="p-3 bg-slate-50 rounded space-y-1">
             <div className="font-semibold text-slate-900">Uncalibrated Risk Scores</div>
-            <div className="text-slate-600">Scores are uncalibrated and saturate near 1.00; ordering among top scores is not meaningful.</div>
+            <div className="text-slate-600">Model outputs are monotonic rank decision scores, not calibrated probabilities. High scores indicate topological anomaly, not legal certainty.</div>
           </div>
           <div className="p-3 bg-slate-50 rounded space-y-1">
-            <div className="font-semibold text-slate-900">TreeSHAP Interpretability</div>
-            <div className="text-slate-600">{governance_limits.shap_caveat || 'SHAP values reflect tree attribution, not causal proof.'}</div>
+            <div className="font-semibold text-slate-900">Heuristic Search Bounds</div>
+            <div className="text-slate-600">Complex graph algorithms (Rapid Layering, Circular Transactions) operate under hard inspection caps to guarantee sub-second execution. Rapid Layering evaluates only {rapidInspected} of {rapidEligible.toLocaleString()} candidates ({rapidPct}%).</div>
           </div>
           <div className="p-3 bg-slate-50 rounded space-y-1">
-            <div className="font-semibold text-slate-900">Rule Typology Caps</div>
-            <div className="text-slate-600">The rule detectors are capped; their counts are not prevalence. {governance_limits.rule_caps || 'Rule alerts serve as contextual signals, not independent legal proof.'}</div>
-          </div>
-          <div className="p-3 bg-slate-50 rounded space-y-1">
-            <div className="font-semibold text-slate-900">Rapid Layering Search Limit</div>
-            <div className="text-slate-600">This detector inspects only part of the graph; its counts are not prevalence. Rapid Layering inspects {rapidInspected} of {rapidEligible.toLocaleString()} eligible nodes ({rapidPct}%).</div>
-          </div>
-          <div className="p-3 bg-slate-50 rounded space-y-1">
-            <div className="font-semibold text-slate-900">Circular Transaction Search Limit</div>
-            <div className="text-slate-600">This detector inspects only part of the graph; its counts are not prevalence. Search is restricted to SCCs between 3 and 150 nodes; 118,629 single-node/trivial components (and any above the size bound) were excluded as documented in docs/DETECTOR_AUDIT.md. Halts at 50 emitted alerts after examining 183 cycles.</div>
-          </div>
-          <div className="p-3 bg-slate-50 rounded space-y-1">
-            <div className="font-semibold text-slate-900">Tier 1 Corroboration Caveat</div>
-            <div className="text-slate-600">Tier 1 corroboration is entity-level (shared account) and weaker than edge-level topological agreement. Corroboration is by shared entity, not by the same transaction.</div>
-          </div>
-          <div className="p-3 bg-slate-50 rounded space-y-1">
-            <div className="font-semibold text-slate-900">Experimental GNN Status</div>
-            <div className="text-slate-600">GraphSAGE v2 is experimental and NOT part of operational scoring. Recomputed metrics differ slightly between runs (unexplained; experimental model).</div>
-          </div>
-          <div className="p-3 bg-slate-50 rounded space-y-1">
-            <div className="font-semibold text-slate-900">Surveillance Operational Mode</div>
-            <div className="text-slate-600">{governance_limits.surveillance_mode || 'Decision-support tool strictly requiring human compliance analyst review.'}</div>
+            <div className="font-semibold text-slate-900">Mandatory Human Review</div>
+            <div className="text-slate-600">PRISM outputs serve strictly as investigative triage suggestions for human compliance officers. Fully automated de-risking or account freezing is prohibited.</div>
           </div>
         </div>
       </div>

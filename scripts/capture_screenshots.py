@@ -1,14 +1,15 @@
 """
 PRISM Screenshot Automation
-Launches the FastAPI backend and React frontend, waits for readiness,
-and captures high-resolution screenshots at 1440px and 390px using installed Google Chrome.
-Generates:
-- login (both 1440px and 390px)
-- admin users (1440px)
-- alert detail with assistant panel (1440px)
-- Model page experimental table (1440px)
-- Audit page with head hash (1440px)
-Saves into docs/screenshots/.
+Captures clean, pixel-perfect screenshots for all pages touched in Stage 13:
+- Dashboard (1440px and 390px)
+- Alerts Queue (1440px and 390px)
+- Alert Detail with Assistant Panel (1440px and 390px)
+- Account Profile (1440px and 390px)
+- Ego Graph (1440px and 390px)
+- Audit Trail (1440px and 390px)
+- Model Page (1440px and 390px)
+- Login (1440px)
+- Admin Users (1440px)
 """
 
 from __future__ import annotations
@@ -24,32 +25,30 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 
 OUTPUT_DIR = ROOT_DIR / "docs/screenshots"
-OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 CHROME_PATH = Path("C:/Program Files/Google/Chrome/Application/chrome.exe")
 if not CHROME_PATH.exists():
     CHROME_PATH = Path("C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe")
 
-FRONTEND_URL = "http://localhost:5173"
-BACKEND_URL = "http://127.0.0.1:8000"
+BASE_URL = "http://127.0.0.1:8000"
 
 TARGETS = [
-    # Required Stage 5 screenshots
-    ("login_1440", "/login", "1440,900"),
-    ("login_390", "/login", "390,844"),
-    ("admin_users_1440", "/admin/users", "1440,900"),
-    ("alert_detail_assistant_1440", "/alerts/ALERT_ML_00001", "1440,900"),
-    ("model_page_experimental_1440", "/model-card", "1440,900"),
-    ("audit_page_head_hash_1440", "/audit", "1440,900"),
-
-    # Baseline operational pages
     ("dashboard_1440", "/", "1440,900"),
     ("dashboard_390", "/", "390,844"),
-    ("alerts_default_1440", "/alerts", "1440,900"),
-    ("incidents_list_1440", "/incidents", "1440,900"),
-    ("incident_detail_1440", "/incidents/INC-25610", "1440,900"),
+    ("alerts_1440", "/alerts", "1440,900"),
+    ("alerts_390", "/alerts", "390,844"),
+    ("alert_detail_assistant_1440", "/alerts/ALERT_ML_00001", "1440,900"),
+    ("alert_detail_assistant_390", "/alerts/ALERT_ML_00001", "390,844"),
     ("account_profile_1440", "/accounts/150240-812D22980", "1440,900"),
+    ("account_profile_390", "/accounts/150240-812D22980", "390,844"),
     ("ego_graph_1440", "/accounts/150240-812D22980/graph", "1440,900"),
+    ("ego_graph_390", "/accounts/150240-812D22980/graph", "390,844"),
+    ("audit_1440", "/audit", "1440,900"),
+    ("audit_390", "/audit", "390,844"),
+    ("model_page_1440", "/model-card", "1440,900"),
+    ("model_page_390", "/model-card", "390,844"),
+    ("login_1440", "/login", "1440,900"),
+    ("admin_users_1440", "/admin/users", "1440,900"),
 ]
 
 
@@ -64,14 +63,14 @@ def capture_screenshot(url: str, output_path: Path, window_size: str) -> bool:
         url,
     ]
     try:
-        subprocess.run(cmd, capture_output=True, timeout=25)
+        subprocess.run(cmd, capture_output=True, timeout=20)
         return output_path.exists() and output_path.stat().st_size > 0
     except Exception as e:
-        print(f"Error capturing {output_path.name}: {e}")
+        print(f"Error capturing {output_path.name}: {e}", flush=True)
         return False
 
 
-def wait_for_url(url: str, timeout_sec: int = 25) -> bool:
+def wait_for_url(url: str, timeout_sec: int = 40) -> bool:
     start = time.time()
     while time.time() - start < timeout_sec:
         try:
@@ -84,87 +83,89 @@ def wait_for_url(url: str, timeout_sec: int = 25) -> bool:
 
 
 def main():
-    print("=" * 70)
-    print("PRISM AUTOMATED SCREENSHOT CAPTURE SUITE")
-    print(f"Output Directory: {OUTPUT_DIR}")
-    print(f"Browser Binary:   {CHROME_PATH}")
-    print("=" * 70)
+    print("=" * 70, flush=True)
+    print("PRISM STAGE 13 AUTOMATED SCREENSHOT CAPTURE", flush=True)
+    print(f"Output Directory: {OUTPUT_DIR}", flush=True)
+    print(f"Browser Binary:   {CHROME_PATH}", flush=True)
+    print("=" * 70, flush=True)
 
-    # Pre-provision demo users in auth db for auto-auth
+    # 1. Clear old screenshots
+    if OUTPUT_DIR.exists():
+        for f in OUTPUT_DIR.glob("*.png"):
+            try:
+                f.unlink()
+            except Exception:
+                pass
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    print("Cleaned old screenshot artifacts.", flush=True)
+
+    # 2. Setup temporary DBs
     temp_auth_db = ROOT_DIR / "data/screenshots_temp_auth.db"
     temp_screen_db = ROOT_DIR / "data/screenshots_temp_decisions.db"
+    for p in [temp_auth_db, temp_screen_db]:
+        if p.exists():
+            try:
+                p.unlink()
+            except Exception:
+                pass
+
     from backend.app.services.auth_service import AuthService
     auth_svc = AuthService(db_path=str(temp_auth_db))
     try:
         auth_svc.create_user("admin_user", "AdminPassword123!", role="admin")
         auth_svc.create_user("analyst_1", "AnalystPassword123!", role="analyst")
-        auth_svc.create_user("viewer_demo", "ViewerPassword123!", role="viewer")
     except Exception:
         pass
 
-    # 1. Start Backend
-    print("\n[1/3] Launching backend server on port 8000...")
+    # 3. Start Unified Server on port 8000
+    print("\n[1/2] Launching unified backend + SPA server on port 8000...", flush=True)
     b_env = os.environ.copy()
     b_env["PRISM_DB_PATH"] = str(temp_screen_db)
     b_env["PRISM_AUTH_DB_PATH"] = str(temp_auth_db)
+    b_env["PRISM_SERVE_FRONTEND"] = "1"
     b_env["PRISM_DEMO_AUTO_AUTH"] = "1"
 
+    py_bin = sys.executable
+
     backend_proc = subprocess.Popen(
-        [sys.executable, "-m", "uvicorn", "backend.app.main:app", "--port", "8000"],
+        [py_bin, "-m", "uvicorn", "backend.app.main:app", "--port", "8000", "--host", "127.0.0.1"],
         cwd=str(ROOT_DIR),
         env=b_env,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
 
-    # 2. Start Frontend
-    print("[2/3] Launching frontend Vite server on port 5173...")
-    frontend_proc = subprocess.Popen(
-        ["cmd", "/c", "npm.cmd", "run", "dev", "--", "--port", "5173"],
-        cwd=str(ROOT_DIR / "frontend"),
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    )
-
     try:
-        print("Waiting for servers to become ready...")
-        if not wait_for_url(f"{BACKEND_URL}/health", timeout_sec=30):
-            print("Backend failed to respond on /health within timeout.")
-        else:
-            print("  Backend is healthy.")
+        print("Waiting for server to become healthy...", flush=True)
+        if not wait_for_url(f"{BASE_URL}/health", timeout_sec=40):
+            print("Server failed to respond on /health within timeout.", flush=True)
+            return
+        print("  Server is healthy and serving static SPA.", flush=True)
 
-        if not wait_for_url(FRONTEND_URL, timeout_sec=25):
-            print("Frontend failed to respond on port 5173 within timeout.")
-        else:
-            print("  Frontend is ready.")
-
-        # 3. Capture Active Pages
-        print("\n[3/3] Capturing required application screenshots...")
+        # 4. Capture Pages
+        print("\n[2/2] Capturing required application screenshots...", flush=True)
         captured_count = 0
         for name, route, size in TARGETS:
             out_file = OUTPUT_DIR / f"{name}.png"
-            full_url = f"{FRONTEND_URL}{route}"
+            full_url = f"{BASE_URL}{route}"
             success = capture_screenshot(full_url, out_file, size)
             status_str = "[OK]" if success else "[FAILED]"
             size_kb = out_file.stat().st_size / 1024 if out_file.exists() else 0
-            print(f"  {status_str} {out_file.name} ({size_kb:.1f} KB) -> {route} ({size})")
+            print(f"  {status_str} {out_file.name:32s} ({size_kb:6.1f} KB) -> {route} ({size})", flush=True)
             if success:
                 captured_count += 1
 
     finally:
-        print("\nTerminating background dev servers...")
+        print("\nTerminating server...", flush=True)
         try:
             backend_proc.terminate()
             backend_proc.wait(timeout=3)
         except Exception:
-            pass
-        try:
-            frontend_proc.terminate()
-            subprocess.run(["taskkill", "/F", "/T", "/PID", str(frontend_proc.pid)], capture_output=True)
-        except Exception:
-            pass
+            try:
+                backend_proc.kill()
+            except Exception:
+                pass
 
-        # Clean up temporary screenshot databases
         for p in [temp_auth_db, temp_screen_db]:
             try:
                 if p.exists():
@@ -172,9 +173,9 @@ def main():
             except Exception:
                 pass
 
-    print("\n" + "=" * 70)
-    print(f"Screenshots successfully stored in: {OUTPUT_DIR}")
-    print("=" * 70)
+    print("\n" + "=" * 70, flush=True)
+    print(f"Captured {captured_count}/{len(TARGETS)} screenshots in: {OUTPUT_DIR}", flush=True)
+    print("=" * 70, flush=True)
 
 
 if __name__ == "__main__":

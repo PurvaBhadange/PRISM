@@ -124,7 +124,7 @@ The platform is guarded by a comprehensive testing harness with **64 automated t
 | **Authentication & RBAC** | Argon2id hashing, session lifecycle, CSRF tokens, role permissions | `tests/test_stage1_auth.py` | 16 | **PASS** |
 | **Graph Database Abstraction** | GraphBackend ABC, NetworkX & FalkorDB Cypher, 20-node parity | `tests/test_stage2_graph.py` | 4 | **PASS** |
 | **Extended GNN Evaluation** | Directional GraphSAGE, Directional GAT, paired bootstrap, fusion | `tests/test_stage3_gnn.py` | 5 | **PASS** |
-| **Grounded Assistant & SAR** | Evidence pack, FinCEN SAR draft, legal non-guilt, audit chain | `tests/test_stage4_assistant.py` | 6 | **PASS** |
+| **Grounded Assistant & SAR** | Evidence pack, Suspicious activity report draft (generic, not a regulatory filing format), legal non-guilt, audit chain | `tests/test_stage4_assistant.py` | 6 | **PASS** |
 | **Data Leakage & Priors** | Option B decoupling, torch-free priors, unknown cold-start handling | `tests/test_issue_019_regression.py` | 14 | **PASS** |
 | **FastAPI Backend** | 16 route handlers, pagination, filters, TreeSHAP, audit logging, partitions | `tests/test_backend_api.py` | 20 | **PASS** |
 | **ML Model Integrity** | XGBoost training, serialization, evaluation metrics, CPU determinism | `tests/test_models.py` | 3 | **PASS** |

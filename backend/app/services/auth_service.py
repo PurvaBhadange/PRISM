@@ -140,6 +140,28 @@ class AuthService:
             "created_at": now_iso,
         }
 
+    def get_user_by_username(self, username: str) -> Optional[Dict[str, Any]]:
+        """Retrieves user profile dictionary by username."""
+        with self._get_connection() as conn:
+            cur = conn.cursor()
+            cur.execute(
+                "SELECT id, username, role, is_active, must_change_password, failed_logins, locked_until, created_at FROM users WHERE username = ?",
+                (username.strip(),),
+            )
+            r = cur.fetchone()
+            if not r:
+                return None
+            return {
+                "id": r["id"],
+                "username": r["username"],
+                "role": r["role"],
+                "is_active": bool(r["is_active"]),
+                "must_change_password": bool(r["must_change_password"]),
+                "failed_logins": r["failed_logins"],
+                "locked_until": r["locked_until"],
+                "created_at": r["created_at"],
+            }
+
     def authenticate(
         self,
         username: str,

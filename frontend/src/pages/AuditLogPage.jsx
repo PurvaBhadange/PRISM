@@ -54,12 +54,12 @@ export default function AuditLogPage() {
     : '0000000000000000000000000000000000000000000000000000000000000000 (GENESIS)';
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 max-w-full overflow-x-hidden">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
           <h1 className="text-lg font-semibold text-slate-900">Compliance Decision Audit Trail</h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            Hash-chained, tamper-evident against edits without the server key.
+            Hash-chained HMAC-SHA256 ledger: every decision record cryptographically commits to the preceding row's hash. The current head hash below anchors the latest state.
           </p>
         </div>
         {user?.role === 'admin' && (
@@ -77,7 +77,7 @@ export default function AuditLogPage() {
 
       {/* Head Hash & Integrity Status Banner */}
       <div className="bg-slate-900 text-slate-100 rounded-md p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs">
-        <div className="space-y-1">
+        <div className="space-y-1 min-w-0">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
             Chain Head Hash (HMAC-SHA256)
           </div>
@@ -101,8 +101,8 @@ export default function AuditLogPage() {
       </div>
 
       {/* Filter Toolbar */}
-      <div className="bg-white border border-slate-200 rounded-md p-3 flex flex-wrap items-center gap-3 text-xs">
-        <div className="flex items-center space-x-1">
+      <div className="bg-white border border-slate-200 rounded-md p-3 flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:space-x-1 w-full sm:w-auto">
           <label className="text-slate-500 font-medium">Filter Alert ID:</label>
           <input
             type="text"
@@ -114,11 +114,11 @@ export default function AuditLogPage() {
               else next.delete('alert_id');
               setSearchParams(next);
             }}
-            className="border border-slate-200 rounded px-2 py-1 bg-white text-slate-900 font-mono w-44"
+            className="border border-slate-200 rounded px-2 py-1 bg-white text-slate-900 font-mono w-full sm:w-44"
           />
         </div>
 
-        <div className="flex items-center space-x-1">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:space-x-1 w-full sm:w-auto">
           <label className="text-slate-500 font-medium">Filter Incident ID:</label>
           <input
             type="text"
@@ -130,7 +130,7 @@ export default function AuditLogPage() {
               else next.delete('incident_id');
               setSearchParams(next);
             }}
-            className="border border-slate-200 rounded px-2 py-1 bg-white text-slate-900 font-mono w-36"
+            className="border border-slate-200 rounded px-2 py-1 bg-white text-slate-900 font-mono w-full sm:w-36"
           />
         </div>
 
@@ -145,7 +145,7 @@ export default function AuditLogPage() {
       </div>
 
       {/* Table */}
-      <div className="bg-white border border-slate-200 rounded-md overflow-hidden">
+      <div className="bg-white border border-slate-200 rounded-md overflow-hidden max-w-full">
         {loading ? (
           <div className="py-20 text-center text-xs text-slate-400 font-mono">Loading audit logs...</div>
         ) : error ? (
@@ -153,7 +153,7 @@ export default function AuditLogPage() {
         ) : logs.length === 0 ? (
           <div className="py-20 text-center text-xs text-slate-500">No decisions match criteria.</div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto max-w-full">
             <table className="min-w-full divide-y divide-slate-200 text-xs">
               <thead className="bg-slate-50/75 text-slate-500 font-medium">
                 <tr className="text-left">

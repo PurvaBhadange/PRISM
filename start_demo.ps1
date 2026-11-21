@@ -43,7 +43,7 @@ $sw = [System.Diagnostics.Stopwatch]::StartNew()
 while ($sw.Elapsed.TotalSeconds -lt 60) {
     try {
         $res = Invoke-RestMethod -Uri "http://127.0.0.1:8000/health" -TimeoutSec 1 -ErrorAction Stop
-        if ($res.status -eq "healthy") {
+        if ($res.status -in @("ok", "healthy")) {
             $ready = $true
             break
         }

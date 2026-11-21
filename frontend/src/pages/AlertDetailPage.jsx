@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import AssistantPanel from '../components/AssistantPanel';
+import { FORMAT_CURRENCY } from '../constants';
 
 export default function AlertDetailPage() {
   const { id } = useParams();
@@ -61,7 +62,7 @@ export default function AlertDetailPage() {
       setDecisions(updatedLogs);
       setTimeout(() => setSubmitSuccess(false), 4000);
     } catch (err) {
-      alert(`Decision recording failed: ${err.message}`);
+      window.alert(`Decision recording failed: ${err.message}`);
     } finally {
       setSubmitting(false);
     }
@@ -83,7 +84,7 @@ export default function AlertDetailPage() {
   const v = alert.entities[1] || 'Unknown';
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-w-full overflow-x-hidden">
       {/* Breadcrumb & Navigation */}
       <div className="flex items-center space-x-2 text-xs text-slate-500">
         <Link to="/alerts" className="hover:underline text-slate-700">
@@ -94,9 +95,9 @@ export default function AlertDetailPage() {
       </div>
 
       {/* Hero Header */}
-      <div className="bg-white border border-slate-200 rounded-md p-5 flex flex-col md:flex-row justify-between gap-4">
-        <div>
-          <div className="flex items-center space-x-2">
+      <div className="bg-white border border-slate-200 rounded-md p-4 sm:p-5 flex flex-col md:flex-row justify-between gap-4">
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <span
               className={`px-2 py-0.5 rounded text-xs font-semibold ${
                 alert.tier === 1
@@ -121,17 +122,14 @@ export default function AlertDetailPage() {
               </Link>
             )}
           </div>
-          <h1 className="text-xl font-bold font-mono text-slate-900 mt-2">{alert.alert_id}</h1>
-          <p className="text-xs text-slate-600 mt-1 max-w-2xl">{alert.description}</p>
+          <h1 className="text-lg sm:text-xl font-bold font-mono text-slate-900 break-all">{alert.alert_id}</h1>
+          <p className="text-xs text-slate-600 max-w-2xl">{alert.description}</p>
         </div>
 
-        <div className="flex md:flex-col items-end justify-center border-t md:border-t-0 md:border-l border-slate-100 pt-3 md:pt-0 md:pl-6">
+        <div className="flex md:flex-col items-start md:items-end justify-between border-t md:border-t-0 md:border-l border-slate-100 pt-3 md:pt-0 md:pl-6 shrink-0">
           <div className="text-xs text-slate-400 font-medium">Model score (uncalibrated)</div>
-          <div className="text-3xl font-extrabold font-mono text-slate-900">
+          <div className="text-2xl sm:text-3xl font-extrabold font-mono text-slate-900">
             {alert.ml_score.toFixed(4)}
-          </div>
-          <div className="text-xs font-mono text-slate-500 mt-0.5">
-            Model score (uncalibrated)
           </div>
         </div>
       </div>
@@ -139,33 +137,33 @@ export default function AlertDetailPage() {
       {/* Grid: Context & Model Attribution */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Counterparty Relationship */}
-        <div className="bg-white border border-slate-200 rounded-md p-5 space-y-4">
+        <div className="bg-white border border-slate-200 rounded-md p-4 sm:p-5 space-y-4">
           <h2 className="text-sm font-semibold text-slate-900 border-b border-slate-100 pb-2">
             Counterparty Directed Edge
           </h2>
 
           <div className="space-y-3 font-mono text-xs">
-            <div className="p-3 bg-slate-50 rounded border border-slate-100 flex items-center justify-between">
-              <div>
+            <div className="p-3 bg-slate-50 rounded border border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+              <div className="min-w-0 max-w-full">
                 <div className="text-slate-400 text-2xs uppercase">Sender Account</div>
-                <Link to={`/accounts/${u}`} className="text-slate-900 font-bold hover:underline">
+                <Link to={`/accounts/${u}`} className="text-slate-900 font-bold hover:underline break-all">
                   {u}
                 </Link>
               </div>
-              <span className="text-slate-400 font-sans">&rarr;</span>
-              <div className="text-right">
+              <span className="text-slate-400 font-sans hidden sm:inline">&rarr;</span>
+              <div className="min-w-0 max-w-full sm:text-right">
                 <div className="text-slate-400 text-2xs uppercase">Receiver Account</div>
-                <Link to={`/accounts/${v}`} className="text-slate-900 font-bold hover:underline">
+                <Link to={`/accounts/${v}`} className="text-slate-900 font-bold hover:underline break-all">
                   {v}
                 </Link>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               <div className="p-2.5 bg-slate-50 rounded">
                 <div className="text-slate-500 text-2xs">Total Flow Volume</div>
                 <div className="font-bold text-slate-900 mt-0.5">
-                  ${alert.total_flow.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                  {FORMAT_CURRENCY(alert.total_flow)}
                 </div>
               </div>
               <div className="p-2.5 bg-slate-50 rounded">
@@ -179,7 +177,7 @@ export default function AlertDetailPage() {
         </div>
 
         {/* SHAP Explainability Drivers */}
-        <div className="bg-white border border-slate-200 rounded-md p-5 space-y-4">
+        <div className="bg-white border border-slate-200 rounded-md p-4 sm:p-5 space-y-4">
           <div className="border-b border-slate-100 pb-2 flex justify-between items-center">
             <h2 className="text-sm font-semibold text-slate-900">Key Model Drivers (TreeSHAP)</h2>
             <span className="text-2xs text-slate-400 font-mono">model drivers, not proof</span>
@@ -203,7 +201,7 @@ export default function AlertDetailPage() {
       </div>
 
       {/* Investigation Dossier (Markdown Narrative) */}
-      <div className="bg-white border border-slate-200 rounded-md p-5 space-y-3">
+      <div className="bg-white border border-slate-200 rounded-md p-4 sm:p-5 space-y-3">
         <div className="flex justify-between items-center border-b border-slate-100 pb-2">
           <h2 className="text-sm font-semibold text-slate-900">Evidence Dossier</h2>
           <span className="text-2xs font-mono text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200/60">
@@ -216,91 +214,125 @@ export default function AlertDetailPage() {
         </div>
       </div>
 
-      {/* Grounded Investigation Assistant Panel */}
-      <AssistantPanel type="alert" id={id} />
+      {/* Grounded Investigation Assistant Panel (analyst role and above only) */}
+      {user?.role && user.role !== 'viewer' && <AssistantPanel type="alert" id={id} />}
 
       {/* Compliance Decision Panel & Audit History */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Record Decision */}
-        <div className="bg-white border border-slate-200 rounded-md p-5 space-y-4">
+        <div className="bg-white border border-slate-200 rounded-md p-4 sm:p-5 space-y-4">
           <h2 className="text-sm font-semibold text-slate-900 border-b border-slate-100 pb-2">
             Record Analyst Review
           </h2>
 
           {user?.role === 'viewer' ? (
             <div className="p-4 bg-slate-50 border border-slate-200 text-slate-600 rounded text-xs leading-relaxed">
-              View-only role: analyst or admin credentials required to record decisions.
+              View-only role: analyst or admin credentials required to record compliance decisions.
             </div>
           ) : (
-            <>
+            <form onSubmit={handleSubmitDecision} className="space-y-4">
+              <div>
+                <label className="block text-xs font-medium text-slate-700 mb-1">
+                  Compliance Action
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setAction('escalate')}
+                    className={`py-2 text-xs font-semibold rounded border transition-colors ${
+                      action === 'escalate'
+                        ? 'bg-red-50 text-red-700 border-red-300 ring-1 ring-red-300'
+                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                    }`}
+                  >
+                    Escalate
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAction('dismiss')}
+                    className={`py-2 text-xs font-semibold rounded border transition-colors ${
+                      action === 'dismiss'
+                        ? 'bg-slate-100 text-slate-800 border-slate-300 ring-1 ring-slate-300'
+                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                    }`}
+                  >
+                    Dismiss
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAction('re-evaluate')}
+                    className={`py-2 text-xs font-semibold rounded border transition-colors ${
+                      action === 're-evaluate'
+                        ? 'bg-amber-50 text-amber-800 border-amber-300 ring-1 ring-amber-300'
+                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                    }`}
+                  >
+                    Re-evaluate
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-700 mb-1">
+                  Justification Rationale (Mandatory Audit Trail)
+                </label>
+                <textarea
+                  rows="3"
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  placeholder="Detail justification rationale for audit log..."
+                  className="w-full text-xs border border-slate-200 rounded p-2 focus:ring-1 focus:ring-slate-900 focus:outline-none"
+                  required
+                />
+              </div>
+
               {submitSuccess && (
-                <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded text-xs font-medium">
-                  Review recorded in SQLite audit log.
+                <div className="p-2.5 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded text-xs font-mono">
+                  ✓ Decision cryptographically committed to audit log.
                 </div>
               )}
 
-              <form onSubmit={handleSubmitDecision} className="space-y-3 text-xs">
-                <div>
-                  <label className="block text-slate-600 font-medium mb-1">Disposition Action</label>
-                  <select
-                    value={action}
-                    onChange={(e) => setAction(e.target.value)}
-                    className="w-full border border-slate-200 rounded px-3 py-1.5 bg-white text-slate-900 font-mono"
-                  >
-                    <option value="escalate">Escalate for Review (SAR Draft)</option>
-                    <option value="dismiss">Dismiss as False Positive</option>
-                    <option value="needs-info">Needs Additional Information (KYC / RFI)</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-slate-600 font-medium mb-1">Investigation Justification Note</label>
-                  <textarea
-                    rows={3}
-                    required
-                    value={note}
-                    onChange={(e) => setNote(e.target.value)}
-                    placeholder="State verified factual reasoning and risk indicators observed..."
-                    className="w-full border border-slate-200 rounded p-2 bg-white text-slate-900 font-sans"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={submitting || !note.trim()}
-                  className="px-4 py-2 bg-slate-900 text-white rounded font-medium hover:bg-slate-800 disabled:opacity-40"
-                >
-                  {submitting ? 'Committing...' : 'Record Decision in Audit Trail'}
-                </button>
-              </form>
-            </>
+              <button
+                type="submit"
+                disabled={submitting || !note.trim()}
+                className="w-full py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium rounded transition disabled:opacity-50"
+              >
+                {submitting ? 'Signing and Logging...' : 'Commit Analyst Review'}
+              </button>
+            </form>
           )}
         </div>
 
-        {/* Audit History for this Alert */}
-        <div className="bg-white border border-slate-200 rounded-md p-5 space-y-4">
-          <h2 className="text-sm font-semibold text-slate-900 border-b border-slate-100 pb-2">
-            Historical Audit Log ({decisions.length})
-          </h2>
+        {/* Audit Log for this Alert */}
+        <div className="bg-white border border-slate-200 rounded-md p-4 sm:p-5 space-y-4">
+          <div className="flex justify-between items-center border-b border-slate-100 pb-2">
+            <h2 className="text-sm font-semibold text-slate-900">Case Audit Trail</h2>
+            <span className="text-2xs font-mono text-slate-400">{decisions.length} entries</span>
+          </div>
 
-          {decisions.length === 0 ? (
-            <div className="py-12 text-center text-xs text-slate-400">
-              No historical analyst reviews recorded yet for this alert.
-            </div>
-          ) : (
-            <div className="space-y-3 font-mono text-xs">
-              {decisions.map((d) => (
-                <div key={d.id} className="p-3 bg-slate-50 border border-slate-100 rounded space-y-1">
-                  <div className="flex justify-between items-center text-2xs text-slate-500">
-                    <span className="font-bold text-slate-900 uppercase">{d.action}</span>
-                    <span>{d.timestamp}</span>
+          <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+            {decisions.length === 0 ? (
+              <div className="py-8 text-center text-xs text-slate-400 font-mono">
+                No compliance decisions logged yet for this alert.
+              </div>
+            ) : (
+              decisions.map((d) => (
+                <div key={d.id} className="p-2.5 bg-slate-50 rounded border border-slate-100 space-y-1 text-xs">
+                  <div className="flex justify-between items-center font-mono text-2xs">
+                    <span className="font-semibold text-slate-800">{d.action.toUpperCase()}</span>
+                    <span className="text-slate-400">{d.timestamp}</span>
                   </div>
-                  <div className="text-slate-800 font-sans">{d.note}</div>
-                  <div className="text-2xs text-slate-400">Operator: {d.user_id || d.analyst_id} {d.user_role ? `(${d.user_role})` : ''}</div>
+                  <div className="text-slate-700 font-sans text-xs">{d.note}</div>
+                  <div className="text-slate-400 font-mono text-3xs flex justify-between pt-1">
+                    <span>Analyst: {d.user_id || d.analyst_id}</span>
+                    <span className="truncate max-w-[120px]" title={d.row_hash}>
+                      Hash: {d.row_hash ? d.row_hash.substring(0, 10) + '...' : 'none'}
+                    </span>
+                  </div>
                 </div>
-              ))}
-            </div>
-          )}
+              ))
+            )}
+          </div>
         </div>
       </div>
     </div>
