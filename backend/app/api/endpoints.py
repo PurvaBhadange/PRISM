@@ -421,6 +421,7 @@ def get_account_profile(account_id: str, user: dict = Depends(require_read_role(
 
 
 @router.get("/api/accounts/{account_id}/graph", response_model=GraphResponse, tags=["Accounts"])
+@router.get("/api/graph/ego/{account_id}", response_model=GraphResponse, tags=["Accounts"], include_in_schema=False)
 def get_account_subgraph(
     account_id: str,
     hops: int = Query(1, ge=1, le=3, description="Graph neighborhood search radius (1 to 3 hops)"),

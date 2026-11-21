@@ -1,53 +1,77 @@
 # PRISM Financial Crime Intelligence API Reference
 
-**Service Version:** `0.1.0`  
+**Service Version:** `1.0.0`  
 **Base URL:** `http://localhost:8000`  
 **Specification:** OpenAPI 3.1.0  
-**Authentication:** Open local development (analyst review context)  
+**Authentication:** Cookie Session (`prism_session`, `HttpOnly`, `SameSite=Strict`) + Double-Submit CSRF Header (`X-CSRF-Token`)  
+**Authorization:** Role-Based Access Control (`viewer`, `analyst`, `admin`)  
 **CORS Policy:** Whitelisted to `http://localhost:5173` (configurable via `PRISM_CORS_ORIGINS`)  
 **Data Provenance:** Every response payload below was generated directly from the live running API (`scripts/generate_api_reference.py`). Zero hand-typed values.
 
 ---
 
-## Complete Route Table (16 Routes)
+## Complete Route Table
 
-| HTTP Method | Path | Route Handler | Description | Test Coverage |
+| HTTP Method | Path | Route Handler | Role | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/health` | `get_health` | Service health & model status | `test_01_health_endpoint` |
-| `GET` | `/api/summary` | `get_surveillance_summary` | Macro metrics, typology caps, partition counts | `test_02_summary_endpoint`, `test_14_step0_enhancements`, `test_15_stage6_distinct_flow_and_detector_limits` |
-| `GET` | `/api/alerts` | `list_alerts` | Paginated alerts with tier, score, & partition filter | `test_03_alerts_list_and_filters`, `test_14_step0_enhancements` |
-| `GET` | `/api/alerts/{alert_id}` | `get_alert` | Single alert details with partition & latest decision | `test_04_alert_detail_and_404`, `test_12_audit_logs_and_alert_decision` |
-| `POST` | `/api/alerts/{alert_id}/decision` | `submit_alert_decision` | Record analyst decision directly on an alert | `test_14_step0_enhancements` |
-| `GET` | `/api/alerts/{alert_id}/narrative` | `get_alert_narrative` | Deterministic template evidence summary for an alert | `test_14_step0_enhancements` |
-| `GET` | `/api/alerts/{alert_id}/explanation` | `get_alert_explanation` | TreeSHAP feature attributions and rule links | `test_07_alert_explanation` |
-| `GET` | `/api/incidents` | `list_incidents` | Paginated clustered incidents | `test_05_incidents_list_and_detail` |
-| `GET` | `/api/incidents/{incident_id}` | `get_incident` | Incident details with constituent alerts & decisions | `test_05_incidents_list_and_detail` |
-| `POST` | `/api/incidents/{incident_id}/decision` | `submit_incident_decision` | Record analyst decision on an incident | `test_10_analyst_decision_audit_trail` |
-| `POST` | `/api/incidents/{incident_id}/summary` | `create_incident_summary` | Request deterministic incident summary dossier | `test_09_incident_summary_evidence_grounding` |
-| `GET` | `/api/incidents/{incident_id}/narrative` | `get_incident_narrative` | Deterministic evidence narrative for incident | `test_13_incident_narrative_and_disclaimer_safeguards` |
-| `GET` | `/api/accounts/{account_id}` | `get_account_profile` | Account volume, degrees, & alert history | `test_06_account_profile_and_graph` |
-| `GET` | `/api/accounts/{account_id}/graph` | `get_account_subgraph` | Bounded $k$-hop ego-graph neighborhood | `test_06_account_profile_and_graph` |
-| `GET` | `/api/audit/logs` | `get_audit_logs` | Audit trail with `alert_id` & `incident_id` filters | `test_12_audit_logs_and_alert_decision` |
-| `GET` | `/api/model-card` | `get_model_card` | Validation & test metrics, prevalence, limitations | `test_08_model_card`, `test_14_step0_enhancements` |
+| `GET` | `/health` | `get_health` | Public | Service health & model status |
+| `POST` | `/api/auth/login` | `login` | Public | Authenticate user and issue session cookie + CSRF token |
+| `GET` | `/api/auth/me` | `get_current_user` | Viewer+ | Retrieve active authenticated session identity |
+| `POST` | `/api/auth/logout` | `logout` | Viewer+ | Invalidate active server-side session |
+| `GET` | `/api/summary` | `get_surveillance_summary` | Viewer+ | Macro metrics, typology caps, partition counts |
+| `GET` | `/api/alerts` | `list_alerts` | Viewer+ | Paginated alerts with tier, score, & partition filter |
+| `GET` | `/api/alerts/{alert_id}` | `get_alert` | Viewer+ | Single alert details with partition & latest decision |
+| `GET` | `/api/alerts/{alert_id}/evidence-pack` | `get_alert_evidence_pack` | Viewer+ | Structured JSON evidence pack for grounding |
+| `POST` | `/api/alerts/{alert_id}/assistant/explain` | `explain_alert_assistant` | Analyst+ | Generate grounded compliance briefing |
+| `POST` | `/api/alerts/{alert_id}/assistant/mark-reviewed`| `mark_alert_reviewed` | Analyst+ | Persist analyst review to audit ledger |
+| `POST` | `/api/alerts/{alert_id}/decision` | `submit_alert_decision` | Analyst+ | Record analyst decision directly on an alert |
+| `GET` | `/api/alerts/{alert_id}/narrative` | `get_alert_narrative` | Viewer+ | Deterministic template evidence summary for an alert |
+| `GET` | `/api/alerts/{alert_id}/explanation` | `get_alert_explanation` | Viewer+ | TreeSHAP feature attributions and rule links |
+| `GET` | `/api/incidents` | `list_incidents` | Viewer+ | Paginated clustered incidents |
+| `GET` | `/api/incidents/{incident_id}` | `get_incident` | Viewer+ | Incident details with constituent alerts & decisions |
+| `GET` | `/api/incidents/{incident_id}/evidence-pack` | `get_incident_evidence_pack` | Viewer+ | Multi-entity incident evidence package |
+| `POST` | `/api/incidents/{incident_id}/assistant/sar-draft` | `draft_sar_assistant` | Analyst+ | Generate 5-part FinCEN SAR narrative |
+| `POST` | `/api/incidents/{incident_id}/assistant/mark-reviewed` | `mark_incident_reviewed` | Analyst+ | Persist SAR review to audit ledger |
+| `POST` | `/api/incidents/{incident_id}/decision` | `submit_incident_decision` | Analyst+ | Record analyst decision on an incident |
+| `POST` | `/api/incidents/{incident_id}/summary` | `create_incident_summary` | Viewer+ | Request deterministic incident summary dossier |
+| `GET` | `/api/incidents/{incident_id}/narrative` | `get_incident_narrative` | Viewer+ | Deterministic evidence narrative for incident |
+| `GET` | `/api/accounts/{account_id}` | `get_account_profile` | Viewer+ | Account volume, degrees, & alert history |
+| `GET` | `/api/accounts/{account_id}/graph` | `get_account_subgraph` | Viewer+ | Bounded $k$-hop ego-graph neighborhood |
+| `GET` | `/api/audit/logs` | `get_audit_logs` | Viewer+ | Audit trail with `alert_id` & `incident_id` filters |
+| `GET` | `/api/audit/verify` | `verify_audit_trail` | Admin | Cryptographically verify HMAC-SHA256 hash chain |
+| `GET` | `/api/model-card` | `get_model_card` | Viewer+ | Validation & test metrics, experimental GNN table |
 
 ---
 
-## Live Endpoint Payloads (All 16 Application Routes)
+## Live Endpoint Payloads
 
 ### 1. `GET /health`
 ```json
 {
-  "status": "healthy",
-  "service": "PRISM Fraud Intelligence API",
-  "version": "0.1.0",
-  "datasets_loaded": true,
-  "operational_model": "XGB_NoType_Seed_0"
+  "status": "ok"
 }
 ```
 
 ---
 
-### 2. `GET /api/summary`
+### 2. `GET /api/auth/me`
+```json
+{
+  "user": {
+    "id": 1,
+    "username": "analyst_docs_demo",
+    "role": "analyst",
+    "is_active": true,
+    "must_change_password": false,
+    "created_at": "2026-11-21T11:26:24.515993+00:00"
+  },
+  "csrf_token": "nzV-F8XklyNIhCrn1MFbLdsMKOkxtWbqUGlVjM7mdDY"
+}
+```
+
+---
+
+### 3. `GET /api/summary`
 ```json
 {
   "execution_time_seconds": 435.12,
@@ -281,7 +305,7 @@
 
 ---
 
-### 3. `GET /api/alerts?page=1&limit=2&partition=test`
+### 4. `GET /api/alerts?page=1&limit=2&partition=test`
 ```json
 {
   "total": 7578,
@@ -2855,7 +2879,7 @@
 
 ---
 
-### 4. `GET /api/alerts/ALERT_ML_00265`
+### 5. `GET /api/alerts/ALERT_ML_00265`
 ```json
 {
   "alert_id": "ALERT_ML_00265",
@@ -2906,7 +2930,161 @@
 
 ---
 
-### 5. `POST /api/alerts/ALERT_ML_00265/decision`
+### 6. `GET /api/alerts/ALERT_ML_00265/evidence-pack`
+```json
+{
+  "alert_id": "ALERT_ML_00265",
+  "pattern_type": "ML-Detected Anomaly",
+  "severity": "CRITICAL",
+  "tier": 1,
+  "tier_label": "Tier 1 (Weak Entity-Level Corroboration - Shared Account)",
+  "ml_score": 0.9982,
+  "total_flow": 10627.58,
+  "partition": "test",
+  "entities": [
+    "241121-80F01B390",
+    "17863-810C289B0"
+  ],
+  "top_transactions": [
+    {
+      "transaction_id": "IBM00016878",
+      "timestamp": "2022-09-10 11:38:00",
+      "sender_id": "241121-80F01B390",
+      "receiver_id": "17863-810C289B0",
+      "amount_usd": 10627.58,
+      "payment_format": "ACH",
+      "is_fraud": true
+    }
+  ],
+  "recurrence_window": {
+    "start_time": "2022-09-10 11:38:00",
+    "end_time": "2022-09-10 11:38:00",
+    "transaction_count": 1,
+    "total_window_amount_usd": 10627.58
+  },
+  "fired_rules": [
+    {
+      "rule_name": "Smurfing / Structuring",
+      "threshold": "Fan-in >= 4 senders, structured amounts between $5,000.00 and $10,000.00 USD",
+      "description": "Multiple correlated senders structuring transfers just below regulatory reporting thresholds"
+    }
+  ],
+  "top_shap_features": [
+    {
+      "feature": "sender_log_out_strength",
+      "importance": 1.3519,
+      "direction": "elevated outgoing flow velocity"
+    },
+    {
+      "feature": "upi_share",
+      "importance": 1.1361,
+      "direction": "high automated instant payment concentration"
+    },
+    {
+      "feature": "log_min_amount",
+      "importance": 0.4104,
+      "direction": "structured minimum transaction threshold"
+    },
+    {
+      "feature": "high_value_rail_share",
+      "importance": 0.3522,
+      "direction": "routing through large-value payment rails"
+    },
+    {
+      "feature": "weekend_ratio",
+      "importance": 0.3378,
+      "direction": "atypical non-business-hours activity"
+    }
+  ],
+  "linked_incident": {
+    "incident_id": "INC-25610",
+    "total_flow": 99677.77,
+    "worst_severity": "CRITICAL",
+    "primary_pattern": "ML-Detected Anomaly",
+    "alert_count": 12,
+    "entity_count": 12
+  },
+  "caveats": [
+    "Synthetic enriched benchmark prevalence (50x uplift over IBM AML HI-Small source: 0.103% enriched to 5.177%).",
+    "Uncalibrated risk scores saturate near 1.00; score ordering among top alerts is not meaningful.",
+    "TreeSHAP attributions indicate predictive tree path weights, not causal or legal evidence.",
+    "Rule detectors enforce an emission cap of 50 alerts per typology; counts are not prevalence.",
+    "Decision-support surveillance output: strictly requires analyst review before regulatory filing or account actions."
+  ],
+  "grounding_index": {
+    "allowed_ids": [
+      "17863-810C289B0",
+      "241121-80F01B390",
+      "ALERT_ML_00265",
+      "IBM00016878",
+      "INC-25610"
+    ],
+    "allowed_numbers": [
+      0.0,
+      0.001,
+      0.103,
+      0.3378,
+      0.3522,
+      0.4104,
+      0.5,
+      0.8,
+      0.9982,
+      1.0,
+      1.1,
+      1.1361,
+      1.3519,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      5.177,
+      5.18,
+      6.0,
+      7.0,
+      10.0,
+      12.0,
+      15.0,
+      20.0,
+      24.0,
+      25.0,
+      50.0,
+      100.0,
+      150.0,
+      500.0,
+      1000.0,
+      5000.0,
+      10000.0,
+      10627.58,
+      99677.77
+    ]
+  }
+}
+```
+
+---
+
+### 7. `POST /api/alerts/ALERT_ML_00265/assistant/explain`
+```json
+{
+  "alert_id": "ALERT_ML_00265",
+  "mode": "template",
+  "explanation": "### Compliance Investigation Brief: Alert `ALERT_ML_00265`\n\n**Classification:** `Tier 1 (Weak Entity-Level Corroboration - Shared Account)` (CRITICAL Severity) | **Pattern:** `ML-Detected Anomaly` | **ML Risk Score (Uncalibrated):** `0.9982`\n**Primary Entity Relationship:** `241121-80F01B390` -> `17863-810C289B0`\n**Cumulative Associated Volume:** `$10,627.58 USD`\n\n#### 1. Factual Transaction Context & Recurrence\n- Observation window: `2022-09-10 11:38:00` to `2022-09-10 11:38:00`.\n- Retrieved `1` representative transaction(s) associated with this relationship.\n- Highest value transfer: Transaction `IBM00016878` of `$10,627.58 USD` via `ACH`.\n- Linked Case: Consolidated under Incident `INC-25610` with 12 total alert(s).\n\n#### 2. Corroborating Heuristic Typologies\n- **Smurfing / Structuring**: Threshold criteria `Fan-in >= 4 senders, structured amounts between $5,000.00 and $10,000.00 USD`. Multiple correlated senders structuring transfers just below regulatory reporting thresholds.\n\n#### 3. Key Model Attributions (TreeSHAP)\n- Top predictive signal: `sender_log_out_strength` (weight: `1.3519`) indicating `elevated outgoing flow velocity`.\n- Secondary channel signal: `upi_share` (weight: `1.1361`) indicating `high automated instant payment concentration`.\n\n#### 4. Compliance Caveats & Operational Status\n- **Statistical Anomaly**: High risk score indicates divergence from peer baseline behaviors in synthetic laboratory benchmarks; it is not legal proof.\n- **Base-Rate Uplift**: Model benchmark uses a 50x enriched fraud prevalence (~5.18%).\n\n> **MANDATORY NOTICE**: This investigative brief **requires analyst review** before escalation, SAR filing, or customer outreach.",
+  "grounding_checks": {
+    "mandatory_phrase_present": true,
+    "banned_words_absent": true,
+    "cited_ids_valid": true,
+    "numeric_values_grounded": true
+  },
+  "validation_passed": true,
+  "validation_errors": [],
+  "draft_sha256": "f169f7c215e510a5363dcae5559b8f1c0acd2c40b52fd903be0f88dd7f918e1c",
+  "audit_event_id": 1
+}
+```
+
+---
+
+### 8. `POST /api/alerts/ALERT_ML_00265/decision`
 ```json
 {
   "id": 1,
@@ -2914,14 +3092,18 @@
   "alert_id": "ALERT_ML_00265",
   "action": "escalate",
   "note": "Documented sample decision on alert for SAR review.",
+  "user_id": 1,
+  "user_role": "analyst",
   "analyst_id": "analyst_docs_demo",
-  "timestamp": "2026-11-21T03:09:48.121743+00:00"
+  "timestamp": "2026-11-21T11:26:26.067557+00:00",
+  "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "row_hash": "df23fff0914ed798e64ac6fa9af86c4c1181e41c08b9417856c28a170958bd6b"
 }
 ```
 
 ---
 
-### 6. `GET /api/alerts/ALERT_ML_00265/narrative`
+### 9. `GET /api/alerts/ALERT_ML_00265/narrative`
 ```json
 {
   "incident_id": "INC-ALERT_ML_00265",
@@ -2957,7 +3139,7 @@
 
 ---
 
-### 7. `GET /api/alerts/ALERT_ML_00265/explanation`
+### 10. `GET /api/alerts/ALERT_ML_00265/explanation`
 ```json
 {
   "alert_id": "ALERT_ML_00265",
@@ -3007,7 +3189,7 @@
 
 ---
 
-### 8. `GET /api/incidents?page=1&limit=2`
+### 11. `GET /api/incidents?page=1&limit=2`
 ```json
 {
   "total": 9926,
@@ -4567,7 +4749,7 @@
 
 ---
 
-### 9. `GET /api/incidents/INC-25610`
+### 12. `GET /api/incidents/INC-25610`
 ```json
 {
   "incident_id": "INC-25610",
@@ -4617,8 +4799,12 @@
       "alert_id": "ALERT_ML_00265",
       "action": "escalate",
       "note": "Documented sample decision on alert for SAR review.",
+      "user_id": 1,
+      "user_role": "analyst",
       "analyst_id": "analyst_docs_demo",
-      "timestamp": "2026-11-21T03:09:48.121743+00:00"
+      "timestamp": "2026-11-21T11:26:26.067557+00:00",
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "row_hash": "df23fff0914ed798e64ac6fa9af86c4c1181e41c08b9417856c28a170958bd6b"
     }
   ],
   "partitions": [
@@ -4632,7 +4818,311 @@
 
 ---
 
-### 10. `POST /api/incidents/INC-25610/decision`
+### 13. `GET /api/incidents/INC-25610/evidence-pack`
+```json
+{
+  "incident_id": "INC-25610",
+  "worst_severity": "CRITICAL",
+  "primary_pattern": "ML-Detected Anomaly",
+  "total_flow": 99677.77,
+  "alert_count": 12,
+  "entity_count": 12,
+  "alert_ids": [
+    "ALERT_ML_00265",
+    "ALERT_ML_00748",
+    "ALERT_ML_00843",
+    "ALERT_ML_00864",
+    "ALERT_ML_00960",
+    "ALERT_ML_00961",
+    "ALERT_ML_00964",
+    "ALERT_ML_00989",
+    "ALERT_ML_01013",
+    "ALERT_ML_01489",
+    "ALERT_ML_05151",
+    "ALERT_RULE_SMURF_0017"
+  ],
+  "entities": [
+    "116425-806478850",
+    "117143-8064AAA20",
+    "13554-810F5ED30",
+    "139298-80E95D6A0",
+    "14277-8067EE4E0",
+    "14549-804E76DF0",
+    "17863-810C289B0",
+    "18067-8038A96B0",
+    "228540-810E62EB0",
+    "231744-80C1898B0",
+    "241121-80F01B390",
+    "28800-80BF6C070"
+  ],
+  "partitions": [
+    "train",
+    "val",
+    "test"
+  ],
+  "top_transactions": [
+    {
+      "transaction_id": "IBM00034696",
+      "timestamp": "2022-09-08 11:27:00",
+      "sender_id": "231744-80C1898B0",
+      "receiver_id": "17863-810C289B0",
+      "amount_usd": 15113.51,
+      "payment_format": "ACH",
+      "is_fraud": true
+    },
+    {
+      "transaction_id": "IBM00087776",
+      "timestamp": "2022-09-10 18:52:00",
+      "sender_id": "18067-8038A96B0",
+      "receiver_id": "17863-810C289B0",
+      "amount_usd": 14968.7,
+      "payment_format": "ACH",
+      "is_fraud": true
+    },
+    {
+      "transaction_id": "IBM00017434",
+      "timestamp": "2022-09-12 09:18:00",
+      "sender_id": "116425-806478850",
+      "receiver_id": "17863-810C289B0",
+      "amount_usd": 13159.22,
+      "payment_format": "ACH",
+      "is_fraud": true
+    },
+    {
+      "transaction_id": "IBM00045424",
+      "timestamp": "2022-09-11 10:22:00",
+      "sender_id": "13554-810F5ED30",
+      "receiver_id": "17863-810C289B0",
+      "amount_usd": 11292.71,
+      "payment_format": "ACH",
+      "is_fraud": true
+    },
+    {
+      "transaction_id": "IBM00016878",
+      "timestamp": "2022-09-10 11:38:00",
+      "sender_id": "241121-80F01B390",
+      "receiver_id": "17863-810C289B0",
+      "amount_usd": 10627.58,
+      "payment_format": "ACH",
+      "is_fraud": true
+    },
+    {
+      "transaction_id": "IBM00099646",
+      "timestamp": "2022-09-06 01:21:00",
+      "sender_id": "139298-80E95D6A0",
+      "receiver_id": "241121-80F01B390",
+      "amount_usd": 8390.23,
+      "payment_format": "ACH",
+      "is_fraud": false
+    },
+    {
+      "transaction_id": "IBM00095948",
+      "timestamp": "2022-09-10 12:39:00",
+      "sender_id": "14549-804E76DF0",
+      "receiver_id": "17863-810C289B0",
+      "amount_usd": 6609.33,
+      "payment_format": "ACH",
+      "is_fraud": true
+    },
+    {
+      "transaction_id": "IBM00075926",
+      "timestamp": "2022-09-10 16:16:00",
+      "sender_id": "117143-8064AAA20",
+      "receiver_id": "17863-810C289B0",
+      "amount_usd": 6281.83,
+      "payment_format": "ACH",
+      "is_fraud": true
+    },
+    {
+      "transaction_id": "IBM00081896",
+      "timestamp": "2022-09-11 09:50:00",
+      "sender_id": "228540-810E62EB0",
+      "receiver_id": "17863-810C289B0",
+      "amount_usd": 6074.88,
+      "payment_format": "ACH",
+      "is_fraud": true
+    },
+    {
+      "transaction_id": "IBM00034663",
+      "timestamp": "2022-09-10 15:08:00",
+      "sender_id": "14277-8067EE4E0",
+      "receiver_id": "17863-810C289B0",
+      "amount_usd": 5768.58,
+      "payment_format": "ACH",
+      "is_fraud": true
+    },
+    {
+      "transaction_id": "IBM00070945",
+      "timestamp": "2022-09-09 19:31:00",
+      "sender_id": "1420-80153BC30",
+      "receiver_id": "14549-804E76DF0",
+      "amount_usd": 1825.55,
+      "payment_format": "ACH",
+      "is_fraud": false
+    },
+    {
+      "transaction_id": "IBM00073992",
+      "timestamp": "2022-09-08 18:56:00",
+      "sender_id": "28800-80BF6C070",
+      "receiver_id": "17863-810C289B0",
+      "amount_usd": 1391.2,
+      "payment_format": "ACH",
+      "is_fraud": true
+    },
+    {
+      "transaction_id": "IBM00081337",
+      "timestamp": "2022-09-06 00:30:00",
+      "sender_id": "1420-80153BC30",
+      "receiver_id": "14549-804E76DF0",
+      "amount_usd": 187.65,
+      "payment_format": "ACH",
+      "is_fraud": false
+    }
+  ],
+  "recurrence_window": {
+    "start_time": "2022-09-06 00:30:00",
+    "end_time": "2022-09-12 09:18:00",
+    "transaction_count": 13
+  },
+  "fired_rules": [
+    {
+      "rule_name": "Smurfing / Structuring",
+      "threshold": "Fan-in >= 4 senders, structured amounts between $5,000.00 and $10,000.00 USD",
+      "description": "Multiple correlated senders structuring transfers just below regulatory reporting thresholds"
+    }
+  ],
+  "caveats": [
+    "Generated deterministically from linked alerts and verified graph topology.",
+    "Enriched benchmark dataset (~5.18% base rate).",
+    "FinCEN draft format is for internal compliance review; requires analyst review."
+  ],
+  "grounding_index": {
+    "allowed_ids": [
+      "116425-806478850",
+      "117143-8064AAA20",
+      "13554-810F5ED30",
+      "139298-80E95D6A0",
+      "1420-80153BC30",
+      "14277-8067EE4E0",
+      "14549-804E76DF0",
+      "17863-810C289B0",
+      "18067-8038A96B0",
+      "228540-810E62EB0",
+      "231744-80C1898B0",
+      "241121-80F01B390",
+      "28800-80BF6C070",
+      "ALERT_ML_00265",
+      "ALERT_ML_00748",
+      "ALERT_ML_00843",
+      "ALERT_ML_00864",
+      "ALERT_ML_00960",
+      "ALERT_ML_00961",
+      "ALERT_ML_00964",
+      "ALERT_ML_00989",
+      "ALERT_ML_01013",
+      "ALERT_ML_01489",
+      "ALERT_ML_05151",
+      "ALERT_RULE_SMURF_0017",
+      "IBM00016878",
+      "IBM00017434",
+      "IBM00034663",
+      "IBM00034696",
+      "IBM00045424",
+      "IBM00070945",
+      "IBM00073992",
+      "IBM00075926",
+      "IBM00081337",
+      "IBM00081896",
+      "IBM00087776",
+      "IBM00095948",
+      "IBM00099646",
+      "INC-25610"
+    ],
+    "allowed_numbers": [
+      0.0,
+      0.001,
+      0.103,
+      0.2647,
+      0.5,
+      0.8,
+      0.9654,
+      0.9871,
+      0.9879,
+      0.9887,
+      0.9888,
+      0.9906,
+      0.9908,
+      0.9923,
+      0.9982,
+      1.0,
+      1.1,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      5.177,
+      5.18,
+      6.0,
+      7.0,
+      8.0,
+      10.0,
+      12.0,
+      13.0,
+      15.0,
+      20.0,
+      24.0,
+      25.0,
+      50.0,
+      100.0,
+      150.0,
+      187.65,
+      500.0,
+      1000.0,
+      1391.2,
+      1825.55,
+      5000.0,
+      5768.58,
+      6074.88,
+      6281.83,
+      6609.33,
+      8390.23,
+      10000.0,
+      10627.58,
+      11292.71,
+      13159.22,
+      14968.7,
+      15113.51,
+      24734.62,
+      99677.77
+    ]
+  }
+}
+```
+
+---
+
+### 14. `POST /api/incidents/INC-25610/assistant/sar-draft`
+```json
+{
+  "incident_id": "INC-25610",
+  "mode": "template",
+  "sar_narrative": "### FinCEN Suspicious Activity Report (SAR) Draft Narrative \u2014 Case `INC-25610`\n\n#### PART I: SUBJECT IDENTIFICATION\nThis investigative dossier covers 12 designated subject account(s): `116425-806478850`, `117143-8064AAA20`, `13554-810F5ED30`, `139298-80E95D6A0`, `14277-8067EE4E0`, `14549-804E76DF0`, `17863-810C289B0`, `18067-8038A96B0`....\nThe accounts were identified during periodic surveillance exhibiting coordinated `ML-Detected Anomaly` topological activity.\n\n#### PART II: SUMMARY OF SUSPICIOUS ACTIVITY\nDuring the surveillance window from `2022-09-06 00:30:00` to `2022-09-12 09:18:00`, the subjects transacted a total volume of approximately `$99,677.77 USD`. Activity triggered 12 distinct alert(s) across priority monitoring queues.\nAssigned severity rating: `CRITICAL`.\n\n#### PART III: CHRONOLOGICAL TRANSACTION BREAKDOWN\nA total of 13 verified transactions were retrieved for this incident cluster.\n- At `2022-09-08 11:27:00`, account `231744-80C1898B0` transferred `$15,113.51 USD` to `17863-810C289B0` via `ACH` (Ref: `IBM00034696`).\n- At `2022-09-10 18:52:00`, account `18067-8038A96B0` transferred `$14,968.70 USD` to `17863-810C289B0` via `ACH` (Ref: `IBM00087776`).\n- At `2022-09-12 09:18:00`, account `116425-806478850` transferred `$13,159.22 USD` to `17863-810C289B0` via `ACH` (Ref: `IBM00017434`).\n- At `2022-09-11 10:22:00`, account `13554-810F5ED30` transferred `$11,292.71 USD` to `17863-810C289B0` via `ACH` (Ref: `IBM00045424`).\n- At `2022-09-10 11:38:00`, account `241121-80F01B390` transferred `$10,627.58 USD` to `17863-810C289B0` via `ACH` (Ref: `IBM00016878`).\n\n#### PART IV: TYPOLOGY CORROBORATION & GRAPH TOPOLOGY\nThe counterparty pattern was corroborated by the following automated rule detector(s):\n- **Smurfing / Structuring**: `Fan-in >= 4 senders, structured amounts between $5,000.00 and $10,000.00 USD`. Multiple correlated senders structuring transfers just below regulatory reporting thresholds.\n\n#### PART V: DISPOSITION & COMPLIANCE SIGN-OFF\nThe patterns identified in this draft narrative exhibit anomalous structuring, rapid velocity, and atypical counterparty concentration consistent with money laundering typologies. This narrative is drafted for compliance records and regulatory evaluation.\n\n> **DISPOSITION**: Suspicious Activity Narrative drafted for compliance review. This case **requires analyst review** before formal submission to FinCEN or regulatory authorities.",
+  "grounding_checks": {
+    "mandatory_phrase_present": true,
+    "banned_words_absent": true,
+    "cited_ids_valid": true,
+    "numeric_values_grounded": true
+  },
+  "validation_passed": true,
+  "validation_errors": [],
+  "draft_sha256": "66761d763af68355e13a08bd856fdfae324b002581fd3490b1d8b64c1f25169f",
+  "audit_event_id": 2
+}
+```
+
+---
+
+### 15. `POST /api/incidents/INC-25610/decision`
 ```json
 {
   "id": 2,
@@ -4640,14 +5130,18 @@
   "alert_id": null,
   "action": "needs-info",
   "note": "Documented sample incident disposition requesting KYC refresh.",
+  "user_id": 1,
+  "user_role": "analyst",
   "analyst_id": "analyst_docs_demo",
-  "timestamp": "2026-11-21T03:09:48.203170+00:00"
+  "timestamp": "2026-11-21T11:26:26.422262+00:00",
+  "prev_hash": "df23fff0914ed798e64ac6fa9af86c4c1181e41c08b9417856c28a170958bd6b",
+  "row_hash": "4e111517347b1f6f7705ace0084e565c8d0596583538ef4977f247deca14e44d"
 }
 ```
 
 ---
 
-### 11. `POST /api/incidents/INC-25610/summary`
+### 16. `POST /api/incidents/INC-25610/summary`
 ```json
 {
   "incident_id": "INC-25610",
@@ -4706,7 +5200,7 @@
 
 ---
 
-### 12. `GET /api/incidents/INC-25610/narrative`
+### 17. `GET /api/incidents/INC-25610/narrative`
 ```json
 {
   "incident_id": "INC-25610",
@@ -4765,7 +5259,7 @@
 
 ---
 
-### 13. `GET /api/accounts/241121-80F01B390`
+### 18. `GET /api/accounts/241121-80F01B390`
 ```json
 {
   "account_id": "241121-80F01B390",
@@ -4793,7 +5287,7 @@
 
 ---
 
-### 14. `GET /api/accounts/241121-80F01B390/graph?hops=1&max_nodes=10`
+### 19. `GET /api/accounts/241121-80F01B390/graph?hops=1&max_nodes=10`
 ```json
 {
   "account_id": "241121-80F01B390",
@@ -4802,11 +5296,11 @@
   "edge_count": 2,
   "nodes": [
     {
-      "id": "17863-810C289B0",
-      "in_degree": 10,
-      "out_degree": 0,
-      "total_volume": 91287.54,
-      "is_target": false,
+      "id": "241121-80F01B390",
+      "in_degree": 1,
+      "out_degree": 1,
+      "total_volume": 19017.805500000002,
+      "is_target": true,
       "is_flagged": true
     },
     {
@@ -4818,26 +5312,26 @@
       "is_flagged": true
     },
     {
-      "id": "241121-80F01B390",
-      "in_degree": 1,
-      "out_degree": 1,
-      "total_volume": 19017.805500000002,
-      "is_target": true,
+      "id": "17863-810C289B0",
+      "in_degree": 10,
+      "out_degree": 0,
+      "total_volume": 91287.54,
+      "is_target": false,
       "is_flagged": true
     }
   ],
   "links": [
     {
-      "source": "139298-80E95D6A0",
-      "target": "241121-80F01B390",
-      "total_amount": 8390.2255,
+      "source": "241121-80F01B390",
+      "target": "17863-810C289B0",
+      "total_amount": 10627.58,
       "transaction_count": 1,
       "is_flagged": false
     },
     {
-      "source": "241121-80F01B390",
-      "target": "17863-810C289B0",
-      "total_amount": 10627.58,
+      "source": "139298-80E95D6A0",
+      "target": "241121-80F01B390",
+      "total_amount": 8390.2255,
       "transaction_count": 1,
       "is_flagged": false
     }
@@ -4847,7 +5341,7 @@
 
 ---
 
-### 15. `GET /api/audit/logs?limit=2`
+### 20. `GET /api/audit/logs?limit=2`
 ```json
 [
   {
@@ -4856,8 +5350,12 @@
     "alert_id": null,
     "action": "needs-info",
     "note": "Documented sample incident disposition requesting KYC refresh.",
+    "user_id": 1,
+    "user_role": "analyst",
     "analyst_id": "analyst_docs_demo",
-    "timestamp": "2026-11-21T03:09:48.203170+00:00"
+    "timestamp": "2026-11-21T11:26:26.422262+00:00",
+    "prev_hash": "df23fff0914ed798e64ac6fa9af86c4c1181e41c08b9417856c28a170958bd6b",
+    "row_hash": "4e111517347b1f6f7705ace0084e565c8d0596583538ef4977f247deca14e44d"
   },
   {
     "id": 1,
@@ -4865,15 +5363,31 @@
     "alert_id": "ALERT_ML_00265",
     "action": "escalate",
     "note": "Documented sample decision on alert for SAR review.",
+    "user_id": 1,
+    "user_role": "analyst",
     "analyst_id": "analyst_docs_demo",
-    "timestamp": "2026-11-21T03:09:48.121743+00:00"
+    "timestamp": "2026-11-21T11:26:26.067557+00:00",
+    "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+    "row_hash": "df23fff0914ed798e64ac6fa9af86c4c1181e41c08b9417856c28a170958bd6b"
   }
 ]
 ```
 
 ---
 
-### 16. `GET /api/model-card`
+### 21. `GET /api/audit/verify`
+```json
+{
+  "is_valid": true,
+  "records_evaluated": 2,
+  "head_hash": "4e111517347b1f6f7705ace0084e565c8d0596583538ef4977f247deca14e44d",
+  "error_message": null
+}
+```
+
+---
+
+### 22. `GET /api/model-card`
 ```json
 {
   "model_card": {
@@ -4990,6 +5504,532 @@
         "total_records": 15000
       }
     }
+  },
+  "experimental_models": {
+    "status": "completed",
+    "timestamp": "2026-11-21T05:38:07Z",
+    "operational_baseline": {
+      "model": "XGBoost_NoType_Seed_0",
+      "test_auprc": 0.3534,
+      "source": "data/models/prism_best_model.pkl"
+    },
+    "models": {
+      "DirectionalGraphSAGE": {
+        "architecture": "DirectionalGraphSAGE (Bidirectional SAGEConv, 2 layers, 64 hidden)",
+        "aggregated_metrics": {
+          "validation": {
+            "auprc": {
+              "mean": 0.2725,
+              "std": 0.0724,
+              "values": [
+                0.1734,
+                0.3001,
+                0.3441
+              ]
+            },
+            "roc_auc": {
+              "mean": 0.786,
+              "std": 0.0573,
+              "values": [
+                0.7049,
+                0.8246,
+                0.8284
+              ]
+            },
+            "precision": {
+              "mean": 0.1133,
+              "std": 0.0129,
+              "values": [
+                0.0951,
+                0.1216,
+                0.1231
+              ]
+            },
+            "recall": {
+              "mean": 0.6996,
+              "std": 0.1228,
+              "values": [
+                0.5261,
+                0.7926,
+                0.7802
+              ]
+            },
+            "f2": {
+              "mean": 0.3433,
+              "std": 0.0476,
+              "values": [
+                0.276,
+                0.3767,
+                0.3773
+              ]
+            }
+          },
+          "test": {
+            "auprc": {
+              "mean": 0.3905,
+              "std": 0.0669,
+              "values": [
+                0.2983,
+                0.4551,
+                0.418
+              ]
+            },
+            "roc_auc": {
+              "mean": 0.8225,
+              "std": 0.0366,
+              "values": [
+                0.7736,
+                0.8617,
+                0.8323
+              ]
+            },
+            "precision": {
+              "mean": 0.2206,
+              "std": 0.0028,
+              "values": [
+                0.2244,
+                0.2197,
+                0.2176
+              ]
+            },
+            "recall": {
+              "mean": 0.7887,
+              "std": 0.1257,
+              "values": [
+                0.6119,
+                0.8928,
+                0.8613
+              ]
+            },
+            "f2": {
+              "mean": 0.5165,
+              "std": 0.0439,
+              "values": [
+                0.4548,
+                0.5536,
+                0.5411
+              ]
+            }
+          },
+          "seeds": [
+            0,
+            1,
+            2
+          ]
+        },
+        "runs": [
+          {
+            "seed": 0,
+            "best_epoch": 2,
+            "training_time": 11.41,
+            "val_metrics": {
+              "model_name": "DirectionalGraphSAGE_val_s0",
+              "threshold": 0.4823,
+              "precision": 0.0951,
+              "recall": 0.5261,
+              "f1": 0.1611,
+              "f2": 0.276,
+              "auprc": 0.1734,
+              "roc_auc": 0.7049,
+              "true_positives": 383,
+              "false_positives": 3644,
+              "true_negatives": 10186,
+              "false_negatives": 345,
+              "total_samples": 14558,
+              "fraud_prevalence": 0.05
+            },
+            "test_metrics": {
+              "model_name": "DirectionalGraphSAGE_test_s0",
+              "threshold": 0.4823,
+              "precision": 0.2244,
+              "recall": 0.6119,
+              "f1": 0.3284,
+              "f2": 0.4548,
+              "auprc": 0.2983,
+              "roc_auc": 0.7736,
+              "true_positives": 913,
+              "false_positives": 3156,
+              "true_negatives": 10012,
+              "false_negatives": 579,
+              "total_samples": 14660,
+              "fraud_prevalence": 0.1018
+            },
+            "artifact_file": "gnn_ext_directionalgraphsage_seed0.pt"
+          },
+          {
+            "seed": 1,
+            "best_epoch": 100,
+            "training_time": 69.34,
+            "val_metrics": {
+              "model_name": "DirectionalGraphSAGE_val_s1",
+              "threshold": 0.4239,
+              "precision": 0.1216,
+              "recall": 0.7926,
+              "f1": 0.2108,
+              "f2": 0.3767,
+              "auprc": 0.3001,
+              "roc_auc": 0.8246,
+              "true_positives": 577,
+              "false_positives": 4169,
+              "true_negatives": 9661,
+              "false_negatives": 151,
+              "total_samples": 14558,
+              "fraud_prevalence": 0.05
+            },
+            "test_metrics": {
+              "model_name": "DirectionalGraphSAGE_test_s1",
+              "threshold": 0.4239,
+              "precision": 0.2197,
+              "recall": 0.8928,
+              "f1": 0.3527,
+              "f2": 0.5536,
+              "auprc": 0.4551,
+              "roc_auc": 0.8617,
+              "true_positives": 1332,
+              "false_positives": 4730,
+              "true_negatives": 8438,
+              "false_negatives": 160,
+              "total_samples": 14660,
+              "fraud_prevalence": 0.1018
+            },
+            "artifact_file": "gnn_ext_directionalgraphsage_seed1.pt"
+          },
+          {
+            "seed": 2,
+            "best_epoch": 100,
+            "training_time": 1737.13,
+            "val_metrics": {
+              "model_name": "DirectionalGraphSAGE_val_s2",
+              "threshold": 0.2674,
+              "precision": 0.1231,
+              "recall": 0.7802,
+              "f1": 0.2126,
+              "f2": 0.3773,
+              "auprc": 0.3441,
+              "roc_auc": 0.8284,
+              "true_positives": 568,
+              "false_positives": 4047,
+              "true_negatives": 9783,
+              "false_negatives": 160,
+              "total_samples": 14558,
+              "fraud_prevalence": 0.05
+            },
+            "test_metrics": {
+              "model_name": "DirectionalGraphSAGE_test_s2",
+              "threshold": 0.2674,
+              "precision": 0.2176,
+              "recall": 0.8613,
+              "f1": 0.3474,
+              "f2": 0.5411,
+              "auprc": 0.418,
+              "roc_auc": 0.8323,
+              "true_positives": 1285,
+              "false_positives": 4620,
+              "true_negatives": 8548,
+              "false_negatives": 207,
+              "total_samples": 14660,
+              "fraud_prevalence": 0.1018
+            },
+            "artifact_file": "gnn_ext_directionalgraphsage_seed2.pt"
+          }
+        ]
+      },
+      "DirectionalGAT": {
+        "architecture": "DirectionalGAT (GATv2Conv, 4 heads, 2 layers, 64 hidden)",
+        "aggregated_metrics": {
+          "validation": {
+            "auprc": {
+              "mean": 0.1277,
+              "std": 0.0098,
+              "values": [
+                0.1353,
+                0.1139,
+                0.1338
+              ]
+            },
+            "roc_auc": {
+              "mean": 0.7128,
+              "std": 0.0041,
+              "values": [
+                0.7163,
+                0.7151,
+                0.707
+              ]
+            },
+            "precision": {
+              "mean": 0.0881,
+              "std": 0.0089,
+              "values": [
+                0.0809,
+                0.0827,
+                0.1006
+              ]
+            },
+            "recall": {
+              "mean": 0.728,
+              "std": 0.1024,
+              "values": [
+                0.7885,
+                0.8118,
+                0.5838
+              ]
+            },
+            "f2": {
+              "mean": 0.2927,
+              "std": 0.0045,
+              "values": [
+                0.2867,
+                0.2937,
+                0.2977
+              ]
+            }
+          },
+          "test": {
+            "auprc": {
+              "mean": 0.191,
+              "std": 0.0134,
+              "values": [
+                0.19,
+                0.1752,
+                0.2079
+              ]
+            },
+            "roc_auc": {
+              "mean": 0.7438,
+              "std": 0.0178,
+              "values": [
+                0.7288,
+                0.7338,
+                0.7689
+              ]
+            },
+            "precision": {
+              "mean": 0.1743,
+              "std": 0.0164,
+              "values": [
+                0.1615,
+                0.1639,
+                0.1974
+              ]
+            },
+            "recall": {
+              "mean": 0.8872,
+              "std": 0.0494,
+              "values": [
+                0.9155,
+                0.9283,
+                0.8177
+              ]
+            },
+            "f2": {
+              "mean": 0.4853,
+              "std": 0.0122,
+              "values": [
+                0.4735,
+                0.4803,
+                0.5022
+              ]
+            }
+          },
+          "seeds": [
+            0,
+            1,
+            2
+          ]
+        },
+        "runs": [
+          {
+            "seed": 0,
+            "best_epoch": 9,
+            "training_time": 31.47,
+            "val_metrics": {
+              "model_name": "DirectionalGAT_val_s0",
+              "threshold": 0.4129,
+              "precision": 0.0809,
+              "recall": 0.7885,
+              "f1": 0.1467,
+              "f2": 0.2867,
+              "auprc": 0.1353,
+              "roc_auc": 0.7163,
+              "true_positives": 574,
+              "false_positives": 6524,
+              "true_negatives": 7306,
+              "false_negatives": 154,
+              "total_samples": 14558,
+              "fraud_prevalence": 0.05
+            },
+            "test_metrics": {
+              "model_name": "DirectionalGAT_test_s0",
+              "threshold": 0.4129,
+              "precision": 0.1615,
+              "recall": 0.9155,
+              "f1": 0.2746,
+              "f2": 0.4735,
+              "auprc": 0.19,
+              "roc_auc": 0.7288,
+              "true_positives": 1366,
+              "false_positives": 7091,
+              "true_negatives": 6077,
+              "false_negatives": 126,
+              "total_samples": 14660,
+              "fraud_prevalence": 0.1018
+            },
+            "artifact_file": "gnn_ext_directionalgat_seed0.pt"
+          },
+          {
+            "seed": 1,
+            "best_epoch": 6,
+            "training_time": 29.13,
+            "val_metrics": {
+              "model_name": "DirectionalGAT_val_s1",
+              "threshold": 0.4736,
+              "precision": 0.0827,
+              "recall": 0.8118,
+              "f1": 0.1501,
+              "f2": 0.2937,
+              "auprc": 0.1139,
+              "roc_auc": 0.7151,
+              "true_positives": 591,
+              "false_positives": 6557,
+              "true_negatives": 7273,
+              "false_negatives": 137,
+              "total_samples": 14558,
+              "fraud_prevalence": 0.05
+            },
+            "test_metrics": {
+              "model_name": "DirectionalGAT_test_s1",
+              "threshold": 0.4736,
+              "precision": 0.1639,
+              "recall": 0.9283,
+              "f1": 0.2786,
+              "f2": 0.4803,
+              "auprc": 0.1752,
+              "roc_auc": 0.7338,
+              "true_positives": 1385,
+              "false_positives": 7064,
+              "true_negatives": 6104,
+              "false_negatives": 107,
+              "total_samples": 14660,
+              "fraud_prevalence": 0.1018
+            },
+            "artifact_file": "gnn_ext_directionalgat_seed1.pt"
+          },
+          {
+            "seed": 2,
+            "best_epoch": 6,
+            "training_time": 24.48,
+            "val_metrics": {
+              "model_name": "DirectionalGAT_val_s2",
+              "threshold": 0.4715,
+              "precision": 0.1006,
+              "recall": 0.5838,
+              "f1": 0.1716,
+              "f2": 0.2977,
+              "auprc": 0.1338,
+              "roc_auc": 0.707,
+              "true_positives": 425,
+              "false_positives": 3801,
+              "true_negatives": 10029,
+              "false_negatives": 303,
+              "total_samples": 14558,
+              "fraud_prevalence": 0.05
+            },
+            "test_metrics": {
+              "model_name": "DirectionalGAT_test_s2",
+              "threshold": 0.4715,
+              "precision": 0.1974,
+              "recall": 0.8177,
+              "f1": 0.3181,
+              "f2": 0.5022,
+              "auprc": 0.2079,
+              "roc_auc": 0.7689,
+              "true_positives": 1220,
+              "false_positives": 4959,
+              "true_negatives": 8209,
+              "false_negatives": 272,
+              "total_samples": 14660,
+              "fraud_prevalence": 0.1018
+            },
+            "artifact_file": "gnn_ext_directionalgat_seed2.pt"
+          }
+        ]
+      }
+    },
+    "best_gnn_candidate": {
+      "architecture": "DirectionalGraphSAGE",
+      "seed": 2,
+      "val_auprc": 0.3441,
+      "test_auprc": 0.418,
+      "artifact_file": "gnn_ext_directionalgraphsage_seed2.pt"
+    },
+    "paired_bootstrap": {
+      "mean_diff": 0.0648,
+      "ci_95": [
+        0.0436,
+        0.0871
+      ],
+      "n_resamples": 1000,
+      "ci_strictly_positive": true
+    },
+    "fusion_evaluation": {
+      "best_blend_weight_gnn": 0.9,
+      "grid_search": {
+        "0.0": 0.3306,
+        "0.1": 0.3353,
+        "0.2": 0.3356,
+        "0.3": 0.3369,
+        "0.4": 0.3384,
+        "0.5": 0.3406,
+        "0.6": 0.3438,
+        "0.7": 0.3472,
+        "0.8": 0.3526,
+        "0.9": 0.3575,
+        "1.0": 0.3441
+      },
+      "xgb_val_base_auprc": 0.3306,
+      "fusion_val_auprc": 0.3575,
+      "val_auprc_gain": 0.0269,
+      "optimal_threshold": 0.6879,
+      "val_metrics": {
+        "model_name": "Fusion_Val",
+        "threshold": 0.6879,
+        "precision": 0.1245,
+        "recall": 0.7775,
+        "f1": 0.2146,
+        "f2": 0.3794,
+        "auprc": 0.3575,
+        "roc_auc": 0.8324,
+        "true_positives": 566,
+        "false_positives": 3981,
+        "true_negatives": 9849,
+        "false_negatives": 162,
+        "total_samples": 14558,
+        "fraud_prevalence": 0.05
+      },
+      "test_metrics": {
+        "model_name": "Fusion_Test",
+        "threshold": 0.6879,
+        "precision": 0.2318,
+        "recall": 0.7078,
+        "f1": 0.3492,
+        "f2": 0.5017,
+        "auprc": 0.439,
+        "roc_auc": 0.8365,
+        "true_positives": 1056,
+        "false_positives": 3500,
+        "true_negatives": 9668,
+        "false_negatives": 436,
+        "total_samples": 14660,
+        "fraud_prevalence": 0.1018
+      },
+      "bootstrap_95_ci": [
+        0.0436,
+        0.0871
+      ],
+      "recommend_adoption": true,
+      "decision": "recommend fusion"
+    },
+    "final_decision": "recommend fusion"
   },
   "governance_limits": {
     "synthetic_benchmark": "Synthetic benchmark with artificially enriched fraud prevalence (50x uplift over IBM AML HI-Small source: original benchmark prevalence 0.103% enriched to 5.177%).",

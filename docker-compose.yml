@@ -1,10 +1,36 @@
 services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: prism-backend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      - PRISM_ENV=production
+      - PRISM_SECRET_KEY=${PRISM_SECRET_KEY:-prism-production-entropy-key-change-in-prod}
+      - PRISM_DB_PATH=/app/data/decisions.db
+      - PRISM_AUTH_DB_PATH=/app/data/auth.db
+      - PRISM_GRAPH_BACKEND=networkx
+      - FALKORDB_HOST=falkordb
+      - FALKORDB_PORT=6379
+    volumes:
+      - prism_data:/app/data
+    depends_on:
+      falkordb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
   falkordb:
     image: falkordb/falkordb:v0.5.2
     container_name: prism-falkordb
     restart: unless-stopped
     ports:
-      # Bind strictly to localhost: not exposed beyond the local machine
       - "127.0.0.1:6379:6379"
     environment:
       - FALKORDB_PASSWORD=${FALKORDB_PASSWORD:-}
@@ -18,3 +44,4 @@ services:
 
 volumes:
   falkordb_data:
+  prism_data:

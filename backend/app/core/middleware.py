@@ -22,7 +22,7 @@ MAX_BODY_SIZE = 1 * 1024 * 1024  # 1 MB
 
 # Sliding window rate limiter: IP/User -> deque of timestamps
 _rate_limits: Dict[str, collections.deque] = collections.defaultdict(collections.deque)
-RATE_LIMIT_REQUESTS = 300
+RATE_LIMIT_REQUESTS = int(os.getenv("PRISM_GLOBAL_RATE_LIMIT", "300"))
 RATE_LIMIT_WINDOW = 60  # seconds
 
 
@@ -43,11 +43,12 @@ class SecurityHardeningMiddleware(BaseHTTPMiddleware):
         while timestamps and timestamps[0] < now - RATE_LIMIT_WINDOW:
             timestamps.popleft()
 
-        # Check rate limit (allow up to 300 requests/minute)
-        if len(timestamps) >= RATE_LIMIT_REQUESTS:
+        # Check rate limit (allow up to configured requests/minute, default 300)
+        max_rate = int(os.getenv("PRISM_GLOBAL_RATE_LIMIT", "300"))
+        if len(timestamps) >= max_rate:
             return JSONResponse(
                 status_code=429,
-                content={"error": "Too Many Requests", "detail": "Rate limit exceeded (300 requests per minute)."},
+                content={"error": "Too Many Requests", "detail": f"Rate limit exceeded ({max_rate} requests per minute)."},
             )
         timestamps.append(now)
 

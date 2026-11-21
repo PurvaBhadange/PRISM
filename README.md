@@ -121,6 +121,10 @@ The platform is guarded by a comprehensive testing harness with **64 automated t
 
 | Test Area | Scope | Test File | Test Count | Status |
 | :--- | :--- | :--- | :--- | :--- |
+| **Authentication & RBAC** | Argon2id hashing, session lifecycle, CSRF tokens, role permissions | `tests/test_stage1_auth.py` | 16 | **PASS** |
+| **Graph Database Abstraction** | GraphBackend ABC, NetworkX & FalkorDB Cypher, 20-node parity | `tests/test_stage2_graph.py` | 4 | **PASS** |
+| **Extended GNN Evaluation** | Directional GraphSAGE, Directional GAT, paired bootstrap, fusion | `tests/test_stage3_gnn.py` | 5 | **PASS** |
+| **Grounded Assistant & SAR** | Evidence pack, FinCEN SAR draft, legal non-guilt, audit chain | `tests/test_stage4_assistant.py` | 6 | **PASS** |
 | **Data Leakage & Priors** | Option B decoupling, torch-free priors, unknown cold-start handling | `tests/test_issue_019_regression.py` | 14 | **PASS** |
 | **FastAPI Backend** | 16 route handlers, pagination, filters, TreeSHAP, audit logging, partitions | `tests/test_backend_api.py` | 20 | **PASS** |
 | **ML Model Integrity** | XGBoost training, serialization, evaluation metrics, CPU determinism | `tests/test_models.py` | 3 | **PASS** |
@@ -132,10 +136,13 @@ The platform is guarded by a comprehensive testing harness with **64 automated t
 
 ### Running the Test Suite
 ```powershell
-# 1. Run all 64 automated tests across the test suite
+# 1. Run all 95+ automated tests across the comprehensive test suite
 python -m pytest tests/ -v
 
-# 2. Run the end-to-end smoke verification (requires running demo workstation)
+# 2. Run the high-concurrency 4,000-request load test
+python scripts/load_test.py
+
+# 3. Run the end-to-end smoke verification (requires running demo workstation)
 python scripts/smoke_demo.py
 ```
 
@@ -198,10 +205,20 @@ python scripts/smoke_demo.py
 
 ---
 
-## 6. Demonstration Walkthrough
+## 6. Demonstration Walkthrough & Technical Reports
 
 For a step-by-step 5-minute compliance demonstration script using verified live IDs (`ALERT_ML_00001`, `INC-0001`, `150240-812D22980`), see:
 📄 **[`docs/DEMO_WALKTHROUGH.md`](docs/DEMO_WALKTHROUGH.md)**
+
+For security architecture, threat model, and owner checklists:
+📄 **[`docs/SECURITY.md`](docs/SECURITY.md)**  
+📄 **[`docs/OWNER_SECURITY_CHECKLIST.md`](docs/OWNER_SECURITY_CHECKLIST.md)**  
+
+For operational latency benchmarks and SLA verification:
+📄 **[`docs/PERFORMANCE.md`](docs/PERFORMANCE.md)**  
+
+For GNN evaluation, paired bootstrap tests, and rank-normalized fusion analysis:
+📄 **[`docs/GRAPHSAGE_EVALUATION_REPORT.md`](docs/GRAPHSAGE_EVALUATION_REPORT.md)**  
 
 High-resolution screenshots for 1440px desktop and 390px mobile viewports are archived in:
 📁 **[`docs/screenshots/`](docs/screenshots/)**

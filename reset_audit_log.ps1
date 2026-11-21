@@ -14,7 +14,8 @@ if (Test-Path $dbPath) {
 
 # Re-initialize clean SQLite schema and print head hash
 $pythonExe = if (Test-Path "$PSScriptRoot/.venv/Scripts/python.exe") { "$PSScriptRoot/.venv/Scripts/python.exe" } else { "python" }
-$headHash = & $pythonExe -c "from backend.app.services.decision_service import DecisionService; s = DecisionService('$PSScriptRoot/data/decisions.db'); print(s.get_head_hash())"
+$cleanRoot = $PSScriptRoot.Replace('\', '/')
+$headHash = & $pythonExe -c "from backend.app.services.decision_service import DecisionService; s = DecisionService('$cleanRoot/data/decisions.db'); print(s.get_head_hash())"
 Write-Host "  Created fresh, empty audit log database at: $dbPath" -ForegroundColor Green
 Write-Host "  Audit Trail Genesis Head Hash: $headHash" -ForegroundColor Cyan
 Write-Host "Audit log reset complete. Demo will start with a clean case management trail." -ForegroundColor Green

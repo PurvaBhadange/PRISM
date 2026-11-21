@@ -27,10 +27,11 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
-from backend.app.services.auth_service import AuthService
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
+
+from backend.app.services.auth_service import AuthService
 
 BASE_URL = os.getenv("PRISM_API_URL", "http://127.0.0.1:8000")
 

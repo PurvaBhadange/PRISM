@@ -1,406 +1,526 @@
-﻿[2026-11-21 08:50:12.066 +05:30] PRISM VERIFICATION RUNNER INITIALIZED (NON-INTERACTIVE)
-[2026-11-21 08:50:12.087 +05:30] Project Root: C:\Users\purva\OneDrive\Desktop\PROJECTS\PRISM\PRISM
-[2026-11-21 08:50:12.089 +05:30] Python Binary: C:\Users\purva\OneDrive\Desktop\PROJECTS\PRISM\PRISM/.venv/Scripts/python.exe
-[2026-11-21 08:50:12.102 +05:30] ========================================================================
-[2026-11-21 08:50:12.105 +05:30] START STEP: 1. Reset Analyst Audit Log at 2026-11-21 08:50:12.101 +05:30 (Timeout: 60s)
-[2026-11-21 08:50:12.106 +05:30] ========================================================================
-[2026-11-21 08:50:14.068 +05:30] Resetting PRISM Analyst Audit Log for Fresh Demo...
-[2026-11-21 08:50:14.070 +05:30]   Backed up existing audit log to: C:\Users\purva\OneDrive\Desktop\PROJECTS\PRISM\PRISM/data/decisions_backup_20261121_085013.db
-[2026-11-21 08:50:14.072 +05:30]   Created fresh, empty audit log database at: C:\Users\purva\OneDrive\Desktop\PROJECTS\PRISM\PRISM/data/decisions.db
-[2026-11-21 08:50:14.074 +05:30] Audit log reset complete. Demo will start with a clean case management trail.
-[2026-11-21 08:50:14.092 +05:30] >>> RESULT: SUCCESS (1. Reset Analyst Audit Log) in 1.97s | Finished at 2026-11-21 08:50:14.082 +05:30
-[2026-11-21 08:50:14.093 +05:30] ========================================================================
-[2026-11-21 08:50:14.094 +05:30] START STEP: 2. Verify Initial Audit Log Row Count is 0 at 2026-11-21 08:50:14.093 +05:30 (Timeout: 30s)
-[2026-11-21 08:50:14.095 +05:30] ========================================================================
-[2026-11-21 08:50:14.275 +05:30] data/decisions.db row count: 0
-[2026-11-21 08:50:14.279 +05:30] >>> RESULT: SUCCESS (2. Verify Initial Audit Log Row Count is 0) in 0.18s | Finished at 2026-11-21 08:50:14.278 +05:30
-[2026-11-21 08:50:14.281 +05:30] ========================================================================
-[2026-11-21 08:50:14.312 +05:30] START STEP: 3. Run Full Pytest Test Suite (60+ tests) at 2026-11-21 08:50:14.281 +05:30 (Timeout: 600s)
-[2026-11-21 08:50:14.316 +05:30] ========================================================================
-[2026-11-21 08:50:39.236 +05:30] ============================= test session starts =============================
-[2026-11-21 08:50:39.239 +05:30] platform win32 -- Python 3.14.6, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\purva\OneDrive\Desktop\PROJECTS\PRISM\PRISM\.venv\Scripts\python.exe
-[2026-11-21 08:50:39.240 +05:30] cachedir: .pytest_cache
-[2026-11-21 08:50:39.240 +05:30] rootdir: C:\Users\purva\OneDrive\Desktop\PROJECTS\PRISM\PRISM
-[2026-11-21 08:50:39.241 +05:30] plugins: anyio-4.16.0
-[2026-11-21 08:50:39.242 +05:30] collecting ... collected 66 items
-[2026-11-21 08:50:39.243 +05:30] tests/test_backend_api.py::test_01_health_endpoint PASSED                [  1%]
-[2026-11-21 08:50:39.245 +05:30] tests/test_backend_api.py::test_02_summary_endpoint PASSED               [  3%]
-[2026-11-21 08:50:39.246 +05:30] tests/test_backend_api.py::test_03_alerts_list_and_filters PASSED        [  4%]
-[2026-11-21 08:50:39.248 +05:30] tests/test_backend_api.py::test_04_alert_detail_and_404 PASSED           [  6%]
-[2026-11-21 08:50:39.249 +05:30] tests/test_backend_api.py::test_05_incidents_list_and_detail PASSED      [  7%]
-[2026-11-21 08:50:39.251 +05:30] tests/test_backend_api.py::test_06_account_profile_and_graph PASSED      [  9%]
-[2026-11-21 08:50:39.253 +05:30] tests/test_backend_api.py::test_07_alert_explanation PASSED              [ 10%]
-[2026-11-21 08:50:39.254 +05:30] tests/test_backend_api.py::test_08_model_card PASSED                     [ 12%]
-[2026-11-21 08:50:39.256 +05:30] tests/test_backend_api.py::test_09_incident_summary_evidence_grounding PASSED [ 13%]
-[2026-11-21 08:50:39.257 +05:30] tests/test_backend_api.py::test_10_analyst_decision_audit_trail PASSED   [ 15%]
-[2026-11-21 08:50:39.259 +05:30] tests/test_backend_api.py::test_11_validation_errors PASSED              [ 16%]
-[2026-11-21 08:50:39.261 +05:30] tests/test_backend_api.py::test_12_audit_logs_and_alert_decision PASSED  [ 18%]
-[2026-11-21 08:50:39.263 +05:30] tests/test_backend_api.py::test_13_incident_narrative_and_disclaimer_safeguards PASSED [ 19%]
-[2026-11-21 08:50:39.265 +05:30] tests/test_backend_api.py::test_14_step0_enhancements PASSED             [ 21%]
-[2026-11-21 08:50:39.267 +05:30] tests/test_backend_api.py::test_15_stage6_distinct_flow_and_detector_limits PASSED [ 22%]
-[2026-11-21 08:50:39.268 +05:30] tests/test_backend_api.py::test_16_stage5_prism_db_path_env_isolation PASSED [ 24%]
-[2026-11-21 08:50:39.270 +05:30] tests/test_backend_api.py::test_17_real_database_untouched PASSED        [ 25%]
-[2026-11-21 08:50:39.271 +05:30] tests/test_backend_api.py::test_18_incident_decision_membership_validation PASSED [ 27%]
-[2026-11-21 08:50:39.272 +05:30] tests/test_backend_api.py::test_19_alert_decision_membership_validation PASSED [ 28%]
-[2026-11-21 08:50:39.273 +05:30] tests/test_backend_api.py::test_20_stage10_linkage_partitions_and_typology_fields PASSED [ 30%]
-[2026-11-21 08:50:39.274 +05:30] tests/test_backend_api.py::test_21_stage11_incidents_scope_and_demo_chain PASSED [ 31%]
-[2026-11-21 08:50:39.275 +05:30] tests/test_backend_api.py::test_22_stage11_regression_alerts_max_page_size PASSED [ 33%]
-[2026-11-21 08:50:39.276 +05:30] tests/test_features.py::test_feature_extractor_reproducibility PASSED    [ 34%]
-[2026-11-21 08:50:39.277 +05:30] tests/test_gnn_dataset.py::test_tensor_dimensions_and_schema PASSED      [ 36%]
-[2026-11-21 08:50:39.279 +05:30] tests/test_gnn_dataset.py::test_edge_direction_preservation PASSED       [ 37%]
-[2026-11-21 08:50:39.280 +05:30] tests/test_gnn_dataset.py::test_cold_start_node_handling PASSED          [ 39%]
-[2026-11-21 08:50:39.281 +05:30] tests/test_gnn_dataset.py::test_entity_type_future_invariance PASSED     [ 40%]
-[2026-11-21 08:50:39.282 +05:30] tests/test_gnn_dataset.py::test_temporal_isolation_no_future_information PASSED [ 42%]
-[2026-11-21 08:50:39.283 +05:30] tests/test_gnn_dataset.py::test_reproducible_graph_construction PASSED   [ 43%]
-[2026-11-21 08:50:39.284 +05:30] tests/test_gnn_dataset.py::test_edge_label_mapping_integrity PASSED      [ 45%]
-[2026-11-21 08:50:39.285 +05:30] tests/test_graphsage.py::test_graphsage_architecture_forward_shape PASSED [ 46%]
-[2026-11-21 08:50:39.286 +05:30] tests/test_graphsage.py::test_direction_sensitivity PASSED               [ 48%]
-[2026-11-21 08:50:39.288 +05:30] tests/test_graphsage.py::test_inductive_cold_start_support PASSED        [ 50%]
-[2026-11-21 08:50:39.288 +05:30] tests/test_graphsage.py::test_backward_pass_and_gradient_flow PASSED     [ 51%]
-[2026-11-21 08:50:39.289 +05:30] tests/test_graphsage.py::test_trainer_validation_selection_and_early_stopping PASSED [ 53%]
-[2026-11-21 08:50:39.290 +05:30] tests/test_graphsage.py::test_quarantined_test_evaluation PASSED         [ 54%]
-[2026-11-21 08:50:39.290 +05:30] tests/test_graphsage.py::test_scaler_preserves_binary_indicators_and_standardizes_continuous PASSED [ 56%]
-[2026-11-21 08:50:39.291 +05:30] tests/test_issue_019_regression.py::test_1_training_known_individual_entities PASSED [ 57%]
-[2026-11-21 08:50:39.292 +05:30] tests/test_issue_019_regression.py::test_2_training_known_business_entities PASSED [ 59%]
-[2026-11-21 08:50:39.293 +05:30] tests/test_issue_019_regression.py::test_3_training_known_shell_entities PASSED [ 60%]
-[2026-11-21 08:50:39.294 +05:30] tests/test_issue_019_regression.py::test_4_validation_only_unseen_entities PASSED [ 62%]
-[2026-11-21 08:50:39.295 +05:30] tests/test_issue_019_regression.py::test_5_test_only_unseen_entities PASSED [ 63%]
-[2026-11-21 08:50:39.296 +05:30] tests/test_issue_019_regression.py::test_6_unknown_entities_never_assigned_individual_by_default PASSED [ 65%]
-[2026-11-21 08:50:39.297 +05:30] tests/test_issue_019_regression.py::test_7_node_and_edge_representations_remain_consistent PASSED [ 66%]
-[2026-11-21 08:50:39.297 +05:30] tests/test_issue_019_regression.py::test_8_no_dependence_on_original_globally_derived_parquet_columns PASSED [ 68%]
-[2026-11-21 08:50:39.299 +05:30] tests/test_issue_019_regression.py::test_9_future_activity_changes_not_altering_training_assignments PASSED [ 69%]
-[2026-11-21 08:50:39.299 +05:30] tests/test_issue_019_regression.py::test_10_feature_dimensions_and_ordering_unchanged PASSED [ 71%]
-[2026-11-21 08:50:39.300 +05:30] tests/test_issue_019_regression.py::test_11_both_endpoints_cold_start PASSED [ 72%]
-[2026-11-21 08:50:39.300 +05:30] tests/test_issue_019_regression.py::test_12_entity_types_none_raises_value_error PASSED [ 74%]
-[2026-11-21 08:50:39.301 +05:30] tests/test_issue_019_regression.py::test_13_subprocess_runner_imports_no_torch PASSED [ 75%]
-[2026-11-21 08:50:39.301 +05:30] tests/test_issue_019_regression.py::test_14_priors_module_equivalence PASSED [ 77%]
-[2026-11-21 08:50:39.303 +05:30] tests/test_models.py::test_metrics_and_f2 PASSED                         [ 78%]
-[2026-11-21 08:50:39.304 +05:30] tests/test_models.py::test_optimal_threshold_search PASSED               [ 80%]
-[2026-11-21 08:50:39.305 +05:30] tests/test_models.py::test_xgboost_bundle_serialization PASSED           [ 81%]
-[2026-11-21 08:50:39.305 +05:30] tests/test_pipelines.py::test_rule_detectors PASSED                      [ 83%]
-[2026-11-21 08:50:39.306 +05:30] tests/test_pipelines.py::test_alert_generation_and_tiering PASSED        [ 84%]
-[2026-11-21 08:50:39.307 +05:30] tests/test_pipelines.py::test_incident_clustering_with_hub_protection PASSED [ 86%]
-[2026-11-21 08:50:39.308 +05:30] tests/test_pipelines.py::test_recurrence_analysis PASSED                 [ 87%]
-[2026-11-21 08:50:39.308 +05:30] tests/test_pipelines.py::test_graph_context_timestamp_propagation PASSED [ 89%]
-[2026-11-21 08:50:39.309 +05:30] tests/test_pipelines.py::test_real_graph_building_and_recurrence_integration PASSED [ 90%]
-[2026-11-21 08:50:39.309 +05:30] tests/test_pipelines.py::test_recurrence_missing_timestamps_explicit_handling PASSED [ 92%]
-[2026-11-21 08:50:39.310 +05:30] tests/test_pipelines.py::test_recurrence_intermediate_activity_vs_gap PASSED [ 93%]
-[2026-11-21 08:50:39.311 +05:30] tests/test_pipelines.py::test_recurrence_multiple_transactions_same_window PASSED [ 95%]
-[2026-11-21 08:50:39.311 +05:30] tests/test_preprocessing.py::test_currency_conversion PASSED             [ 96%]
-[2026-11-21 08:50:39.312 +05:30] tests/test_preprocessing.py::test_cleaner_and_leakage_quarantine PASSED  [ 98%]
-[2026-11-21 08:50:39.313 +05:30] tests/test_preprocessing.py::test_chronological_split PASSED             [100%]
-[2026-11-21 08:50:39.314 +05:30] ============================== warnings summary ===============================
-[2026-11-21 08:50:39.315 +05:30] .venv\Lib\site-packages\fastapi\testclient.py:1
-[2026-11-21 08:50:39.315 +05:30]   C:\Users\purva\OneDrive\Desktop\PROJECTS\PRISM\PRISM\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
-[2026-11-21 08:50:39.316 +05:30]     from starlette.testclient import TestClient as TestClient  # noqa
-[2026-11-21 08:50:39.317 +05:30] .venv\Lib\site-packages\torch\jit\_script.py:1485
-[2026-11-21 08:50:39.317 +05:30]   C:\Users\purva\OneDrive\Desktop\PROJECTS\PRISM\PRISM\.venv\Lib\site-packages\torch\jit\_script.py:1485: FutureWarning: `torch.jit.script` is not supported in Python 3.14+ and may break. Please switch to `torch.compile` or `torch.export`.
-[2026-11-21 08:50:39.318 +05:30]     warnings.warn(
-[2026-11-21 08:50:39.318 +05:30] tests/test_backend_api.py::test_18_incident_decision_membership_validation
-[2026-11-21 08:50:39.320 +05:30] tests/test_backend_api.py::test_19_alert_decision_membership_validation
-[2026-11-21 08:50:39.321 +05:30]   C:\Users\purva\OneDrive\Desktop\PROJECTS\PRISM\PRISM\.venv\Lib\site-packages\fastapi\telemetry\_api.py:244: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
-[2026-11-21 08:50:39.321 +05:30]     return function(**arguments)
-[2026-11-21 08:50:39.322 +05:30] tests/test_graphsage.py: 201 warnings
-[2026-11-21 08:50:39.323 +05:30]   C:\Users\purva\OneDrive\Desktop\PROJECTS\PRISM\PRISM\.venv\Lib\site-packages\torch_geometric\inspector.py:433: DeprecationWarning: Failing to pass a value to the 'type_params' parameter of 'typing._eval_type' is deprecated, as it leads to incorrect behaviour when calling typing._eval_type on a stringified annotation that references a PEP 695 type parameter. It will be disallowed in Python 3.15.
-[2026-11-21 08:50:39.324 +05:30]     return typing._eval_type(value, _globals, None)  # type: ignore
-[2026-11-21 08:50:39.324 +05:30] -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-[2026-11-21 08:50:39.325 +05:30] ====================== 66 passed, 205 warnings in 19.97s ======================
-[2026-11-21 08:50:39.326 +05:30] >>> RESULT: SUCCESS (3. Run Full Pytest Test Suite (60+ tests)) in 25.01s | Finished at 2026-11-21 08:50:39.325 +05:30
-[2026-11-21 08:50:39.326 +05:30] ========================================================================
-[2026-11-21 08:50:39.327 +05:30] START STEP: 4. Verify Audit Log Row Count Remains 0 After Full Pytest (Database Isolation) at 2026-11-21 08:50:39.326 +05:30 (Timeout: 30s)
-[2026-11-21 08:50:39.328 +05:30] ========================================================================
-[2026-11-21 08:50:39.443 +05:30] data/decisions.db row count after full test suite: 0
-[2026-11-21 08:50:39.445 +05:30] >>> RESULT: SUCCESS (4. Verify Audit Log Row Count Remains 0 After Full Pytest (Database Isolation)) in 0.11s | Finished at 2026-11-21 08:50:39.445 +05:30
-[2026-11-21 08:50:39.446 +05:30] ========================================================================
-[2026-11-21 08:50:39.447 +05:30] START STEP: 5. Frontend Lint (npm run lint) at 2026-11-21 08:50:39.446 +05:30 (Timeout: 300s)
-[2026-11-21 08:50:39.448 +05:30] ========================================================================
-[2026-11-21 08:50:40.156 +05:30] > frontend@0.0.0 lint
-[2026-11-21 08:50:40.157 +05:30] > oxlint
-[2026-11-21 08:50:40.158 +05:30]   ! eslint(no-unused-vars): Catch parameter '_' is caught but never used.
-[2026-11-21 08:50:40.160 +05:30]     ,-[src/services/api.js:24:16]
-[2026-11-21 08:50:40.161 +05:30]  23 |         if (errorData.detail) detail = errorData.detail;
-[2026-11-21 08:50:40.162 +05:30]  24 |       } catch (_) {}
-[2026-11-21 08:50:40.163 +05:30]     :                |
-[2026-11-21 08:50:40.164 +05:30]     :                `-- '_' is declared here
-[2026-11-21 08:50:40.165 +05:30]  25 |       throw new Error(detail);
-[2026-11-21 08:50:40.166 +05:30]     `----
-[2026-11-21 08:50:40.167 +05:30]   help: Consider handling this error.
-[2026-11-21 08:50:40.167 +05:30]   ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
-[2026-11-21 08:50:40.168 +05:30]     ,-[src/pages/AccountProfilePage.jsx:12:5]
-[2026-11-21 08:50:40.169 +05:30]  10 | 
-[2026-11-21 08:50:40.169 +05:30]  11 |   useEffect(() => {
-[2026-11-21 08:50:40.170 +05:30]     :   ^^^^|^^^^
-[2026-11-21 08:50:40.171 +05:30]     :       `-- This is the containing effect
-[2026-11-21 08:50:40.171 +05:30]  12 |     setLoading(true);
-[2026-11-21 08:50:40.172 +05:30]     :     ^^^^^|^^^^
-[2026-11-21 08:50:40.173 +05:30]     :          `-- Avoid calling setState() directly within an effect
-[2026-11-21 08:50:40.174 +05:30]  13 |     api.getAccount(id)
-[2026-11-21 08:50:40.175 +05:30]     `----
-[2026-11-21 08:50:40.175 +05:30]   help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
-[2026-11-21 08:50:40.176 +05:30]   note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
-[2026-11-21 08:50:40.176 +05:30]   ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
-[2026-11-21 08:50:40.177 +05:30]     ,-[src/pages/GraphViewPage.jsx:41:5]
-[2026-11-21 08:50:40.178 +05:30]  39 | 
-[2026-11-21 08:50:40.179 +05:30]  40 |   useEffect(() => {
-[2026-11-21 08:50:40.180 +05:30]     :   ^^^^|^^^^
-[2026-11-21 08:50:40.181 +05:30]     :       `-- This is the containing effect
-[2026-11-21 08:50:40.182 +05:30]  41 |     fetchGraph();
-[2026-11-21 08:50:40.182 +05:30]     :     ^^^^^|^^^^
-[2026-11-21 08:50:40.183 +05:30]     :          `-- Avoid calling setState() directly within an effect
-[2026-11-21 08:50:40.183 +05:30]  42 |   }, [id, hops, maxNodes]);
-[2026-11-21 08:50:40.184 +05:30]     `----
-[2026-11-21 08:50:40.184 +05:30]   help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
-[2026-11-21 08:50:40.185 +05:30]   note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
-[2026-11-21 08:50:40.186 +05:30]   ! react-hooks(exhaustive-deps): React Hook useEffect has a missing dependency: 'fetchGraph'
-[2026-11-21 08:50:40.186 +05:30]     ,-[src/pages/GraphViewPage.jsx:42:6]
-[2026-11-21 08:50:40.187 +05:30]  40 |   useEffect(() => {
-[2026-11-21 08:50:40.187 +05:30]  41 |     fetchGraph();
-[2026-11-21 08:50:40.187 +05:30]     :     ^^^^^|^^^^
-[2026-11-21 08:50:40.189 +05:30]     :          `-- useEffect uses `fetchGraph` here
-[2026-11-21 08:50:40.190 +05:30]  42 |   }, [id, hops, maxNodes]);
-[2026-11-21 08:50:40.190 +05:30]     :      ^^^^^^^^^^^^^^^^^^^^
-[2026-11-21 08:50:40.191 +05:30]  43 | 
-[2026-11-21 08:50:40.191 +05:30]     `----
-[2026-11-21 08:50:40.192 +05:30]   help: Either include it or remove the dependency array.
-[2026-11-21 08:50:40.192 +05:30]   ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
-[2026-11-21 08:50:40.193 +05:30]     ,-[src/pages/AuditLogPage.jsx:31:5]
-[2026-11-21 08:50:40.193 +05:30]  29 | 
-[2026-11-21 08:50:40.194 +05:30]  30 |   useEffect(() => {
-[2026-11-21 08:50:40.195 +05:30]     :   ^^^^|^^^^
-[2026-11-21 08:50:40.195 +05:30]     :       `-- This is the containing effect
-[2026-11-21 08:50:40.196 +05:30]  31 |     fetchLogs();
-[2026-11-21 08:50:40.198 +05:30]     :     ^^^^|^^^^
-[2026-11-21 08:50:40.198 +05:30]     :         `-- Avoid calling setState() directly within an effect
-[2026-11-21 08:50:40.199 +05:30]  32 |   }, [alertId, incidentId]);
-[2026-11-21 08:50:40.209 +05:30]     `----
-[2026-11-21 08:50:40.210 +05:30]   help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
-[2026-11-21 08:50:40.211 +05:30]   note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
-[2026-11-21 08:50:40.212 +05:30]   ! react-hooks(exhaustive-deps): React Hook useEffect has a missing dependency: 'fetchLogs'
-[2026-11-21 08:50:40.213 +05:30]     ,-[src/pages/AuditLogPage.jsx:32:6]
-[2026-11-21 08:50:40.213 +05:30]  30 |   useEffect(() => {
-[2026-11-21 08:50:40.214 +05:30]  31 |     fetchLogs();
-[2026-11-21 08:50:40.215 +05:30]     :     ^^^^|^^^^
-[2026-11-21 08:50:40.215 +05:30]     :         `-- useEffect uses `fetchLogs` here
-[2026-11-21 08:50:40.216 +05:30]  32 |   }, [alertId, incidentId]);
-[2026-11-21 08:50:40.216 +05:30]     :      ^^^^^^^^^^^^^^^^^^^^^
-[2026-11-21 08:50:40.218 +05:30]  33 | 
-[2026-11-21 08:50:40.218 +05:30]     `----
-[2026-11-21 08:50:40.219 +05:30]   help: Either include it or remove the dependency array.
-[2026-11-21 08:50:40.219 +05:30]   ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
-[2026-11-21 08:50:40.220 +05:30]     ,-[src/pages/AlertDetailPage.jsx:43:5]
-[2026-11-21 08:50:40.221 +05:30]  41 | 
-[2026-11-21 08:50:40.222 +05:30]  42 |   useEffect(() => {
-[2026-11-21 08:50:40.222 +05:30]     :   ^^^^|^^^^
-[2026-11-21 08:50:40.223 +05:30]     :       `-- This is the containing effect
-[2026-11-21 08:50:40.223 +05:30]  43 |     fetchData();
-[2026-11-21 08:50:40.224 +05:30]     :     ^^^^|^^^^
-[2026-11-21 08:50:40.225 +05:30]     :         `-- Avoid calling setState() directly within an effect
-[2026-11-21 08:50:40.225 +05:30]  44 |   }, [id]);
-[2026-11-21 08:50:40.225 +05:30]     `----
-[2026-11-21 08:50:40.226 +05:30]   help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
-[2026-11-21 08:50:40.226 +05:30]   note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
-[2026-11-21 08:50:40.228 +05:30]   ! react-hooks(exhaustive-deps): React Hook useEffect has a missing dependency: 'fetchData'
-[2026-11-21 08:50:40.228 +05:30]     ,-[src/pages/AlertDetailPage.jsx:44:6]
-[2026-11-21 08:50:40.229 +05:30]  42 |   useEffect(() => {
-[2026-11-21 08:50:40.230 +05:30]  43 |     fetchData();
-[2026-11-21 08:50:40.231 +05:30]     :     ^^^^|^^^^
-[2026-11-21 08:50:40.231 +05:30]     :         `-- useEffect uses `fetchData` here
-[2026-11-21 08:50:40.232 +05:30]  44 |   }, [id]);
-[2026-11-21 08:50:40.233 +05:30]     :      ^^^^
-[2026-11-21 08:50:40.233 +05:30]  45 | 
-[2026-11-21 08:50:40.234 +05:30]     `----
-[2026-11-21 08:50:40.234 +05:30]   help: Either include it or remove the dependency array.
-[2026-11-21 08:50:40.235 +05:30]   ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
-[2026-11-21 08:50:40.236 +05:30]     ,-[src/pages/IncidentsPage.jsx:37:5]
-[2026-11-21 08:50:40.236 +05:30]  35 | 
-[2026-11-21 08:50:40.237 +05:30]  36 |   useEffect(() => {
-[2026-11-21 08:50:40.237 +05:30]     :   ^^^^|^^^^
-[2026-11-21 08:50:40.238 +05:30]     :       `-- This is the containing effect
-[2026-11-21 08:50:40.238 +05:30]  37 |     fetchIncidents();
-[2026-11-21 08:50:40.240 +05:30]     :     ^^^^^^^|^^^^^^
-[2026-11-21 08:50:40.240 +05:30]     :            `-- Avoid calling setState() directly within an effect
-[2026-11-21 08:50:40.241 +05:30]  38 |   }, [searchParams]);
-[2026-11-21 08:50:40.241 +05:30]     `----
-[2026-11-21 08:50:40.242 +05:30]   help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
-[2026-11-21 08:50:40.242 +05:30]   note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
-[2026-11-21 08:50:40.243 +05:30]   ! react-hooks(exhaustive-deps): React Hook useEffect has a missing dependency: 'fetchIncidents'
-[2026-11-21 08:50:40.243 +05:30]     ,-[src/pages/IncidentsPage.jsx:38:6]
-[2026-11-21 08:50:40.245 +05:30]  36 |   useEffect(() => {
-[2026-11-21 08:50:40.246 +05:30]  37 |     fetchIncidents();
-[2026-11-21 08:50:40.247 +05:30]     :     ^^^^^^^|^^^^^^
-[2026-11-21 08:50:40.247 +05:30]     :            `-- useEffect uses `fetchIncidents` here
-[2026-11-21 08:50:40.248 +05:30]  38 |   }, [searchParams]);
-[2026-11-21 08:50:40.249 +05:30]     :      ^^^^^^^^^^^^^^
-[2026-11-21 08:50:40.249 +05:30]  39 | 
-[2026-11-21 08:50:40.250 +05:30]     `----
-[2026-11-21 08:50:40.250 +05:30]   help: Either include it or remove the dependency array.
-[2026-11-21 08:50:40.251 +05:30]   ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
-[2026-11-21 08:50:40.252 +05:30]     ,-[src/pages/IncidentDetailPage.jsx:37:5]
-[2026-11-21 08:50:40.253 +05:30]  35 | 
-[2026-11-21 08:50:40.254 +05:30]  36 |   useEffect(() => {
-[2026-11-21 08:50:40.254 +05:30]     :   ^^^^|^^^^
-[2026-11-21 08:50:40.256 +05:30]     :       `-- This is the containing effect
-[2026-11-21 08:50:40.256 +05:30]  37 |     fetchData();
-[2026-11-21 08:50:40.257 +05:30]     :     ^^^^|^^^^
-[2026-11-21 08:50:40.257 +05:30]     :         `-- Avoid calling setState() directly within an effect
-[2026-11-21 08:50:40.259 +05:30]  38 |   }, [id]);
-[2026-11-21 08:50:40.259 +05:30]     `----
-[2026-11-21 08:50:40.260 +05:30]   help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
-[2026-11-21 08:50:40.260 +05:30]   note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
-[2026-11-21 08:50:40.261 +05:30]   ! react-hooks(exhaustive-deps): React Hook useEffect has a missing dependency: 'fetchData'
-[2026-11-21 08:50:40.262 +05:30]     ,-[src/pages/IncidentDetailPage.jsx:38:6]
-[2026-11-21 08:50:40.263 +05:30]  36 |   useEffect(() => {
-[2026-11-21 08:50:40.263 +05:30]  37 |     fetchData();
-[2026-11-21 08:50:40.264 +05:30]     :     ^^^^|^^^^
-[2026-11-21 08:50:40.264 +05:30]     :         `-- useEffect uses `fetchData` here
-[2026-11-21 08:50:40.266 +05:30]  38 |   }, [id]);
-[2026-11-21 08:50:40.266 +05:30]     :      ^^^^
-[2026-11-21 08:50:40.267 +05:30]  39 | 
-[2026-11-21 08:50:40.268 +05:30]     `----
-[2026-11-21 08:50:40.268 +05:30]   help: Either include it or remove the dependency array.
-[2026-11-21 08:50:40.269 +05:30]   ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
-[2026-11-21 08:50:40.269 +05:30]     ,-[src/pages/AlertsPage.jsx:49:5]
-[2026-11-21 08:50:40.270 +05:30]  47 | 
-[2026-11-21 08:50:40.270 +05:30]  48 |   useEffect(() => {
-[2026-11-21 08:50:40.271 +05:30]     :   ^^^^|^^^^
-[2026-11-21 08:50:40.272 +05:30]     :       `-- This is the containing effect
-[2026-11-21 08:50:40.272 +05:30]  49 |     fetchAlerts();
-[2026-11-21 08:50:40.273 +05:30]     :     ^^^^^|^^^^^
-[2026-11-21 08:50:40.273 +05:30]     :          `-- Avoid calling setState() directly within an effect
-[2026-11-21 08:50:40.274 +05:30]  50 |   }, [searchParams]);
-[2026-11-21 08:50:40.274 +05:30]     `----
-[2026-11-21 08:50:40.275 +05:30]   help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
-[2026-11-21 08:50:40.276 +05:30]   note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
-[2026-11-21 08:50:40.276 +05:30]   ! react-hooks(exhaustive-deps): React Hook useEffect has a missing dependency: 'fetchAlerts'
-[2026-11-21 08:50:40.277 +05:30]     ,-[src/pages/AlertsPage.jsx:50:6]
-[2026-11-21 08:50:40.279 +05:30]  48 |   useEffect(() => {
-[2026-11-21 08:50:40.280 +05:30]  49 |     fetchAlerts();
-[2026-11-21 08:50:40.280 +05:30]     :     ^^^^^|^^^^^
-[2026-11-21 08:50:40.281 +05:30]     :          `-- useEffect uses `fetchAlerts` here
-[2026-11-21 08:50:40.281 +05:30]  50 |   }, [searchParams]);
-[2026-11-21 08:50:40.282 +05:30]     :      ^^^^^^^^^^^^^^
-[2026-11-21 08:50:40.282 +05:30]  51 | 
-[2026-11-21 08:50:40.283 +05:30]     `----
-[2026-11-21 08:50:40.284 +05:30]   help: Either include it or remove the dependency array.
-[2026-11-21 08:50:40.285 +05:30]   ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
-[2026-11-21 08:50:40.285 +05:30]     ,-[src/pages/ModelCardPage.jsx:11:5]
-[2026-11-21 08:50:40.286 +05:30]   9 | 
-[2026-11-21 08:50:40.286 +05:30]  10 |   useEffect(() => {
-[2026-11-21 08:50:40.288 +05:30]     :   ^^^^|^^^^
-[2026-11-21 08:50:40.288 +05:30]     :       `-- This is the containing effect
-[2026-11-21 08:50:40.289 +05:30]  11 |     setLoading(true);
-[2026-11-21 08:50:40.290 +05:30]     :     ^^^^^|^^^^
-[2026-11-21 08:50:40.290 +05:30]     :          `-- Avoid calling setState() directly within an effect
-[2026-11-21 08:50:40.290 +05:30]  12 |     Promise.all([api.getModelCard(), api.getSummary()])
-[2026-11-21 08:50:40.291 +05:30]     `----
-[2026-11-21 08:50:40.293 +05:30]   help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
-[2026-11-21 08:50:40.293 +05:30]   note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
-[2026-11-21 08:50:40.293 +05:30]   ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
-[2026-11-21 08:50:40.294 +05:30]     ,-[src/pages/DashboardPage.jsx:29:5]
-[2026-11-21 08:50:40.295 +05:30]  27 | 
-[2026-11-21 08:50:40.295 +05:30]  28 |   useEffect(() => {
-[2026-11-21 08:50:40.297 +05:30]     :   ^^^^|^^^^
-[2026-11-21 08:50:40.298 +05:30]     :       `-- This is the containing effect
-[2026-11-21 08:50:40.298 +05:30]  29 |     fetchSummary();
-[2026-11-21 08:50:40.299 +05:30]     :     ^^^^^^|^^^^^
-[2026-11-21 08:50:40.300 +05:30]     :           `-- Avoid calling setState() directly within an effect
-[2026-11-21 08:50:40.300 +05:30]  30 |   }, []);
-[2026-11-21 08:50:40.301 +05:30]     `----
-[2026-11-21 08:50:40.302 +05:30]   help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
-[2026-11-21 08:50:40.302 +05:30]   note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
-[2026-11-21 08:50:40.303 +05:30] Found 16 warnings and 0 errors.
-[2026-11-21 08:50:40.303 +05:30] Finished in 29ms on 14 files with 104 rules using 12 threads.
-[2026-11-21 08:50:40.304 +05:30] >>> RESULT: SUCCESS (5. Frontend Lint (npm run lint)) in 0.86s | Finished at 2026-11-21 08:50:40.304 +05:30
-[2026-11-21 08:50:40.305 +05:30] ========================================================================
-[2026-11-21 08:50:40.305 +05:30] START STEP: 6. Frontend Production Build (npm run build) at 2026-11-21 08:50:40.305 +05:30 (Timeout: 300s)
-[2026-11-21 08:50:40.307 +05:30] ========================================================================
-[2026-11-21 08:50:41.692 +05:30] > frontend@0.0.0 build
-[2026-11-21 08:50:41.693 +05:30] > vite build
-[2026-11-21 08:50:41.694 +05:30] [36mvite v8.3.8 [32mbuilding client environment for production...[36m[39m
-[2026-11-21 08:50:41.696 +05:30] transforming...
-[2026-11-21 08:50:41.697 +05:30] ✓ 752 modules transformed.
-[2026-11-21 08:50:41.698 +05:30] rendering chunks...
-[2026-11-21 08:50:41.699 +05:30] computing gzip size...
-[2026-11-21 08:50:41.700 +05:30] dist/index.html                   0.45 kB │ gzip:   0.29 kB
-[2026-11-21 08:50:41.701 +05:30] dist/assets/index-vBWzttUe.css   25.79 kB │ gzip:   5.66 kB
-[2026-11-21 08:50:41.702 +05:30] dist/assets/index-Bx_uPaoF.js   540.03 kB │ gzip: 165.41 kB
-[2026-11-21 08:50:41.703 +05:30] [32m✓ built in 377ms[39m
-[2026-11-21 08:50:41.704 +05:30] [33m[plugin builtin:vite-reporter] 
-[2026-11-21 08:50:41.704 +05:30] (!) Some chunks are larger than 500 kB after minification. Consider:
-[2026-11-21 08:50:41.705 +05:30] - Using dynamic import() to code-split the application
-[2026-11-21 08:50:41.705 +05:30] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[2026-11-21 08:50:41.706 +05:30] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
-[2026-11-21 08:50:41.707 +05:30] >>> RESULT: SUCCESS (6. Frontend Production Build (npm run build)) in 1.4s | Finished at 2026-11-21 08:50:41.707 +05:30
-[2026-11-21 08:50:41.707 +05:30] ========================================================================
-[2026-11-21 08:50:41.708 +05:30] START STEP: 7. End-to-End Platform Smoke Test (smoke_demo.py) at 2026-11-21 08:50:41.707 +05:30 (Timeout: 240s)
-[2026-11-21 08:50:41.709 +05:30] ========================================================================
-[2026-11-21 08:50:43.961 +05:30] Demo backend not running on port 8000; launching detached background instance...
-[2026-11-21 08:50:51.980 +05:30] Detached background backend started and healthy in 7.96s.
-[2026-11-21 08:51:03.312 +05:30] ======================================================================
-[2026-11-21 08:51:03.314 +05:30] PRISM END-TO-END DEMO SMOKE TEST
-[2026-11-21 08:51:03.314 +05:30] Target API: http://127.0.0.1:8000
-[2026-11-21 08:51:03.316 +05:30] ======================================================================
-[2026-11-21 08:51:03.317 +05:30] [Check 1/9] Probing /health endpoint (waiting up to 30s if starting)...
-[2026-11-21 08:51:03.318 +05:30]   [PASS] Health OK (Service: PRISM Fraud Intelligence API, Model: XGB_NoType_Seed_0)
-[2026-11-21 08:51:03.318 +05:30] [Check 2/9] Checking /api/summary against pipeline_summary.json...
-[2026-11-21 08:51:03.319 +05:30]   [PASS] Summary verified: 39,036 alerts, 25,683 incidents across 3 tiers.
-[2026-11-21 08:51:03.320 +05:30] [Check 3/9] Selecting Deterministic Live Demo Chain from Test Partition...
-[2026-11-21 08:51:03.321 +05:30]   [PASS] Test Partition Tier 1 Alert verified: ALERT_ML_00265 (241121-80F01B390 -> 17863-810C289B0, ML Score: 0.9982, Parent Incident: INC-25610, Criterion: 4-12 alerts, <=12 entities, >=3 nodes, >=2 links)
-[2026-11-21 08:51:03.322 +05:30] [Check 4/9] Fetching Linked Incident INC-25610 & Verifying Deduplicated Flow against transactions.parquet...
-[2026-11-21 08:51:03.322 +05:30]   [PASS] Incident verified: INC-25610 (12 entities, 12 alerts, Partitions: ['train', 'val', 'test'], Deduplicated Flow: $99,677.77)
-[2026-11-21 08:51:03.323 +05:30] [Check 5/9] Fetching Account Ego-Graph along Coherent Chain...
-[2026-11-21 08:51:03.324 +05:30]   [PASS] Coherent Chain verified: ALERT_ML_00265 -> INC-25610 -> 241121-80F01B390 (3 nodes, 2 links)
-[2026-11-21 08:51:03.325 +05:30] [Check 6/9] Testing Decision Audit Service on isolated temporary database with Real DB Immutability...
-[2026-11-21 08:51:03.326 +05:30]   [PASS] Isolated instance audit log contains posted decision #1 and real DB row count unchanged (0 rows).
-[2026-11-21 08:51:03.326 +05:30] [Check 7/9] Testing Decision Validation: Incident Non-Member Alert ID Rejection (HTTP 422)...
-[2026-11-21 08:51:03.327 +05:30]   [PASS] Incident decision POST with non-member alert_id correctly rejected with HTTP 422.
-[2026-11-21 08:51:03.327 +05:30] [Check 8/9] Testing Decision Validation: Alert Mismatched Incident Rejection (HTTP 422)...
-[2026-11-21 08:51:03.328 +05:30]   [PASS] Alert decision POST with mismatched incident_id correctly rejected with HTTP 422.
-[2026-11-21 08:51:03.329 +05:30] [Check 9/9] Verifying Narrative Grounding & Legal Non-Guilt Safeguards...
-[2026-11-21 08:51:03.330 +05:30]   [PASS] Compliance language policy verified: 'requires analyst review' present; zero prejudicial words.
-[2026-11-21 08:51:03.330 +05:30] ======================================================================
-[2026-11-21 08:51:03.332 +05:30] SMOKE TEST COMPLETE: 9 CHECKS EVALUATED
-[2026-11-21 08:51:03.332 +05:30] ======================================================================
-[2026-11-21 08:51:03.333 +05:30]   Check 01: PASS - System Health Endpoint (/health)
-[2026-11-21 08:51:03.333 +05:30]   Check 02: PASS - Macro Surveillance Summary Parity against pipeline_summary.json
-[2026-11-21 08:51:03.334 +05:30]   Check 03: PASS - Test Partition Tier 1 Alert Retrieval (/api/alerts)
-[2026-11-21 08:51:03.335 +05:30]   Check 04: PASS - Incident Flow Deduplication Grounding against transactions.parquet
-[2026-11-21 08:51:03.335 +05:30]   Check 05: PASS - Account Ego-Graph Topology Extraction (/api/accounts/{id}/graph)
-[2026-11-21 08:51:03.336 +05:30]   Check 06: PASS - Decision Service Isolation & Real DB Row Count Immutability
-[2026-11-21 08:51:03.336 +05:30]   Check 07: PASS - Incident Decision Non-Member Alert Rejection (HTTP 422)
-[2026-11-21 08:51:03.337 +05:30]   Check 08: PASS - Alert Decision Mismatched Incident Rejection (HTTP 422)
-[2026-11-21 08:51:03.338 +05:30]   Check 09: PASS - Compliance Safe Language & Legal Safeguards
-[2026-11-21 08:51:03.338 +05:30] ----------------------------------------------------------------------
-[2026-11-21 08:51:03.339 +05:30] TOTAL CHECKS: 9 | PASSED: 9 | FAILED: 0
-[2026-11-21 08:51:03.340 +05:30] ======================================================================
-[2026-11-21 08:51:03.343 +05:30] Stopping temporary background backend process (PID 2660)...
-[2026-11-21 08:51:03.357 +05:30] >>> RESULT: SUCCESS (7. End-to-End Platform Smoke Test (smoke_demo.py)) in 21.65s | Finished at 2026-11-21 08:51:03.357 +05:30
-[2026-11-21 08:51:03.359 +05:30] ========================================================================
-[2026-11-21 08:51:03.361 +05:30] START STEP: 8. Verify SHA-256 Hashes of 7 Preserved Baseline Artifacts at 2026-11-21 08:51:03.359 +05:30 (Timeout: 60s)
-[2026-11-21 08:51:03.364 +05:30] ========================================================================
-[2026-11-21 08:51:03.605 +05:30] ======================================================================
-[2026-11-21 08:51:03.606 +05:30] PRISM BASELINE ARTIFACT SHA-256 INTEGRITY VERIFICATION
-[2026-11-21 08:51:03.607 +05:30] Root Directory: C:\Users\purva\OneDrive\Desktop\PROJECTS\PRISM\PRISM
-[2026-11-21 08:51:03.608 +05:30] ======================================================================
-[2026-11-21 08:51:03.609 +05:30]   [PASS] MATCH: data/models/prism_best_model.pkl
-[2026-11-21 08:51:03.609 +05:30]          SHA-256: d4512bdfeff2fffab937e8f49cbf46bcee8b27fb91dff53fcb89a2b480ee2148
-[2026-11-21 08:51:03.610 +05:30]   [PASS] MATCH: data/models/prism_best_model_metrics.json
-[2026-11-21 08:51:03.611 +05:30]          SHA-256: acaf123cb6c8c5fbcd74779f5d18cbcc07064ed23aa67b077ef6657b9a9021a0
-[2026-11-21 08:51:03.612 +05:30]   [PASS] MATCH: data/models/graphsage_best_model.pt
-[2026-11-21 08:51:03.612 +05:30]          SHA-256: 43034cf77c53c092897edaece2ae54c55ecbc5383f78268340b0bfac72300df5
-[2026-11-21 08:51:03.613 +05:30]   [PASS] MATCH: data/models/graphsage_metrics.json
-[2026-11-21 08:51:03.613 +05:30]          SHA-256: 20f34c760138d6937602f2771610b6060110fa795e41260aac920e229d21c6f2
-[2026-11-21 08:51:03.614 +05:30]   [PASS] MATCH: data/models/graphsage_v2_best_model.pt
-[2026-11-21 08:51:03.615 +05:30]          SHA-256: f3ae2e1a6b1bf81874ef800785944922420752093381f7e5c2d63b8cce27029f
-[2026-11-21 08:51:03.618 +05:30]   [PASS] MATCH: data/models/graphsage_v2_metrics.json
-[2026-11-21 08:51:03.618 +05:30]          SHA-256: 8d5458b15fbedc462386ff7070b4695c087727c63ca5dc4c4527814b9d80f560
-[2026-11-21 08:51:03.620 +05:30]   [PASS] MATCH: data/models/graphsage_v2_scaler.json
-[2026-11-21 08:51:03.620 +05:30]          SHA-256: 8402edb2ce6ee05c9b30da5708d0ded1ce05b1c0bfe89381a67fbaa2c54cc9ea
-[2026-11-21 08:51:03.623 +05:30] ======================================================================
-[2026-11-21 08:51:03.624 +05:30] ALL 7 BASELINE ARTIFACTS BITWISE VERIFIED PERFECTLY (ZERO MUTATIONS)
-[2026-11-21 08:51:03.624 +05:30] ======================================================================
-[2026-11-21 08:51:03.625 +05:30] >>> RESULT: SUCCESS (8. Verify SHA-256 Hashes of 7 Preserved Baseline Artifacts) in 0.26s | Finished at 2026-11-21 08:51:03.625 +05:30
-[2026-11-21 08:51:03.626 +05:30] ========================================================================
-[2026-11-21 08:51:03.627 +05:30] ALL 8 VERIFICATION GATES PASSED PERFECTLY - ZERO ERRORS
-[2026-11-21 08:51:03.628 +05:30] Full log saved to: C:\Users\purva\OneDrive\Desktop\PROJECTS\PRISM\PRISM\docs\verification_output.txt
-[2026-11-21 08:51:03.628 +05:30] ========================================================================
+﻿[2026-11-21 17:09:35.057 +05:30] PRISM VERIFICATION RUNNER INITIALIZED (NON-INTERACTIVE)
+[2026-11-21 17:09:35.082 +05:30] Project Root: C:\Users\purva\OneDrive\Desktop\PROJECTS\PRISM\PRISM
+[2026-11-21 17:09:35.084 +05:30] Python Binary: C:\Users\purva\OneDrive\Desktop\PROJECTS\PRISM\PRISM/.venv/Scripts/python.exe
+[2026-11-21 17:09:35.096 +05:30] ========================================================================
+[2026-11-21 17:09:35.102 +05:30] START STEP: 1. Reset Analyst Audit Log at 2026-11-21 17:09:35.096 +05:30 (Timeout: 60s)
+[2026-11-21 17:09:35.104 +05:30] ========================================================================
+[2026-11-21 17:09:36.320 +05:30] Resetting PRISM Analyst Audit Log for Fresh Demo...
+[2026-11-21 17:09:36.322 +05:30]   Backed up existing audit log to: C:\Users\purva\OneDrive\Desktop\PROJECTS\PRISM\PRISM/data/decisions_backup_20261121_170935.db
+[2026-11-21 17:09:36.323 +05:30]   Created fresh, empty audit log database at: C:\Users\purva\OneDrive\Desktop\PROJECTS\PRISM\PRISM/data/decisions.db
+[2026-11-21 17:09:36.325 +05:30]   Audit Trail Genesis Head Hash: 0000000000000000000000000000000000000000000000000000000000000000
+[2026-11-21 17:09:36.326 +05:30] Audit log reset complete. Demo will start with a clean case management trail.
+[2026-11-21 17:09:36.346 +05:30] >>> RESULT: SUCCESS (1. Reset Analyst Audit Log) in 1.23s | Finished at 2026-11-21 17:09:36.334 +05:30
+[2026-11-21 17:09:36.348 +05:30] ========================================================================
+[2026-11-21 17:09:36.349 +05:30] START STEP: 2. Verify Initial Audit Log Row Count is 0 at 2026-11-21 17:09:36.348 +05:30 (Timeout: 30s)
+[2026-11-21 17:09:36.350 +05:30] ========================================================================
+[2026-11-21 17:09:36.518 +05:30] data/decisions.db row count: 0
+[2026-11-21 17:09:36.521 +05:30] >>> RESULT: SUCCESS (2. Verify Initial Audit Log Row Count is 0) in 0.17s | Finished at 2026-11-21 17:09:36.521 +05:30
+[2026-11-21 17:09:36.522 +05:30] ========================================================================
+[2026-11-21 17:09:36.544 +05:30] START STEP: 3. Run Full Pytest Test Suite (60+ tests) at 2026-11-21 17:09:36.522 +05:30 (Timeout: 600s)
+[2026-11-21 17:09:36.547 +05:30] ========================================================================
+[2026-11-21 17:10:19.853 +05:30] ============================= test session starts =============================
+[2026-11-21 17:10:19.856 +05:30] platform win32 -- Python 3.14.6, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\purva\OneDrive\Desktop\PROJECTS\PRISM\PRISM\.venv\Scripts\python.exe
+[2026-11-21 17:10:19.858 +05:30] cachedir: .pytest_cache
+[2026-11-21 17:10:19.861 +05:30] rootdir: C:\Users\purva\OneDrive\Desktop\PROJECTS\PRISM\PRISM
+[2026-11-21 17:10:19.863 +05:30] plugins: anyio-4.16.0, platformdirs-4.14.8
+[2026-11-21 17:10:19.866 +05:30] collecting ... collected 98 items
+[2026-11-21 17:10:19.867 +05:30] tests/test_backend_api.py::test_01_health_endpoint PASSED                [  1%]
+[2026-11-21 17:10:19.869 +05:30] tests/test_backend_api.py::test_02_summary_endpoint PASSED               [  2%]
+[2026-11-21 17:10:19.872 +05:30] tests/test_backend_api.py::test_03_alerts_list_and_filters PASSED        [  3%]
+[2026-11-21 17:10:19.874 +05:30] tests/test_backend_api.py::test_04_alert_detail_and_404 PASSED           [  4%]
+[2026-11-21 17:10:19.877 +05:30] tests/test_backend_api.py::test_05_incidents_list_and_detail PASSED      [  5%]
+[2026-11-21 17:10:19.880 +05:30] tests/test_backend_api.py::test_06_account_profile_and_graph PASSED      [  6%]
+[2026-11-21 17:10:19.883 +05:30] tests/test_backend_api.py::test_07_alert_explanation PASSED              [  7%]
+[2026-11-21 17:10:19.885 +05:30] tests/test_backend_api.py::test_08_model_card PASSED                     [  8%]
+[2026-11-21 17:10:19.886 +05:30] tests/test_backend_api.py::test_09_incident_summary_evidence_grounding PASSED [  9%]
+[2026-11-21 17:10:19.889 +05:30] tests/test_backend_api.py::test_10_analyst_decision_audit_trail PASSED   [ 10%]
+[2026-11-21 17:10:19.890 +05:30] tests/test_backend_api.py::test_11_validation_errors PASSED              [ 11%]
+[2026-11-21 17:10:19.891 +05:30] tests/test_backend_api.py::test_12_audit_logs_and_alert_decision PASSED  [ 12%]
+[2026-11-21 17:10:19.893 +05:30] tests/test_backend_api.py::test_13_incident_narrative_and_disclaimer_safeguards PASSED [ 13%]
+[2026-11-21 17:10:19.895 +05:30] tests/test_backend_api.py::test_14_step0_enhancements PASSED             [ 14%]
+[2026-11-21 17:10:19.897 +05:30] tests/test_backend_api.py::test_15_stage6_distinct_flow_and_detector_limits PASSED [ 15%]
+[2026-11-21 17:10:19.899 +05:30] tests/test_backend_api.py::test_16_stage5_prism_db_path_env_isolation PASSED [ 16%]
+[2026-11-21 17:10:19.901 +05:30] tests/test_backend_api.py::test_17_real_database_untouched PASSED        [ 17%]
+[2026-11-21 17:10:19.903 +05:30] tests/test_backend_api.py::test_18_incident_decision_membership_validation PASSED [ 18%]
+[2026-11-21 17:10:19.905 +05:30] tests/test_backend_api.py::test_19_alert_decision_membership_validation PASSED [ 19%]
+[2026-11-21 17:10:19.907 +05:30] tests/test_backend_api.py::test_20_stage10_linkage_partitions_and_typology_fields PASSED [ 20%]
+[2026-11-21 17:10:19.908 +05:30] tests/test_backend_api.py::test_21_stage11_incidents_scope_and_demo_chain PASSED [ 21%]
+[2026-11-21 17:10:19.910 +05:30] tests/test_backend_api.py::test_22_stage11_regression_alerts_max_page_size PASSED [ 22%]
+[2026-11-21 17:10:19.912 +05:30] tests/test_features.py::test_feature_extractor_reproducibility PASSED    [ 23%]
+[2026-11-21 17:10:19.913 +05:30] tests/test_gnn_dataset.py::test_tensor_dimensions_and_schema PASSED      [ 24%]
+[2026-11-21 17:10:19.916 +05:30] tests/test_gnn_dataset.py::test_edge_direction_preservation PASSED       [ 25%]
+[2026-11-21 17:10:19.918 +05:30] tests/test_gnn_dataset.py::test_cold_start_node_handling PASSED          [ 26%]
+[2026-11-21 17:10:19.919 +05:30] tests/test_gnn_dataset.py::test_entity_type_future_invariance PASSED     [ 27%]
+[2026-11-21 17:10:19.922 +05:30] tests/test_gnn_dataset.py::test_temporal_isolation_no_future_information PASSED [ 28%]
+[2026-11-21 17:10:19.925 +05:30] tests/test_gnn_dataset.py::test_reproducible_graph_construction PASSED   [ 29%]
+[2026-11-21 17:10:19.928 +05:30] tests/test_gnn_dataset.py::test_edge_label_mapping_integrity PASSED      [ 30%]
+[2026-11-21 17:10:19.930 +05:30] tests/test_graphsage.py::test_graphsage_architecture_forward_shape PASSED [ 31%]
+[2026-11-21 17:10:19.932 +05:30] tests/test_graphsage.py::test_direction_sensitivity PASSED               [ 32%]
+[2026-11-21 17:10:19.933 +05:30] tests/test_graphsage.py::test_inductive_cold_start_support PASSED        [ 33%]
+[2026-11-21 17:10:19.935 +05:30] tests/test_graphsage.py::test_backward_pass_and_gradient_flow PASSED     [ 34%]
+[2026-11-21 17:10:19.937 +05:30] tests/test_graphsage.py::test_trainer_validation_selection_and_early_stopping PASSED [ 35%]
+[2026-11-21 17:10:19.939 +05:30] tests/test_graphsage.py::test_quarantined_test_evaluation PASSED         [ 36%]
+[2026-11-21 17:10:19.941 +05:30] tests/test_graphsage.py::test_scaler_preserves_binary_indicators_and_standardizes_continuous PASSED [ 37%]
+[2026-11-21 17:10:19.943 +05:30] tests/test_issue_019_regression.py::test_1_training_known_individual_entities PASSED [ 38%]
+[2026-11-21 17:10:19.945 +05:30] tests/test_issue_019_regression.py::test_2_training_known_business_entities PASSED [ 39%]
+[2026-11-21 17:10:19.947 +05:30] tests/test_issue_019_regression.py::test_3_training_known_shell_entities PASSED [ 40%]
+[2026-11-21 17:10:19.949 +05:30] tests/test_issue_019_regression.py::test_4_validation_only_unseen_entities PASSED [ 41%]
+[2026-11-21 17:10:19.951 +05:30] tests/test_issue_019_regression.py::test_5_test_only_unseen_entities PASSED [ 42%]
+[2026-11-21 17:10:19.953 +05:30] tests/test_issue_019_regression.py::test_6_unknown_entities_never_assigned_individual_by_default PASSED [ 43%]
+[2026-11-21 17:10:19.953 +05:30] tests/test_issue_019_regression.py::test_7_node_and_edge_representations_remain_consistent PASSED [ 44%]
+[2026-11-21 17:10:19.956 +05:30] tests/test_issue_019_regression.py::test_8_no_dependence_on_original_globally_derived_parquet_columns PASSED [ 45%]
+[2026-11-21 17:10:19.957 +05:30] tests/test_issue_019_regression.py::test_9_future_activity_changes_not_altering_training_assignments PASSED [ 46%]
+[2026-11-21 17:10:19.959 +05:30] tests/test_issue_019_regression.py::test_10_feature_dimensions_and_ordering_unchanged PASSED [ 47%]
+[2026-11-21 17:10:19.960 +05:30] tests/test_issue_019_regression.py::test_11_both_endpoints_cold_start PASSED [ 48%]
+[2026-11-21 17:10:19.963 +05:30] tests/test_issue_019_regression.py::test_12_entity_types_none_raises_value_error PASSED [ 50%]
+[2026-11-21 17:10:19.963 +05:30] tests/test_issue_019_regression.py::test_13_subprocess_runner_imports_no_torch PASSED [ 51%]
+[2026-11-21 17:10:19.966 +05:30] tests/test_issue_019_regression.py::test_14_priors_module_equivalence PASSED [ 52%]
+[2026-11-21 17:10:19.968 +05:30] tests/test_models.py::test_metrics_and_f2 PASSED                         [ 53%]
+[2026-11-21 17:10:19.970 +05:30] tests/test_models.py::test_optimal_threshold_search PASSED               [ 54%]
+[2026-11-21 17:10:19.971 +05:30] tests/test_models.py::test_xgboost_bundle_serialization PASSED           [ 55%]
+[2026-11-21 17:10:19.972 +05:30] tests/test_pipelines.py::test_rule_detectors PASSED                      [ 56%]
+[2026-11-21 17:10:19.975 +05:30] tests/test_pipelines.py::test_alert_generation_and_tiering PASSED        [ 57%]
+[2026-11-21 17:10:19.977 +05:30] tests/test_pipelines.py::test_incident_clustering_with_hub_protection PASSED [ 58%]
+[2026-11-21 17:10:19.979 +05:30] tests/test_pipelines.py::test_recurrence_analysis PASSED                 [ 59%]
+[2026-11-21 17:10:19.981 +05:30] tests/test_pipelines.py::test_graph_context_timestamp_propagation PASSED [ 60%]
+[2026-11-21 17:10:19.982 +05:30] tests/test_pipelines.py::test_real_graph_building_and_recurrence_integration PASSED [ 61%]
+[2026-11-21 17:10:19.985 +05:30] tests/test_pipelines.py::test_recurrence_missing_timestamps_explicit_handling PASSED [ 62%]
+[2026-11-21 17:10:19.986 +05:30] tests/test_pipelines.py::test_recurrence_intermediate_activity_vs_gap PASSED [ 63%]
+[2026-11-21 17:10:19.988 +05:30] tests/test_pipelines.py::test_recurrence_multiple_transactions_same_window PASSED [ 64%]
+[2026-11-21 17:10:19.989 +05:30] tests/test_preprocessing.py::test_currency_conversion PASSED             [ 65%]
+[2026-11-21 17:10:19.991 +05:30] tests/test_preprocessing.py::test_cleaner_and_leakage_quarantine PASSED  [ 66%]
+[2026-11-21 17:10:19.993 +05:30] tests/test_preprocessing.py::test_chronological_split PASSED             [ 67%]
+[2026-11-21 17:10:19.995 +05:30] tests/test_stage1_security.py::test_public_health_and_unauthenticated_rejections PASSED [ 68%]
+[2026-11-21 17:10:19.997 +05:30] tests/test_stage1_security.py::test_rbac_decisions_matrix PASSED         [ 69%]
+[2026-11-21 17:10:19.999 +05:30] tests/test_stage1_security.py::test_analyst_id_cannot_be_spoofed PASSED  [ 70%]
+[2026-11-21 17:10:20.001 +05:30] tests/test_stage1_security.py::test_lockout_after_five_failures_and_equalized_messages PASSED [ 71%]
+[2026-11-21 17:10:20.002 +05:30] tests/test_stage1_security.py::test_session_expiry_idle_and_absolute PASSED [ 72%]
+[2026-11-21 17:10:20.004 +05:30] tests/test_stage1_security.py::test_logout_and_password_change_invalidation PASSED [ 73%]
+[2026-11-21 17:10:20.006 +05:30] tests/test_stage1_security.py::test_csrf_missing_invalid_and_cross_origin_rejections PASSED [ 74%]
+[2026-11-21 17:10:20.007 +05:30] tests/test_stage1_security.py::test_password_policy_enforcement PASSED   [ 75%]
+[2026-11-21 17:10:20.010 +05:30] tests/test_stage1_security.py::test_argon2_storage_and_secrets_absent_from_logs PASSED [ 76%]
+[2026-11-21 17:10:20.012 +05:30] tests/test_stage1_security.py::test_security_headers_on_all_responses PASSED [ 77%]
+[2026-11-21 17:10:20.015 +05:30] tests/test_stage1_security.py::test_audit_chain_tamper_detection PASSED  [ 78%]
+[2026-11-21 17:10:20.016 +05:30] tests/test_stage1_security.py::test_last_admin_cannot_be_demoted_or_disabled PASSED [ 79%]
+[2026-11-21 17:10:20.017 +05:30] tests/test_stage1_security.py::test_docs_endpoints_disabled_by_default PASSED [ 80%]
+[2026-11-21 17:10:20.019 +05:30] tests/test_stage1_security.py::test_sql_parameterization_code_audit PASSED [ 81%]
+[2026-11-21 17:10:20.020 +05:30] tests/test_stage1_security.py::test_no_dangerously_set_inner_html_in_frontend PASSED [ 82%]
+[2026-11-21 17:10:20.021 +05:30] tests/test_stage1_security.py::test_generic_500_error_leaks_no_traceback PASSED [ 83%]
+[2026-11-21 17:10:20.022 +05:30] tests/test_stage2_graph.py::test_networkx_backend_operations PASSED      [ 84%]
+[2026-11-21 17:10:20.023 +05:30] tests/test_stage2_graph.py::test_falkordb_backend_with_fake_client PASSED [ 85%]
+[2026-11-21 17:10:20.024 +05:30] tests/test_stage2_graph.py::test_backend_selection_and_health_reporting PASSED [ 86%]
+[2026-11-21 17:10:20.025 +05:30] tests/test_stage2_graph.py::test_parity_networkx_20_sampled_accounts PASSED [ 87%]
+[2026-11-21 17:10:20.026 +05:30] tests/test_stage2_graph.py::test_falkordb_live_integration SKIPPED (...) [ 88%]
+[2026-11-21 17:10:20.028 +05:30] tests/test_stage3_gnn.py::test_01_gnn_comparison_json_schema PASSED      [ 89%]
+[2026-11-21 17:10:20.030 +05:30] tests/test_stage3_gnn.py::test_02_paired_bootstrap_results PASSED        [ 90%]
+[2026-11-21 17:10:20.031 +05:30] tests/test_stage3_gnn.py::test_03_fusion_evaluation PASSED               [ 91%]
+[2026-11-21 17:10:20.031 +05:30] tests/test_stage3_gnn.py::test_04_backend_model_card_endpoint PASSED     [ 92%]
+[2026-11-21 17:10:20.032 +05:30] tests/test_stage3_gnn.py::test_05_report_updated PASSED                  [ 93%]
+[2026-11-21 17:10:20.033 +05:30] tests/test_stage4_assistant.py::test_01_alert_evidence_pack_schema PASSED [ 94%]
+[2026-11-21 17:10:20.035 +05:30] tests/test_stage4_assistant.py::test_02_grounding_validator_rules PASSED [ 95%]
+[2026-11-21 17:10:20.036 +05:30] tests/test_stage4_assistant.py::test_03_role_authorization_and_viewer_forbidden PASSED [ 96%]
+[2026-11-21 17:10:20.036 +05:30] tests/test_stage4_assistant.py::test_04_analyst_generation_and_grounded_output PASSED [ 97%]
+[2026-11-21 17:10:20.038 +05:30] tests/test_stage4_assistant.py::test_05_rate_limiter_enforcement PASSED  [ 98%]
+[2026-11-21 17:10:20.038 +05:30] tests/test_stage4_assistant.py::test_06_assistant_audit_chain_tamper_evidence PASSED [100%]
+[2026-11-21 17:10:20.039 +05:30] ============================== warnings summary ===============================
+[2026-11-21 17:10:20.040 +05:30] .venv\Lib\site-packages\fastapi\testclient.py:1
+[2026-11-21 17:10:20.042 +05:30]   C:\Users\purva\OneDrive\Desktop\PROJECTS\PRISM\PRISM\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+[2026-11-21 17:10:20.043 +05:30]     from starlette.testclient import TestClient as TestClient  # noqa
+[2026-11-21 17:10:20.045 +05:30] .venv\Lib\site-packages\torch\jit\_script.py:1485
+[2026-11-21 17:10:20.046 +05:30]   C:\Users\purva\OneDrive\Desktop\PROJECTS\PRISM\PRISM\.venv\Lib\site-packages\torch\jit\_script.py:1485: FutureWarning: `torch.jit.script` is not supported in Python 3.14+ and may break. Please switch to `torch.compile` or `torch.export`.
+[2026-11-21 17:10:20.047 +05:30]     warnings.warn(
+[2026-11-21 17:10:20.048 +05:30] tests/test_backend_api.py::test_18_incident_decision_membership_validation
+[2026-11-21 17:10:20.049 +05:30] tests/test_backend_api.py::test_19_alert_decision_membership_validation
+[2026-11-21 17:10:20.050 +05:30]   C:\Users\purva\OneDrive\Desktop\PROJECTS\PRISM\PRISM\.venv\Lib\site-packages\fastapi\telemetry\_api.py:244: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+[2026-11-21 17:10:20.051 +05:30]     return function(**arguments)
+[2026-11-21 17:10:20.051 +05:30] tests/test_graphsage.py: 201 warnings
+[2026-11-21 17:10:20.053 +05:30]   C:\Users\purva\OneDrive\Desktop\PROJECTS\PRISM\PRISM\.venv\Lib\site-packages\torch_geometric\inspector.py:433: DeprecationWarning: Failing to pass a value to the 'type_params' parameter of 'typing._eval_type' is deprecated, as it leads to incorrect behaviour when calling typing._eval_type on a stringified annotation that references a PEP 695 type parameter. It will be disallowed in Python 3.15.
+[2026-11-21 17:10:20.053 +05:30]     return typing._eval_type(value, _globals, None)  # type: ignore
+[2026-11-21 17:10:20.055 +05:30] -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+[2026-11-21 17:10:20.056 +05:30] ================ 97 passed, 1 skipped, 205 warnings in 35.80s =================
+[2026-11-21 17:10:20.057 +05:30] >>> RESULT: SUCCESS (3. Run Full Pytest Test Suite (60+ tests)) in 43.51s | Finished at 2026-11-21 17:10:20.057 +05:30
+[2026-11-21 17:10:20.059 +05:30] ========================================================================
+[2026-11-21 17:10:20.061 +05:30] START STEP: 4. Verify Audit Log Row Count Remains 0 After Full Pytest (Database Isolation) at 2026-11-21 17:10:20.059 +05:30 (Timeout: 30s)
+[2026-11-21 17:10:20.062 +05:30] ========================================================================
+[2026-11-21 17:10:20.218 +05:30] data/decisions.db row count after full test suite: 0
+[2026-11-21 17:10:20.221 +05:30] >>> RESULT: SUCCESS (4. Verify Audit Log Row Count Remains 0 After Full Pytest (Database Isolation)) in 0.16s | Finished at 2026-11-21 17:10:20.221 +05:30
+[2026-11-21 17:10:20.222 +05:30] ========================================================================
+[2026-11-21 17:10:20.223 +05:30] START STEP: 5. Frontend Lint (npm run lint) at 2026-11-21 17:10:20.222 +05:30 (Timeout: 300s)
+[2026-11-21 17:10:20.224 +05:30] ========================================================================
+[2026-11-21 17:10:21.245 +05:30] > frontend@0.0.0 lint
+[2026-11-21 17:10:21.247 +05:30] > oxlint
+[2026-11-21 17:10:21.249 +05:30]   ! eslint(no-unused-vars): Catch parameter '_' is caught but never used.
+[2026-11-21 17:10:21.251 +05:30]     ,-[src/services/api.js:50:16]
+[2026-11-21 17:10:21.253 +05:30]  49 |         if (errorData.detail) detail = errorData.detail;
+[2026-11-21 17:10:21.254 +05:30]  50 |       } catch (_) {}
+[2026-11-21 17:10:21.256 +05:30]     :                |
+[2026-11-21 17:10:21.259 +05:30]     :                `-- '_' is declared here
+[2026-11-21 17:10:21.262 +05:30]  51 |       const error = new Error(detail);
+[2026-11-21 17:10:21.264 +05:30]     `----
+[2026-11-21 17:10:21.266 +05:30]   help: Consider handling this error.
+[2026-11-21 17:10:21.269 +05:30]   ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+[2026-11-21 17:10:21.271 +05:30]     ,-[src/pages/LoginPage.jsx:18:7]
+[2026-11-21 17:10:21.274 +05:30]  14 | 
+[2026-11-21 17:10:21.275 +05:30]  15 |   useEffect(() => {
+[2026-11-21 17:10:21.279 +05:30]     :   ^^^^|^^^^
+[2026-11-21 17:10:21.281 +05:30]     :       `-- This is the containing effect
+[2026-11-21 17:10:21.283 +05:30]  16 |     const params = new URLSearchParams(location.search);
+[2026-11-21 17:10:21.286 +05:30]  17 |     if (params.get('expired') === '1') {
+[2026-11-21 17:10:21.288 +05:30]  18 |       setErrorMsg('Session expired. Please sign in again.');
+[2026-11-21 17:10:21.313 +05:30]     :       ^^^^^|^^^^^
+[2026-11-21 17:10:21.316 +05:30]     :            `-- Avoid calling setState() directly within an effect
+[2026-11-21 17:10:21.320 +05:30]  19 |     }
+[2026-11-21 17:10:21.324 +05:30]     `----
+[2026-11-21 17:10:21.329 +05:30]   help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+[2026-11-21 17:10:21.334 +05:30]   note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+[2026-11-21 17:10:21.342 +05:30]   ! eslint(no-unused-vars): Catch parameter '_' is caught but never used.
+[2026-11-21 17:10:21.348 +05:30]     ,-[src/context/AuthContext.jsx:57:14]
+[2026-11-21 17:10:21.352 +05:30]  56 |       await api.logout();
+[2026-11-21 17:10:21.356 +05:30]  57 |     } catch (_) {
+[2026-11-21 17:10:21.361 +05:30]     :              |
+[2026-11-21 17:10:21.368 +05:30]     :              `-- '_' is declared here
+[2026-11-21 17:10:21.371 +05:30]  58 |       // Ignore network errors on logout
+[2026-11-21 17:10:21.373 +05:30]     `----
+[2026-11-21 17:10:21.379 +05:30]   help: Consider handling this error.
+[2026-11-21 17:10:21.382 +05:30]   ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+[2026-11-21 17:10:21.385 +05:30]     ,-[src/context/AuthContext.jsx:91:17]
+[2026-11-21 17:10:21.388 +05:30]  90 | 
+[2026-11-21 17:10:21.395 +05:30]  91 | export function useAuth() {
+[2026-11-21 17:10:21.398 +05:30]     :                 ^^^^^^^
+[2026-11-21 17:10:21.402 +05:30]  92 |   const context = useContext(AuthContext);
+[2026-11-21 17:10:21.406 +05:30]     `----
+[2026-11-21 17:10:21.409 +05:30]   ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+[2026-11-21 17:10:21.412 +05:30]     ,-[src/context/AuthContext.jsx:33:5]
+[2026-11-21 17:10:21.415 +05:30]  31 | 
+[2026-11-21 17:10:21.417 +05:30]  32 |   useEffect(() => {
+[2026-11-21 17:10:21.421 +05:30]     :   ^^^^|^^^^
+[2026-11-21 17:10:21.423 +05:30]     :       `-- This is the containing effect
+[2026-11-21 17:10:21.428 +05:30]  33 |     refreshUser();
+[2026-11-21 17:10:21.431 +05:30]     :     ^^^^^|^^^^^
+[2026-11-21 17:10:21.436 +05:30]     :          `-- Avoid calling setState() directly within an effect
+[2026-11-21 17:10:21.443 +05:30]  34 |   }, [refreshUser]);
+[2026-11-21 17:10:21.446 +05:30]     `----
+[2026-11-21 17:10:21.453 +05:30]   help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+[2026-11-21 17:10:21.457 +05:30]   note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+[2026-11-21 17:10:21.461 +05:30]   ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+[2026-11-21 17:10:21.463 +05:30]     ,-[src/pages/AccountProfilePage.jsx:12:5]
+[2026-11-21 17:10:21.467 +05:30]  10 | 
+[2026-11-21 17:10:21.472 +05:30]  11 |   useEffect(() => {
+[2026-11-21 17:10:21.475 +05:30]     :   ^^^^|^^^^
+[2026-11-21 17:10:21.481 +05:30]     :       `-- This is the containing effect
+[2026-11-21 17:10:21.486 +05:30]  12 |     setLoading(true);
+[2026-11-21 17:10:21.490 +05:30]     :     ^^^^^|^^^^
+[2026-11-21 17:10:21.496 +05:30]     :          `-- Avoid calling setState() directly within an effect
+[2026-11-21 17:10:21.498 +05:30]  13 |     api.getAccount(id)
+[2026-11-21 17:10:21.501 +05:30]     `----
+[2026-11-21 17:10:21.505 +05:30]   help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+[2026-11-21 17:10:21.508 +05:30]   note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+[2026-11-21 17:10:21.512 +05:30]   ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+[2026-11-21 17:10:21.517 +05:30]     ,-[src/pages/GraphViewPage.jsx:41:5]
+[2026-11-21 17:10:21.520 +05:30]  39 | 
+[2026-11-21 17:10:21.528 +05:30]  40 |   useEffect(() => {
+[2026-11-21 17:10:21.531 +05:30]     :   ^^^^|^^^^
+[2026-11-21 17:10:21.534 +05:30]     :       `-- This is the containing effect
+[2026-11-21 17:10:21.539 +05:30]  41 |     fetchGraph();
+[2026-11-21 17:10:21.546 +05:30]     :     ^^^^^|^^^^
+[2026-11-21 17:10:21.551 +05:30]     :          `-- Avoid calling setState() directly within an effect
+[2026-11-21 17:10:21.556 +05:30]  42 |   }, [id, hops, maxNodes]);
+[2026-11-21 17:10:21.559 +05:30]     `----
+[2026-11-21 17:10:21.565 +05:30]   help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+[2026-11-21 17:10:21.568 +05:30]   note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+[2026-11-21 17:10:21.572 +05:30]   ! react-hooks(exhaustive-deps): React Hook useEffect has a missing dependency: 'fetchGraph'
+[2026-11-21 17:10:21.575 +05:30]     ,-[src/pages/GraphViewPage.jsx:42:6]
+[2026-11-21 17:10:21.577 +05:30]  40 |   useEffect(() => {
+[2026-11-21 17:10:21.585 +05:30]  41 |     fetchGraph();
+[2026-11-21 17:10:21.590 +05:30]     :     ^^^^^|^^^^
+[2026-11-21 17:10:21.593 +05:30]     :          `-- useEffect uses `fetchGraph` here
+[2026-11-21 17:10:21.597 +05:30]  42 |   }, [id, hops, maxNodes]);
+[2026-11-21 17:10:21.600 +05:30]     :      ^^^^^^^^^^^^^^^^^^^^
+[2026-11-21 17:10:21.603 +05:30]  43 | 
+[2026-11-21 17:10:21.607 +05:30]     `----
+[2026-11-21 17:10:21.610 +05:30]   help: Either include it or remove the dependency array.
+[2026-11-21 17:10:21.613 +05:30]   ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+[2026-11-21 17:10:21.618 +05:30]     ,-[src/pages/AuditLogPage.jsx:35:5]
+[2026-11-21 17:10:21.621 +05:30]  33 | 
+[2026-11-21 17:10:21.625 +05:30]  34 |   useEffect(() => {
+[2026-11-21 17:10:21.629 +05:30]     :   ^^^^|^^^^
+[2026-11-21 17:10:21.633 +05:30]     :       `-- This is the containing effect
+[2026-11-21 17:10:21.635 +05:30]  35 |     fetchLogs();
+[2026-11-21 17:10:21.639 +05:30]     :     ^^^^|^^^^
+[2026-11-21 17:10:21.645 +05:30]     :         `-- Avoid calling setState() directly within an effect
+[2026-11-21 17:10:21.650 +05:30]  36 |   }, [alertId, incidentId]);
+[2026-11-21 17:10:21.655 +05:30]     `----
+[2026-11-21 17:10:21.659 +05:30]   help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+[2026-11-21 17:10:21.663 +05:30]   note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+[2026-11-21 17:10:21.668 +05:30]   ! react-hooks(exhaustive-deps): React Hook useEffect has a missing dependency: 'fetchLogs'
+[2026-11-21 17:10:21.672 +05:30]     ,-[src/pages/AuditLogPage.jsx:36:6]
+[2026-11-21 17:10:21.678 +05:30]  34 |   useEffect(() => {
+[2026-11-21 17:10:21.683 +05:30]  35 |     fetchLogs();
+[2026-11-21 17:10:21.689 +05:30]     :     ^^^^|^^^^
+[2026-11-21 17:10:21.695 +05:30]     :         `-- useEffect uses `fetchLogs` here
+[2026-11-21 17:10:21.699 +05:30]  36 |   }, [alertId, incidentId]);
+[2026-11-21 17:10:21.702 +05:30]     :      ^^^^^^^^^^^^^^^^^^^^^
+[2026-11-21 17:10:21.706 +05:30]  37 | 
+[2026-11-21 17:10:21.710 +05:30]     `----
+[2026-11-21 17:10:21.715 +05:30]   help: Either include it or remove the dependency array.
+[2026-11-21 17:10:21.728 +05:30]   ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+[2026-11-21 17:10:21.731 +05:30]     ,-[src/pages/IncidentDetailPage.jsx:39:5]
+[2026-11-21 17:10:21.735 +05:30]  37 | 
+[2026-11-21 17:10:21.738 +05:30]  38 |   useEffect(() => {
+[2026-11-21 17:10:21.743 +05:30]     :   ^^^^|^^^^
+[2026-11-21 17:10:21.746 +05:30]     :       `-- This is the containing effect
+[2026-11-21 17:10:21.750 +05:30]  39 |     fetchData();
+[2026-11-21 17:10:21.753 +05:30]     :     ^^^^|^^^^
+[2026-11-21 17:10:21.757 +05:30]     :         `-- Avoid calling setState() directly within an effect
+[2026-11-21 17:10:21.765 +05:30]  40 |   }, [id]);
+[2026-11-21 17:10:21.767 +05:30]     `----
+[2026-11-21 17:10:21.770 +05:30]   help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+[2026-11-21 17:10:21.775 +05:30]   note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+[2026-11-21 17:10:21.778 +05:30]   ! react-hooks(exhaustive-deps): React Hook useEffect has a missing dependency: 'fetchData'
+[2026-11-21 17:10:21.783 +05:30]     ,-[src/pages/IncidentDetailPage.jsx:40:6]
+[2026-11-21 17:10:21.787 +05:30]  38 |   useEffect(() => {
+[2026-11-21 17:10:21.789 +05:30]  39 |     fetchData();
+[2026-11-21 17:10:21.792 +05:30]     :     ^^^^|^^^^
+[2026-11-21 17:10:21.797 +05:30]     :         `-- useEffect uses `fetchData` here
+[2026-11-21 17:10:21.800 +05:30]  40 |   }, [id]);
+[2026-11-21 17:10:21.803 +05:30]     :      ^^^^
+[2026-11-21 17:10:21.811 +05:30]  41 | 
+[2026-11-21 17:10:21.816 +05:30]     `----
+[2026-11-21 17:10:21.818 +05:30]   help: Either include it or remove the dependency array.
+[2026-11-21 17:10:21.823 +05:30]   ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+[2026-11-21 17:10:21.827 +05:30]     ,-[src/pages/AlertDetailPage.jsx:45:5]
+[2026-11-21 17:10:21.829 +05:30]  43 | 
+[2026-11-21 17:10:21.834 +05:30]  44 |   useEffect(() => {
+[2026-11-21 17:10:21.838 +05:30]     :   ^^^^|^^^^
+[2026-11-21 17:10:21.840 +05:30]     :       `-- This is the containing effect
+[2026-11-21 17:10:21.844 +05:30]  45 |     fetchData();
+[2026-11-21 17:10:21.847 +05:30]     :     ^^^^|^^^^
+[2026-11-21 17:10:21.850 +05:30]     :         `-- Avoid calling setState() directly within an effect
+[2026-11-21 17:10:21.856 +05:30]  46 |   }, [id]);
+[2026-11-21 17:10:21.858 +05:30]     `----
+[2026-11-21 17:10:21.861 +05:30]   help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+[2026-11-21 17:10:21.864 +05:30]   note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+[2026-11-21 17:10:21.868 +05:30]   ! react-hooks(exhaustive-deps): React Hook useEffect has a missing dependency: 'fetchData'
+[2026-11-21 17:10:21.871 +05:30]     ,-[src/pages/AlertDetailPage.jsx:46:6]
+[2026-11-21 17:10:21.875 +05:30]  44 |   useEffect(() => {
+[2026-11-21 17:10:21.879 +05:30]  45 |     fetchData();
+[2026-11-21 17:10:21.882 +05:30]     :     ^^^^|^^^^
+[2026-11-21 17:10:21.886 +05:30]     :         `-- useEffect uses `fetchData` here
+[2026-11-21 17:10:21.890 +05:30]  46 |   }, [id]);
+[2026-11-21 17:10:21.892 +05:30]     :      ^^^^
+[2026-11-21 17:10:21.895 +05:30]  47 | 
+[2026-11-21 17:10:21.901 +05:30]     `----
+[2026-11-21 17:10:21.903 +05:30]   help: Either include it or remove the dependency array.
+[2026-11-21 17:10:21.907 +05:30]   ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+[2026-11-21 17:10:21.911 +05:30]     ,-[src/pages/IncidentsPage.jsx:37:5]
+[2026-11-21 17:10:21.913 +05:30]  35 | 
+[2026-11-21 17:10:21.917 +05:30]  36 |   useEffect(() => {
+[2026-11-21 17:10:21.921 +05:30]     :   ^^^^|^^^^
+[2026-11-21 17:10:21.922 +05:30]     :       `-- This is the containing effect
+[2026-11-21 17:10:21.929 +05:30]  37 |     fetchIncidents();
+[2026-11-21 17:10:21.933 +05:30]     :     ^^^^^^^|^^^^^^
+[2026-11-21 17:10:21.937 +05:30]     :            `-- Avoid calling setState() directly within an effect
+[2026-11-21 17:10:21.940 +05:30]  38 |   }, [searchParams]);
+[2026-11-21 17:10:21.944 +05:30]     `----
+[2026-11-21 17:10:21.946 +05:30]   help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+[2026-11-21 17:10:21.952 +05:30]   note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+[2026-11-21 17:10:21.956 +05:30]   ! react-hooks(exhaustive-deps): React Hook useEffect has a missing dependency: 'fetchIncidents'
+[2026-11-21 17:10:21.959 +05:30]     ,-[src/pages/IncidentsPage.jsx:38:6]
+[2026-11-21 17:10:21.962 +05:30]  36 |   useEffect(() => {
+[2026-11-21 17:10:21.966 +05:30]  37 |     fetchIncidents();
+[2026-11-21 17:10:21.968 +05:30]     :     ^^^^^^^|^^^^^^
+[2026-11-21 17:10:21.973 +05:30]     :            `-- useEffect uses `fetchIncidents` here
+[2026-11-21 17:10:21.980 +05:30]  38 |   }, [searchParams]);
+[2026-11-21 17:10:21.983 +05:30]     :      ^^^^^^^^^^^^^^
+[2026-11-21 17:10:21.986 +05:30]  39 | 
+[2026-11-21 17:10:21.989 +05:30]     `----
+[2026-11-21 17:10:21.992 +05:30]   help: Either include it or remove the dependency array.
+[2026-11-21 17:10:21.996 +05:30]   ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+[2026-11-21 17:10:21.999 +05:30]     ,-[src/pages/AlertsPage.jsx:49:5]
+[2026-11-21 17:10:22.005 +05:30]  47 | 
+[2026-11-21 17:10:22.010 +05:30]  48 |   useEffect(() => {
+[2026-11-21 17:10:22.014 +05:30]     :   ^^^^|^^^^
+[2026-11-21 17:10:22.019 +05:30]     :       `-- This is the containing effect
+[2026-11-21 17:10:22.023 +05:30]  49 |     fetchAlerts();
+[2026-11-21 17:10:22.029 +05:30]     :     ^^^^^|^^^^^
+[2026-11-21 17:10:22.032 +05:30]     :          `-- Avoid calling setState() directly within an effect
+[2026-11-21 17:10:22.036 +05:30]  50 |   }, [searchParams]);
+[2026-11-21 17:10:22.038 +05:30]     `----
+[2026-11-21 17:10:22.042 +05:30]   help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+[2026-11-21 17:10:22.046 +05:30]   note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+[2026-11-21 17:10:22.049 +05:30]   ! react-hooks(exhaustive-deps): React Hook useEffect has a missing dependency: 'fetchAlerts'
+[2026-11-21 17:10:22.052 +05:30]     ,-[src/pages/AlertsPage.jsx:50:6]
+[2026-11-21 17:10:22.055 +05:30]  48 |   useEffect(() => {
+[2026-11-21 17:10:22.061 +05:30]  49 |     fetchAlerts();
+[2026-11-21 17:10:22.065 +05:30]     :     ^^^^^|^^^^^
+[2026-11-21 17:10:22.070 +05:30]     :          `-- useEffect uses `fetchAlerts` here
+[2026-11-21 17:10:22.077 +05:30]  50 |   }, [searchParams]);
+[2026-11-21 17:10:22.083 +05:30]     :      ^^^^^^^^^^^^^^
+[2026-11-21 17:10:22.086 +05:30]  51 | 
+[2026-11-21 17:10:22.093 +05:30]     `----
+[2026-11-21 17:10:22.097 +05:30]   help: Either include it or remove the dependency array.
+[2026-11-21 17:10:22.101 +05:30]   ! eslint(no-unused-vars): Variable 'setMode' is declared but never used. Unused variables should start with a '_'.
+[2026-11-21 17:10:22.105 +05:30]     ,-[src/components/AssistantPanel.jsx:17:16]
+[2026-11-21 17:10:22.108 +05:30]  16 |   const [error, setError] = useState(null);
+[2026-11-21 17:10:22.112 +05:30]  17 |   const [mode, setMode] = useState('template');
+[2026-11-21 17:10:22.115 +05:30]     :                ^^^|^^^
+[2026-11-21 17:10:22.117 +05:30]     :                   `-- 'setMode' is declared here
+[2026-11-21 17:10:22.123 +05:30]  18 | 
+[2026-11-21 17:10:22.126 +05:30]     `----
+[2026-11-21 17:10:22.130 +05:30]   help: Consider removing this declaration.
+[2026-11-21 17:10:22.135 +05:30]   ! eslint(no-unused-vars): Variable 'checks' is declared but never used. Unused variables should start with a '_'.
+[2026-11-21 17:10:22.137 +05:30]     ,-[src/components/AssistantPanel.jsx:81:9]
+[2026-11-21 17:10:22.139 +05:30]  80 |   const textContent = output?.explanation || output?.sar_narrative;
+[2026-11-21 17:10:22.145 +05:30]  81 |   const checks = output?.grounding_checks;
+[2026-11-21 17:10:22.149 +05:30]     :         ^^^|^^
+[2026-11-21 17:10:22.152 +05:30]     :            `-- 'checks' is declared here
+[2026-11-21 17:10:22.154 +05:30]  82 | 
+[2026-11-21 17:10:22.157 +05:30]     `----
+[2026-11-21 17:10:22.161 +05:30]   help: Consider removing this declaration.
+[2026-11-21 17:10:22.165 +05:30]   ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+[2026-11-21 17:10:22.168 +05:30]     ,-[src/components/AssistantPanel.jsx:21:5]
+[2026-11-21 17:10:22.172 +05:30]  18 | 
+[2026-11-21 17:10:22.177 +05:30]  19 |   useEffect(() => {
+[2026-11-21 17:10:22.180 +05:30]     :   ^^^^|^^^^
+[2026-11-21 17:10:22.186 +05:30]     :       `-- This is the containing effect
+[2026-11-21 17:10:22.188 +05:30]  20 |     if (!id) return;
+[2026-11-21 17:10:22.197 +05:30]  21 |     setLoadingEvidence(true);
+[2026-11-21 17:10:22.200 +05:30]     :     ^^^^^^^^^|^^^^^^^^
+[2026-11-21 17:10:22.206 +05:30]     :              `-- Avoid calling setState() directly within an effect
+[2026-11-21 17:10:22.208 +05:30]  22 |     setError(null);
+[2026-11-21 17:10:22.212 +05:30]     `----
+[2026-11-21 17:10:22.215 +05:30]   help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+[2026-11-21 17:10:22.217 +05:30]   note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+[2026-11-21 17:10:22.220 +05:30]   ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+[2026-11-21 17:10:22.222 +05:30]     ,-[src/pages/AdminUsersPage.jsx:36:5]
+[2026-11-21 17:10:22.226 +05:30]  34 | 
+[2026-11-21 17:10:22.228 +05:30]  35 |   useEffect(() => {
+[2026-11-21 17:10:22.232 +05:30]     :   ^^^^|^^^^
+[2026-11-21 17:10:22.235 +05:30]     :       `-- This is the containing effect
+[2026-11-21 17:10:22.238 +05:30]  36 |     fetchUsers();
+[2026-11-21 17:10:22.241 +05:30]     :     ^^^^^|^^^^
+[2026-11-21 17:10:22.245 +05:30]     :          `-- Avoid calling setState() directly within an effect
+[2026-11-21 17:10:22.249 +05:30]  37 |   }, [fetchUsers]);
+[2026-11-21 17:10:22.253 +05:30]     `----
+[2026-11-21 17:10:22.256 +05:30]   help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+[2026-11-21 17:10:22.260 +05:30]   note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+[2026-11-21 17:10:22.265 +05:30]   ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+[2026-11-21 17:10:22.271 +05:30]     ,-[src/pages/ModelCardPage.jsx:11:5]
+[2026-11-21 17:10:22.278 +05:30]   9 | 
+[2026-11-21 17:10:22.282 +05:30]  10 |   useEffect(() => {
+[2026-11-21 17:10:22.285 +05:30]     :   ^^^^|^^^^
+[2026-11-21 17:10:22.287 +05:30]     :       `-- This is the containing effect
+[2026-11-21 17:10:22.293 +05:30]  11 |     setLoading(true);
+[2026-11-21 17:10:22.297 +05:30]     :     ^^^^^|^^^^
+[2026-11-21 17:10:22.302 +05:30]     :          `-- Avoid calling setState() directly within an effect
+[2026-11-21 17:10:22.307 +05:30]  12 |     Promise.all([api.getModelCard(), api.getSummary()])
+[2026-11-21 17:10:22.312 +05:30]     `----
+[2026-11-21 17:10:22.315 +05:30]   help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+[2026-11-21 17:10:22.318 +05:30]   note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+[2026-11-21 17:10:22.321 +05:30]   ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+[2026-11-21 17:10:22.329 +05:30]     ,-[src/pages/DashboardPage.jsx:29:5]
+[2026-11-21 17:10:22.336 +05:30]  27 | 
+[2026-11-21 17:10:22.343 +05:30]  28 |   useEffect(() => {
+[2026-11-21 17:10:22.346 +05:30]     :   ^^^^|^^^^
+[2026-11-21 17:10:22.352 +05:30]     :       `-- This is the containing effect
+[2026-11-21 17:10:22.355 +05:30]  29 |     fetchSummary();
+[2026-11-21 17:10:22.358 +05:30]     :     ^^^^^^|^^^^^
+[2026-11-21 17:10:22.362 +05:30]     :           `-- Avoid calling setState() directly within an effect
+[2026-11-21 17:10:22.368 +05:30]  30 |   }, []);
+[2026-11-21 17:10:22.373 +05:30]     `----
+[2026-11-21 17:10:22.375 +05:30]   help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+[2026-11-21 17:10:22.379 +05:30]   note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+[2026-11-21 17:10:22.381 +05:30] Found 24 warnings and 0 errors.
+[2026-11-21 17:10:22.385 +05:30] Finished in 50ms on 19 files with 104 rules using 12 threads.
+[2026-11-21 17:10:22.388 +05:30] >>> RESULT: SUCCESS (5. Frontend Lint (npm run lint)) in 2.16s | Finished at 2026-11-21 17:10:22.388 +05:30
+[2026-11-21 17:10:22.395 +05:30] ========================================================================
+[2026-11-21 17:10:22.401 +05:30] START STEP: 6. Frontend Production Build (npm run build) at 2026-11-21 17:10:22.395 +05:30 (Timeout: 300s)
+[2026-11-21 17:10:22.406 +05:30] ========================================================================
+[2026-11-21 17:10:26.259 +05:30] > frontend@0.0.0 build
+[2026-11-21 17:10:26.262 +05:30] > vite build
+[2026-11-21 17:10:26.265 +05:30] [36mvite v8.3.8 [32mbuilding client environment for production...[36m[39m
+[2026-11-21 17:10:26.269 +05:30] transforming...
+[2026-11-21 17:10:26.271 +05:30] ✓ 757 modules transformed.
+[2026-11-21 17:10:26.274 +05:30] rendering chunks...
+[2026-11-21 17:10:26.276 +05:30] computing gzip size...
+[2026-11-21 17:10:26.280 +05:30] dist/index.html                   0.45 kB │ gzip:   0.29 kB
+[2026-11-21 17:10:26.282 +05:30] dist/assets/index-Chc8VS4g.css   33.09 kB │ gzip:   6.83 kB
+[2026-11-21 17:10:26.285 +05:30] dist/assets/index-_sPvuckH.js   572.19 kB │ gzip: 172.44 kB
+[2026-11-21 17:10:26.287 +05:30] [32m✓ built in 1.73s[39m
+[2026-11-21 17:10:26.290 +05:30] [33m[plugin builtin:vite-reporter] 
+[2026-11-21 17:10:26.293 +05:30] (!) Some chunks are larger than 500 kB after minification. Consider:
+[2026-11-21 17:10:26.296 +05:30] - Using dynamic import() to code-split the application
+[2026-11-21 17:10:26.298 +05:30] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[2026-11-21 17:10:26.302 +05:30] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[2026-11-21 17:10:26.303 +05:30] >>> RESULT: SUCCESS (6. Frontend Production Build (npm run build)) in 3.89s | Finished at 2026-11-21 17:10:26.303 +05:30
+[2026-11-21 17:10:26.307 +05:30] ========================================================================
+[2026-11-21 17:10:26.309 +05:30] START STEP: 7. End-to-End Platform Smoke Test (smoke_demo.py) at 2026-11-21 17:10:26.306 +05:30 (Timeout: 240s)
+[2026-11-21 17:10:26.312 +05:30] ========================================================================
+[2026-11-21 17:10:26.436 +05:30] Detected existing running demo backend on port 8000.
+[2026-11-21 17:11:13.325 +05:30] ======================================================================
+[2026-11-21 17:11:13.328 +05:30] PRISM END-TO-END DEMO SMOKE TEST
+[2026-11-21 17:11:13.330 +05:30] Target API: http://127.0.0.1:8000
+[2026-11-21 17:11:13.332 +05:30] ======================================================================
+[2026-11-21 17:11:13.333 +05:30] [Check 1/9] Probing /health and /api/health endpoints (waiting up to 30s if starting)...
+[2026-11-21 17:11:13.334 +05:30]   [PASS] Health OK (Service: PRISM Fraud Intelligence API, Model: XGB_NoType_Seed_0)
+[2026-11-21 17:11:13.336 +05:30] [Check 2/9] Checking /api/summary against pipeline_summary.json...
+[2026-11-21 17:11:13.337 +05:30]   [PASS] Summary verified: 39,036 alerts, 25,683 incidents across 3 tiers.
+[2026-11-21 17:11:13.339 +05:30] [Check 3/9] Selecting Deterministic Live Demo Chain from Test Partition...
+[2026-11-21 17:11:13.340 +05:30]   [PASS] Test Partition Tier 1 Alert verified: ALERT_ML_00265 (241121-80F01B390 -> 17863-810C289B0, ML Score: 0.9982, Parent Incident: INC-25610, Criterion: 4-12 alerts, <=12 entities, >=3 nodes, >=2 links)
+[2026-11-21 17:11:13.346 +05:30] [Check 4/9] Fetching Linked Incident INC-25610 & Verifying Deduplicated Flow against transactions.parquet...
+[2026-11-21 17:11:13.348 +05:30]   [PASS] Incident verified: INC-25610 (12 entities, 12 alerts, Partitions: ['train', 'val', 'test'], Deduplicated Flow: $99,677.77)
+[2026-11-21 17:11:13.350 +05:30] [Check 5/9] Fetching Account Ego-Graph along Coherent Chain...
+[2026-11-21 17:11:13.351 +05:30]   [PASS] Coherent Chain verified: ALERT_ML_00265 -> INC-25610 -> 241121-80F01B390 (3 nodes, 2 links)
+[2026-11-21 17:11:13.352 +05:30] [Check 6/9] Testing Decision Audit Service on isolated temporary database with Real DB Immutability...
+[2026-11-21 17:11:13.353 +05:30]   [PASS] Isolated instance audit log contains posted decision #1 and real DB row count unchanged (0 rows).
+[2026-11-21 17:11:13.354 +05:30] [Check 7/9] Testing Decision Validation: Incident Non-Member Alert ID Rejection (HTTP 422)...
+[2026-11-21 17:11:13.356 +05:30]   [PASS] Incident decision POST with non-member alert_id correctly rejected with HTTP 422.
+[2026-11-21 17:11:13.357 +05:30] [Check 8/9] Testing Decision Validation: Alert Mismatched Incident Rejection (HTTP 422)...
+[2026-11-21 17:11:13.360 +05:30]   [PASS] Alert decision POST with mismatched incident_id correctly rejected with HTTP 422.
+[2026-11-21 17:11:13.362 +05:30] [Check 9/9] Verifying Narrative Grounding & Legal Non-Guilt Safeguards...
+[2026-11-21 17:11:13.364 +05:30]   [PASS] Compliance language policy verified: 'requires analyst review' present; zero prejudicial words.
+[2026-11-21 17:11:13.365 +05:30] ======================================================================
+[2026-11-21 17:11:13.367 +05:30] SMOKE TEST COMPLETE: 9 CHECKS EVALUATED
+[2026-11-21 17:11:13.369 +05:30] ======================================================================
+[2026-11-21 17:11:13.370 +05:30]   Check 01: PASS - System Health Endpoint (/health)
+[2026-11-21 17:11:13.371 +05:30]   Check 02: PASS - Macro Surveillance Summary Parity against pipeline_summary.json
+[2026-11-21 17:11:13.372 +05:30]   Check 03: PASS - Test Partition Tier 1 Alert Retrieval (/api/alerts)
+[2026-11-21 17:11:13.373 +05:30]   Check 04: PASS - Incident Flow Deduplication Grounding against transactions.parquet
+[2026-11-21 17:11:13.373 +05:30]   Check 05: PASS - Account Ego-Graph Topology Extraction (/api/accounts/{id}/graph)
+[2026-11-21 17:11:13.375 +05:30]   Check 06: PASS - Decision Service Isolation & Real DB Row Count Immutability
+[2026-11-21 17:11:13.376 +05:30]   Check 07: PASS - Incident Decision Non-Member Alert Rejection (HTTP 422)
+[2026-11-21 17:11:13.378 +05:30]   Check 08: PASS - Alert Decision Mismatched Incident Rejection (HTTP 422)
+[2026-11-21 17:11:13.379 +05:30]   Check 09: PASS - Compliance Safe Language & Legal Safeguards
+[2026-11-21 17:11:13.380 +05:30] ----------------------------------------------------------------------
+[2026-11-21 17:11:13.382 +05:30] TOTAL CHECKS: 9 | PASSED: 9 | FAILED: 0
+[2026-11-21 17:11:13.383 +05:30] ======================================================================
+[2026-11-21 17:11:13.384 +05:30] >>> RESULT: SUCCESS (7. End-to-End Platform Smoke Test (smoke_demo.py)) in 47.07s | Finished at 2026-11-21 17:11:13.384 +05:30
+[2026-11-21 17:11:13.385 +05:30] ========================================================================
+[2026-11-21 17:11:13.386 +05:30] START STEP: 8. Verify SHA-256 Hashes of 7 Preserved Baseline Artifacts at 2026-11-21 17:11:13.385 +05:30 (Timeout: 60s)
+[2026-11-21 17:11:13.388 +05:30] ========================================================================
+[2026-11-21 17:11:13.630 +05:30] ======================================================================
+[2026-11-21 17:11:13.631 +05:30] PRISM BASELINE ARTIFACT SHA-256 INTEGRITY VERIFICATION
+[2026-11-21 17:11:13.633 +05:30] Root Directory: C:\Users\purva\OneDrive\Desktop\PROJECTS\PRISM\PRISM
+[2026-11-21 17:11:13.635 +05:30] ======================================================================
+[2026-11-21 17:11:13.636 +05:30]   [PASS] MATCH: data/models/prism_best_model.pkl
+[2026-11-21 17:11:13.637 +05:30]          SHA-256: d4512bdfeff2fffab937e8f49cbf46bcee8b27fb91dff53fcb89a2b480ee2148
+[2026-11-21 17:11:13.638 +05:30]   [PASS] MATCH: data/models/prism_best_model_metrics.json
+[2026-11-21 17:11:13.639 +05:30]          SHA-256: acaf123cb6c8c5fbcd74779f5d18cbcc07064ed23aa67b077ef6657b9a9021a0
+[2026-11-21 17:11:13.642 +05:30]   [PASS] MATCH: data/models/graphsage_best_model.pt
+[2026-11-21 17:11:13.644 +05:30]          SHA-256: 43034cf77c53c092897edaece2ae54c55ecbc5383f78268340b0bfac72300df5
+[2026-11-21 17:11:13.647 +05:30]   [PASS] MATCH: data/models/graphsage_metrics.json
+[2026-11-21 17:11:13.648 +05:30]          SHA-256: 20f34c760138d6937602f2771610b6060110fa795e41260aac920e229d21c6f2
+[2026-11-21 17:11:13.650 +05:30]   [PASS] MATCH: data/models/graphsage_v2_best_model.pt
+[2026-11-21 17:11:13.651 +05:30]          SHA-256: f3ae2e1a6b1bf81874ef800785944922420752093381f7e5c2d63b8cce27029f
+[2026-11-21 17:11:13.652 +05:30]   [PASS] MATCH: data/models/graphsage_v2_metrics.json
+[2026-11-21 17:11:13.654 +05:30]          SHA-256: 8d5458b15fbedc462386ff7070b4695c087727c63ca5dc4c4527814b9d80f560
+[2026-11-21 17:11:13.655 +05:30]   [PASS] MATCH: data/models/graphsage_v2_scaler.json
+[2026-11-21 17:11:13.656 +05:30]          SHA-256: 8402edb2ce6ee05c9b30da5708d0ded1ce05b1c0bfe89381a67fbaa2c54cc9ea
+[2026-11-21 17:11:13.657 +05:30] ======================================================================
+[2026-11-21 17:11:13.658 +05:30] ALL 7 BASELINE ARTIFACTS BITWISE VERIFIED PERFECTLY (ZERO MUTATIONS)
+[2026-11-21 17:11:13.661 +05:30] ======================================================================
+[2026-11-21 17:11:13.662 +05:30] >>> RESULT: SUCCESS (8. Verify SHA-256 Hashes of 7 Preserved Baseline Artifacts) in 0.27s | Finished at 2026-11-21 17:11:13.662 +05:30
+[2026-11-21 17:11:13.663 +05:30] ========================================================================
+[2026-11-21 17:11:13.665 +05:30] ALL 8 VERIFICATION GATES PASSED PERFECTLY - ZERO ERRORS
+[2026-11-21 17:11:13.665 +05:30] Full log saved to: C:\Users\purva\OneDrive\Desktop\PROJECTS\PRISM\PRISM\docs\verification_output.txt
+[2026-11-21 17:11:13.666 +05:30] ========================================================================

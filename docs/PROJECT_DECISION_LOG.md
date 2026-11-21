@@ -811,6 +811,45 @@ The following three dependencies were formally evaluated, approved, and installe
    - **Purpose**: Development/security audit tool for Python dependency vulnerability scanning.
    - **Reason**: Used for automated CVE / security auditing in Stage 5 for `docs/SECURITY.md`.
 
+---
+
+## 24. Final Release Architecture, Security Hardening & GNN Governance (Final-S1 through Final-S5)
+
+### 24.1 Authentication, Session Management & Tamper-Evident Audit (Stage 1)
+- **Decision**: Implemented stateful authentication using an isolated SQLite database (`data/auth.db`) with Argon2id password hashing and constant-time dummy verification on user-not-found to eliminate username enumeration timing attacks.
+- **Session Tokens**: Cryptographically random 64-character tokens stored hashed via SHA-256 in the database. Cookies marked `HttpOnly` and `SameSite=Strict`.
+- **Double-Submit CSRF**: Emits random 32-character CSRF token on login/session verification; validates `X-CSRF-Token` header on all mutating HTTP methods (`POST`, `PUT`, `DELETE`).
+- **Cryptographic Audit Chaining**: Implemented HMAC-SHA256 hash chains across `decisions.db` (`decisions` and `assistant_audit` tables). Each entry commits to `HMAC(SHA256(prev_hash || timestamp || action || payload), PRISM_SECRET_KEY)`, allowing mathematical verification from genesis to the current head hash.
+
+### 24.2 Graph Database Abstraction & FalkorDB Parity (Stage 2)
+- **Decision**: Decoupled graph traversal logic behind the `GraphBackend` abstract base class (`backend/app/services/graph_backend.py`).
+- **Engines**: Built `NetworkXGraphBackend` (default, in-memory) and `FalkorDBGraphBackend` (Cypher-driven property graph client).
+- **Parity & Validation**: Parameterized Cypher ingestion script (`scripts/ingest_falkordb.py`) creates indexed `:Account` nodes and directed `:TRANSACTED` edges with transactional batches. Parity suite in `tests/test_stage2_graph.py` verified identical node/edge counts across 20 sample accounts.
+
+### 24.3 Extended GNN Evaluation & Strict Governance Freeze (Stage 3)
+- **Decision**: Evaluated Directional GraphSAGE and Directional GAT (GATv2Conv 4 heads) across 3 random seeds.
+- **Statistical Significance**: Conducted a 1,000-resample paired bootstrap test on held-out test predictions comparing Directional GraphSAGE against XGBoost:
+  - Mean AUPRC Difference: `+0.0648`
+  - 95% Confidence Interval: `[0.0436, 0.0871]` (statistically significant improvement).
+- **Ensemble Fusion**: Grid search over rank-normalized fusion weights identified optimal validation performance at $w_{XGB}=0.30, w_{GNN}=0.70$ (Val AUPRC $0.1878$, $+0.0269$ over baseline).
+- **Model Governance Freeze**: In accordance with SR 11-7 model risk management principles, the operational pipeline was strictly frozen to the 24-feature XGBoost champion. GNN models were classified as experimental research prototypes and displayed exclusively in the Model Card UI under an amber governance warning banner.
+
+### 24.4 Grounded Compliance Assistant & FinCEN SAR Drafting (Stage 4)
+- **Decision**: Implemented an automated evidence synthesis service (`backend/app/services/assistant_service.py`) generating grounded alert forensics and 5-section FinCEN SAR drafts.
+- **Grounding Guardrails**:
+  - Zero tolerance for legal/adjudicative terms (`guilty`, `criminal`, `convicted`, `proven`).
+  - Mandatory inclusion of regulatory review disclaimer: `"requires analyst review"`.
+  - Strict physical data citation validator: every cited account ID, alert ID, transaction ID, and currency figure must exist verbatim in the immutable evidence pack JSON.
+- **Audit Integration**: Every assistant review action writes an immutable record to the `assistant_audit` HMAC-SHA256 ledger.
+- **Rate Limiting**: Enforced a per-user rate limit of 10 requests per minute to prevent computational exhaustion.
+
+### 24.5 Packaging, High-Concurrency Benchmarking & Release Tag (Stage 5)
+- **Decision**: Containerized backend using multi-stage `Dockerfile` (Python 3.11-slim, unprivileged `prismuser`, healthcheck) and `docker-compose.yml` (backend + FalkorDB). Split dependencies into `requirements-runtime.txt` (lightweight production API server) and `requirements-full.txt` (offline research/training).
+- **High-Concurrency Load Benchmark**: Executed 4,000 HTTP requests across 20 concurrent threads benchmarking `/api/summary`, alerts list, alert detail, incidents list, and ego graph. Achieved 100% success rate (0 errors), p50 latency of 202.91 ms, and p95 latency of 1,352.56 ms (< 2.0s SLA).
+- **Vulnerability Scans**: Completed zero-vulnerability audit passes across Python (`pip-audit`: 0 CVEs) and frontend (`npm audit`: 0 vulnerabilities).
+- **Release Verification**: Verified bitwise integrity of all 7 baseline artifacts, reset audit log to clean genesis state, and tagged release as `v1.0.0-rc1`.
+
+
 
 
 
