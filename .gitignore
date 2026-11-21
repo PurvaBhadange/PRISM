@@ -35,6 +35,12 @@ dist/
 *.pem
 credentials.json
 
+# Screenshots & Reference Materials
+screenshots/
+docs/screenshots/
+reference/
+docs/reference-analysis/
+
 # IDE & OS
 .vscode/
 .idea/
