@@ -139,4 +139,24 @@ export const api = {
     return fetchJson(`/api/audit/logs?${qs.toString()}`);
   },
   verifyAuditChain: () => fetchJson('/api/audit/verify'),
+
+  // Stage 4: Grounded Investigation Assistant
+  getAlertEvidencePack: (id) => fetchJson(`/api/alerts/${id}/evidence-pack`),
+  getIncidentEvidencePack: (id) => fetchJson(`/api/incidents/${id}/evidence-pack`),
+  explainAlert: (id, data = {}) => fetchJson(`/api/alerts/${id}/assistant/explain`, {
+    method: 'POST',
+    body: JSON.stringify(data),
+  }),
+  draftIncidentSAR: (id, data = {}) => fetchJson(`/api/incidents/${id}/assistant/sar-draft`, {
+    method: 'POST',
+    body: JSON.stringify(data),
+  }),
+  markAlertReviewed: (id, data = {}) => fetchJson(`/api/alerts/${id}/assistant/mark-reviewed`, {
+    method: 'POST',
+    body: JSON.stringify(data),
+  }),
+  markIncidentReviewed: (id, data = {}) => fetchJson(`/api/incidents/${id}/assistant/mark-reviewed`, {
+    method: 'POST',
+    body: JSON.stringify(data),
+  }),
 };

@@ -66,6 +66,26 @@ class DecisionService:
 
             conn.execute("CREATE INDEX IF NOT EXISTS idx_incident_id ON decisions(incident_id)")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_alert_id ON decisions(alert_id)")
+
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS assistant_audit (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    event_type TEXT NOT NULL,
+                    target_type TEXT NOT NULL,
+                    target_id TEXT NOT NULL,
+                    user_id INTEGER NOT NULL,
+                    user_role TEXT NOT NULL,
+                    mode TEXT NOT NULL,
+                    draft_sha256 TEXT NOT NULL,
+                    notes TEXT NOT NULL DEFAULT '',
+                    timestamp TEXT NOT NULL,
+                    prev_hash TEXT NOT NULL DEFAULT '0000000000000000000000000000000000000000000000000000000000000000',
+                    row_hash TEXT NOT NULL DEFAULT ''
+                )
+                """
+            )
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_assistant_target ON assistant_audit(target_id)")
             conn.commit()
 
     def get_head_hash(self) -> str:
@@ -258,4 +278,157 @@ class DecisionService:
             cursor.execute(query, tuple(params))
             rows = cursor.fetchall()
 
+        return [dict(r) for r in rows]
+
+    def get_assistant_head_hash(self) -> str:
+        """Returns row_hash of the latest record in the assistant audit chain."""
+        with self._get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT row_hash FROM assistant_audit ORDER BY id DESC LIMIT 1")
+            row = cursor.fetchone()
+            if row and row["row_hash"]:
+                return row["row_hash"]
+        return GENESIS_HASH
+
+    def record_assistant_event(
+        self,
+        event_type: str,
+        target_type: str,
+        target_id: str,
+        user_id: int,
+        user_role: str,
+        mode: str,
+        draft_sha256: str,
+        notes: str = "",
+    ) -> Dict[str, Any]:
+        """
+        Records an assistant generation or review event with HMAC-SHA256 hash chaining.
+        """
+        now_iso = datetime.now(timezone.utc).isoformat()
+        secret_key = get_prism_secret_key()
+
+        with self._get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("BEGIN IMMEDIATE")
+            cursor.execute("SELECT row_hash FROM assistant_audit ORDER BY id DESC LIMIT 1")
+            last_row = cursor.fetchone()
+            prev_hash = last_row["row_hash"] if last_row and last_row["row_hash"] else GENESIS_HASH
+
+            cursor.execute(
+                """
+                INSERT INTO assistant_audit (event_type, target_type, target_id, user_id, user_role, mode, draft_sha256, notes, timestamp, prev_hash, row_hash)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '')
+                """,
+                (event_type, target_type, target_id, user_id, user_role, mode, draft_sha256, notes, now_iso, prev_hash),
+            )
+            event_id = cursor.lastrowid
+
+            row_dict = {
+                "id": event_id,
+                "event_type": event_type,
+                "target_type": target_type,
+                "target_id": target_id,
+                "user_id": user_id,
+                "user_role": user_role,
+                "mode": mode,
+                "draft_sha256": draft_sha256,
+                "timestamp": now_iso,
+            }
+            row_hash = compute_audit_row_hash(secret_key, row_dict, prev_hash)
+            cursor.execute("UPDATE assistant_audit SET row_hash = ? WHERE id = ?", (row_hash, event_id))
+            conn.commit()
+
+        log_security_event(
+            "assistant_audit_event",
+            {
+                "event_id": event_id,
+                "event_type": event_type,
+                "target_type": target_type,
+                "target_id": target_id,
+                "user_id": user_id,
+                "mode": mode,
+            },
+        )
+
+        return {
+            "id": event_id,
+            "event_type": event_type,
+            "target_type": target_type,
+            "target_id": target_id,
+            "user_id": user_id,
+            "user_role": user_role,
+            "mode": mode,
+            "draft_sha256": draft_sha256,
+            "notes": notes,
+            "timestamp": now_iso,
+            "prev_hash": prev_hash,
+            "row_hash": row_hash,
+        }
+
+    def verify_assistant_chain(self) -> Tuple[bool, Optional[str], int]:
+        """
+        Validates cryptographic integrity of the assistant audit chain.
+        Returns (is_valid, error_message, count_verified).
+        """
+        secret_key = get_prism_secret_key()
+        with self._get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                """
+                SELECT id, event_type, target_type, target_id, user_id, user_role, mode, draft_sha256, timestamp, prev_hash, row_hash
+                FROM assistant_audit
+                ORDER BY id ASC
+                """
+            )
+            rows = cursor.fetchall()
+
+        if not rows:
+            return True, None, 0
+
+        expected_prev_hash = GENESIS_HASH
+        for idx, row in enumerate(rows):
+            r_id = row["id"]
+            if row["prev_hash"] != expected_prev_hash:
+                return (
+                    False,
+                    f"Chain break at record #{r_id}: prev_hash '{row['prev_hash']}' does not match expected '{expected_prev_hash}'.",
+                    idx,
+                )
+
+            row_dict = {
+                "id": r_id,
+                "event_type": row["event_type"],
+                "target_type": row["target_type"],
+                "target_id": row["target_id"],
+                "user_id": row["user_id"],
+                "user_role": row["user_role"],
+                "mode": row["mode"],
+                "draft_sha256": row["draft_sha256"],
+                "timestamp": row["timestamp"],
+            }
+            recomputed = compute_audit_row_hash(secret_key, row_dict, expected_prev_hash)
+            if row["row_hash"] != recomputed:
+                return (
+                    False,
+                    f"Signature mismatch at record #{r_id}: stored row_hash '{row['row_hash']}' != computed '{recomputed}'.",
+                    idx,
+                )
+
+            expected_prev_hash = row["row_hash"]
+
+        return True, None, len(rows)
+
+    def get_assistant_events(self, target_id: Optional[str] = None) -> List[Dict[str, Any]]:
+        """Retrieves assistant audit records, optionally filtered by target_id."""
+        query = "SELECT * FROM assistant_audit"
+        params = []
+        if target_id:
+            query += " WHERE target_id = ?"
+            params.append(target_id)
+        query += " ORDER BY id DESC"
+
+        with self._get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute(query, tuple(params))
+            rows = cursor.fetchall()
         return [dict(r) for r in rows]

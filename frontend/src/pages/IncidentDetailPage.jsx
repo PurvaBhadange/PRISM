@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import AssistantPanel from '../components/AssistantPanel';
 
 export default function IncidentDetailPage() {
   const { id } = useParams();
@@ -167,6 +168,9 @@ export default function IncidentDetailPage() {
           {narrative?.summary_markdown || 'No narrative generated.'}
         </div>
       </div>
+
+      {/* FinCEN SAR Narrative Assistant Panel */}
+      <AssistantPanel type="incident" id={id} />
 
       {/* Decision Panel & Audit Log */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

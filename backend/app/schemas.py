@@ -263,3 +263,60 @@ class AuditVerifyResponse(BaseModel):
     head_hash: str
     error_message: Optional[str] = None
 
+
+class GroundingChecks(BaseModel):
+    mandatory_phrase_present: bool
+    banned_words_absent: bool
+    cited_ids_valid: bool
+    numeric_values_grounded: bool
+
+
+class AssistantExplainRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    mode: str = "template"
+    user_notes: Optional[str] = ""
+
+
+class AssistantExplainResponse(BaseModel):
+    alert_id: str
+    mode: str
+    explanation: str
+    grounding_checks: GroundingChecks
+    validation_passed: bool
+    validation_errors: List[str] = Field(default_factory=list)
+    draft_sha256: str
+    audit_event_id: Optional[int] = None
+
+
+class AssistantSARDraftRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    mode: str = "template"
+    user_notes: Optional[str] = ""
+
+
+class AssistantSARDraftResponse(BaseModel):
+    incident_id: str
+    mode: str
+    sar_narrative: str
+    grounding_checks: GroundingChecks
+    validation_passed: bool
+    validation_errors: List[str] = Field(default_factory=list)
+    draft_sha256: str
+    audit_event_id: Optional[int] = None
+
+
+class AssistantMarkReviewedRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    notes: Optional[str] = ""
+    draft_sha256: Optional[str] = ""
+
+
+class AssistantMarkReviewedResponse(BaseModel):
+    status: str
+    target_id: str
+    target_type: str
+    user_id: int
+    audit_event_id: int
+    head_hash: str
+
+

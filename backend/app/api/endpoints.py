@@ -15,8 +15,17 @@ from backend.app.api.dependencies import require_read_role, require_role, valida
 from backend.app.data_store import store
 from backend.app.schemas import (AccountOverview, AlertItem, AuditVerifyResponse, DecisionCreateRequest, DecisionRecord,
 ExplanationResponse, GraphResponse, HealthResponse, IncidentItem, IncidentSummaryRequest,
-IncidentSummaryResponse, PaginatedAlertsResponse, PaginatedIncidentsResponse, SummaryResponse,)
+IncidentSummaryResponse, PaginatedAlertsResponse, PaginatedIncidentsResponse, SummaryResponse,
+AssistantExplainRequest, AssistantExplainResponse, AssistantSARDraftRequest, AssistantSARDraftResponse,
+AssistantMarkReviewedRequest, AssistantMarkReviewedResponse,)
 from backend.app.services.summary_service import generate_incident_evidence_summary
+from backend.app.services.assistant_service import (
+    build_alert_evidence_pack,
+    build_incident_evidence_pack,
+    generate_alert_explanation,
+    generate_sar_narrative,
+    assistant_rate_limiter,
+)
 
 router = APIRouter()
 
@@ -778,3 +787,206 @@ def verify_audit_trail(user: dict = Depends(require_read_role("admin"))) -> Audi
         head_hash=head_hash,
         error_message=err_msg,
     )
+
+
+# -------------------------------------------------------------------------
+# Stage 4: Grounded Investigation Assistant Endpoints
+# -------------------------------------------------------------------------
+
+@router.get("/api/alerts/{alert_id}/evidence-pack", tags=["Assistant"])
+def get_alert_evidence_pack_endpoint(
+    alert_id: str,
+    user: dict = Depends(require_read_role("viewer")),
+) -> Dict[str, Any]:
+    """Retrieve structured, deterministic evidence pack for an alert."""
+    validate_id_format(alert_id)
+    try:
+        pack = build_alert_evidence_pack(alert_id, store)
+        return pack
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+
+
+@router.get("/api/incidents/{incident_id}/evidence-pack", tags=["Assistant"])
+def get_incident_evidence_pack_endpoint(
+    incident_id: str,
+    user: dict = Depends(require_read_role("viewer")),
+) -> Dict[str, Any]:
+    """Retrieve structured, deterministic evidence pack for an incident."""
+    validate_id_format(incident_id)
+    try:
+        pack = build_incident_evidence_pack(incident_id, store)
+        return pack
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+
+
+@router.post("/api/alerts/{alert_id}/assistant/explain", response_model=AssistantExplainResponse, tags=["Assistant"])
+def explain_alert_endpoint(
+    alert_id: str,
+    req: AssistantExplainRequest,
+    user: dict = Depends(require_role("analyst")),
+) -> AssistantExplainResponse:
+    """Generate an evidence-grounded investigative explanation for an alert (Analyst/Admin only)."""
+    validate_id_format(alert_id)
+    user_id = user["id"]
+
+    # Rate limiting: 10 req/min per user
+    allowed, retry_after = assistant_rate_limiter.is_allowed(user_id)
+    if not allowed:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=f"Assistant rate limit exceeded (10 requests per minute). Retry after {retry_after}s.",
+        )
+
+    try:
+        evidence = build_alert_evidence_pack(alert_id, store)
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+
+    # Evaluate requested mode: 'llm' only allowed if PRISM_LLM_ENABLED=1
+    actual_mode = req.mode.lower()
+    if actual_mode == "llm" and os.getenv("PRISM_LLM_ENABLED") != "1":
+        actual_mode = "template"
+
+    result = generate_alert_explanation(evidence, mode=actual_mode, user_notes=req.user_notes or "")
+
+    # Record event in assistant audit trail with HMAC chaining
+    event = store.decision_service.record_assistant_event(
+        event_type="EXPLAIN",
+        target_type="alert",
+        target_id=alert_id,
+        user_id=user_id,
+        user_role=user["role"],
+        mode=actual_mode,
+        draft_sha256=result["draft_sha256"],
+        notes=req.user_notes or "",
+    )
+
+    return AssistantExplainResponse(
+        alert_id=result["alert_id"],
+        mode=result["mode"],
+        explanation=result["explanation"],
+        grounding_checks=result["grounding_checks"],
+        validation_passed=result["validation_passed"],
+        validation_errors=result["validation_errors"],
+        draft_sha256=result["draft_sha256"],
+        audit_event_id=event["id"],
+    )
+
+
+@router.post("/api/incidents/{incident_id}/assistant/sar-draft", response_model=AssistantSARDraftResponse, tags=["Assistant"])
+def draft_sar_narrative_endpoint(
+    incident_id: str,
+    req: AssistantSARDraftRequest,
+    user: dict = Depends(require_role("analyst")),
+) -> AssistantSARDraftResponse:
+    """Draft FinCEN-formatted SAR narrative for an incident (Analyst/Admin only)."""
+    validate_id_format(incident_id)
+    user_id = user["id"]
+
+    # Rate limiting: 10 req/min per user
+    allowed, retry_after = assistant_rate_limiter.is_allowed(user_id)
+    if not allowed:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=f"Assistant rate limit exceeded (10 requests per minute). Retry after {retry_after}s.",
+        )
+
+    try:
+        evidence = build_incident_evidence_pack(incident_id, store)
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+
+    actual_mode = req.mode.lower()
+    if actual_mode == "llm" and os.getenv("PRISM_LLM_ENABLED") != "1":
+        actual_mode = "template"
+
+    result = generate_sar_narrative(evidence, mode=actual_mode, user_notes=req.user_notes or "")
+
+    event = store.decision_service.record_assistant_event(
+        event_type="SAR_DRAFT",
+        target_type="incident",
+        target_id=incident_id,
+        user_id=user_id,
+        user_role=user["role"],
+        mode=actual_mode,
+        draft_sha256=result["draft_sha256"],
+        notes=req.user_notes or "",
+    )
+
+    return AssistantSARDraftResponse(
+        incident_id=result["incident_id"],
+        mode=result["mode"],
+        sar_narrative=result["sar_narrative"],
+        grounding_checks=result["grounding_checks"],
+        validation_passed=result["validation_passed"],
+        validation_errors=result["validation_errors"],
+        draft_sha256=result["draft_sha256"],
+        audit_event_id=event["id"],
+    )
+
+
+@router.post("/api/alerts/{alert_id}/assistant/mark-reviewed", response_model=AssistantMarkReviewedResponse, tags=["Assistant"])
+def mark_alert_assistant_reviewed(
+    alert_id: str,
+    req: AssistantMarkReviewedRequest,
+    user: dict = Depends(require_role("analyst")),
+) -> AssistantMarkReviewedResponse:
+    """Record that an analyst has reviewed and verified the assistant output for an alert."""
+    validate_id_format(alert_id)
+    if alert_id not in store.alerts_by_id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Alert '{alert_id}' not found.")
+
+    event = store.decision_service.record_assistant_event(
+        event_type="MARK_REVIEWED",
+        target_type="alert",
+        target_id=alert_id,
+        user_id=user["id"],
+        user_role=user["role"],
+        mode="review",
+        draft_sha256=req.draft_sha256 or "",
+        notes=req.notes or "Analyst verified assistant briefing",
+    )
+
+    return AssistantMarkReviewedResponse(
+        status="reviewed",
+        target_id=alert_id,
+        target_type="alert",
+        user_id=user["id"],
+        audit_event_id=event["id"],
+        head_hash=event["row_hash"],
+    )
+
+
+@router.post("/api/incidents/{incident_id}/assistant/mark-reviewed", response_model=AssistantMarkReviewedResponse, tags=["Assistant"])
+def mark_incident_assistant_reviewed(
+    incident_id: str,
+    req: AssistantMarkReviewedRequest,
+    user: dict = Depends(require_role("analyst")),
+) -> AssistantMarkReviewedResponse:
+    """Record that an analyst has reviewed and verified the assistant SAR draft for an incident."""
+    validate_id_format(incident_id)
+    if incident_id not in store.incidents_by_id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Incident '{incident_id}' not found.")
+
+    event = store.decision_service.record_assistant_event(
+        event_type="MARK_REVIEWED",
+        target_type="incident",
+        target_id=incident_id,
+        user_id=user["id"],
+        user_role=user["role"],
+        mode="review",
+        draft_sha256=req.draft_sha256 or "",
+        notes=req.notes or "Analyst verified assistant SAR narrative",
+    )
+
+    return AssistantMarkReviewedResponse(
+        status="reviewed",
+        target_id=incident_id,
+        target_type="incident",
+        user_id=user["id"],
+        audit_event_id=event["id"],
+        head_hash=event["row_hash"],
+    )
+

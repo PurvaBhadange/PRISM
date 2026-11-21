@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import AssistantPanel from '../components/AssistantPanel';
 
 export default function AlertDetailPage() {
   const { id } = useParams();
@@ -214,6 +215,9 @@ export default function AlertDetailPage() {
           {narrative?.summary_markdown || 'No narrative generated for this alert.'}
         </div>
       </div>
+
+      {/* Grounded Investigation Assistant Panel */}
+      <AssistantPanel type="alert" id={id} />
 
       {/* Compliance Decision Panel & Audit History */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
