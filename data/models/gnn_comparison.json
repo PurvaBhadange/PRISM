@@ -3,8 +3,9 @@
   "timestamp": "2026-11-21T05:38:07Z",
   "operational_baseline": {
     "model": "XGBoost_NoType_Seed_0",
-    "test_auprc": 0.3534,
-    "source": "data/models/prism_best_model.pkl"
+    "val_auprc": 0.3242,
+    "test_auprc": 0.3473,
+    "source": "data/models/prism_xgb_notype_seed0.pkl"
   },
   "models": {
     "DirectionalGraphSAGE": {
@@ -456,41 +457,41 @@
     "artifact_file": "gnn_ext_directionalgraphsage_seed2.pt"
   },
   "paired_bootstrap": {
-    "mean_diff": 0.0648,
+    "mean_diff": 0.0708,
     "ci_95": [
-      0.0436,
-      0.0871
+      0.0499,
+      0.0922
     ],
     "n_resamples": 1000,
     "ci_strictly_positive": true
   },
   "fusion_evaluation": {
-    "best_blend_weight_gnn": 0.9,
+    "best_blend_weight_gnn": 0.6,
     "grid_search": {
-      "0.0": 0.3306,
-      "0.1": 0.3353,
-      "0.2": 0.3356,
-      "0.3": 0.3369,
-      "0.4": 0.3384,
-      "0.5": 0.3406,
-      "0.6": 0.3438,
-      "0.7": 0.3472,
-      "0.8": 0.3526,
-      "0.9": 0.3575,
+      "0.0": 0.3242,
+      "0.1": 0.3378,
+      "0.2": 0.3522,
+      "0.3": 0.3651,
+      "0.4": 0.3708,
+      "0.5": 0.373,
+      "0.6": 0.3731,
+      "0.7": 0.3715,
+      "0.8": 0.3674,
+      "0.9": 0.36,
       "1.0": 0.3441
     },
-    "xgb_val_base_auprc": 0.3306,
-    "fusion_val_auprc": 0.3575,
-    "val_auprc_gain": 0.0269,
-    "optimal_threshold": 0.6879,
+    "xgb_val_base_auprc": 0.3242,
+    "fusion_val_auprc": 0.3731,
+    "val_auprc_gain": 0.0489,
+    "optimal_threshold": 0.4239,
     "val_metrics": {
       "model_name": "Fusion_Val",
-      "threshold": 0.6879,
+      "threshold": 0.4239,
       "precision": 0.1245,
       "recall": 0.7775,
       "f1": 0.2146,
       "f2": 0.3794,
-      "auprc": 0.3575,
+      "auprc": 0.3731,
       "roc_auc": 0.8324,
       "true_positives": 566,
       "false_positives": 3981,
@@ -501,12 +502,12 @@
     },
     "test_metrics": {
       "model_name": "Fusion_Test",
-      "threshold": 0.6879,
+      "threshold": 0.4239,
       "precision": 0.2318,
       "recall": 0.7078,
       "f1": 0.3492,
       "f2": 0.5017,
-      "auprc": 0.439,
+      "auprc": 0.4371,
       "roc_auc": 0.8365,
       "true_positives": 1056,
       "false_positives": 3500,
@@ -516,8 +517,8 @@
       "fraud_prevalence": 0.1018
     },
     "bootstrap_95_ci": [
-      0.0436,
-      0.0871
+      0.0499,
+      0.0922
     ],
     "recommend_adoption": true,
     "decision": "recommend fusion"

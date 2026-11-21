@@ -122,17 +122,19 @@ def test_falkordb_backend_with_fake_client():
 
 def test_backend_selection_and_health_reporting():
     """Verify that PRISM_GRAPH_BACKEND reports the active backend in /api/health."""
+    import secrets
+    graph_pwd = secrets.token_urlsafe(16) + "Aa1!"
     auth_service = AuthService(db_path=os.environ.get("PRISM_AUTH_DB_PATH"))
     set_auth_service(auth_service)
     try:
-        auth_service.create_user("test_graph_analyst", "TestSecurePassword12345!", "viewer")
+        auth_service.create_user("test_graph_analyst", graph_pwd, "viewer")
     except ValueError:
         pass
 
     with TestClient(app, base_url="http://testserver") as client:
         login_res = client.post("/api/auth/login", json={
             "username": "test_graph_analyst",
-            "password": "TestSecurePassword12345!"
+            "password": graph_pwd
         })
         csrf_token = login_res.json().get("csrf_token", "")
         client.headers.update({

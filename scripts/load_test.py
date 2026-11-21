@@ -75,10 +75,12 @@ def run_load_test(
     from backend.app.api.dependencies import set_auth_service
     from backend.app.main import app
 
+    import secrets
+    load_pwd = secrets.token_urlsafe(16) + "Aa1!"
     auth_svc = AuthService(db_path=temp_auth)
     # Pre-populate distinct analyst users for each worker
     for w in range(concurrency):
-        auth_svc.create_user(f"load_analyst_{w}", "LoadPass123!", role="analyst")
+        auth_svc.create_user(f"load_analyst_{w}", load_pwd, role="analyst")
     set_auth_service(auth_svc)
 
     all_results: List[Dict[str, Any]] = []
@@ -91,7 +93,7 @@ def run_load_test(
         with TestClient(app) as client:
             login_res = client.post(
                 "/api/auth/login",
-                json={"username": username, "password": "LoadPass123!"},
+                json={"username": username, "password": load_pwd},
             )
             csrf_token = login_res.json().get("csrf_token", "") if login_res.status_code == 200 else ""
             headers = {"X-CSRF-Token": csrf_token} if csrf_token else {}

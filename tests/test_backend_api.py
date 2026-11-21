@@ -16,6 +16,10 @@ from backend.app.data_store import store
 from backend.app.services.auth_service import AuthService
 from backend.app.api.dependencies import set_auth_service
 import os
+import secrets
+
+_TEST_ANALYST_PASSWORD = secrets.token_urlsafe(16) + "Aa1!"
+_TEST_ADMIN_PASSWORD = secrets.token_urlsafe(16) + "Aa1!"
 
 @pytest.fixture(scope="module")
 def client():
@@ -23,14 +27,14 @@ def client():
     auth_service = AuthService(db_path=os.environ.get("PRISM_AUTH_DB_PATH"))
     set_auth_service(auth_service)
     try:
-        auth_service.create_user("test_backend_analyst", "TestSecurePassword12345!", "analyst")
+        auth_service.create_user("test_backend_analyst", _TEST_ANALYST_PASSWORD, "analyst")
     except ValueError:
         pass
 
     with TestClient(app, base_url="http://testserver") as test_client:
         login_res = test_client.post("/api/auth/login", json={
             "username": "test_backend_analyst",
-            "password": "TestSecurePassword12345!"
+            "password": _TEST_ANALYST_PASSWORD
         })
         csrf_token = login_res.json().get("csrf_token", "")
         test_client.headers.update({
@@ -728,13 +732,13 @@ def test_23_stage14_audit_verify_dual_chains(client: TestClient):
     # 2. Authenticate as admin
     auth_service = AuthService(db_path=os.environ.get("PRISM_AUTH_DB_PATH"))
     try:
-        auth_service.create_user("test_admin_verifier", "AdminSecurePassword123!", "admin")
+        auth_service.create_user("test_admin_verifier", _TEST_ADMIN_PASSWORD, "admin")
     except ValueError:
         pass
 
     admin_login = client.post("/api/auth/login", json={
         "username": "test_admin_verifier",
-        "password": "AdminSecurePassword123!"
+        "password": _TEST_ADMIN_PASSWORD
     })
     assert admin_login.status_code == 200
     csrf = admin_login.json().get("csrf_token", "")
@@ -776,8 +780,32 @@ def test_23_stage14_audit_verify_dual_chains(client: TestClient):
     # Switch client session back to analyst
     client.post("/api/auth/login", json={
         "username": "test_backend_analyst",
-        "password": "TestSecurePassword12345!"
+        "password": _TEST_ANALYST_PASSWORD
     })
+
+
+def test_24_real_auth_db_untouched():
+    """Verify that the real data/auth.db file was completely untouched by backend tests."""
+    import hashlib
+    import sqlite3
+    from pathlib import Path
+    from tests.conftest import _INITIAL_AUTH_DB_HASH
+    real_auth = Path(__file__).resolve().parent.parent / "data/auth.db"
+    assert real_auth.exists(), "data/auth.db missing"
+    with open(real_auth, "rb") as f:
+        current_hash = hashlib.sha256(f.read()).hexdigest()
+    assert current_hash == _INITIAL_AUTH_DB_HASH, (
+        f"Real auth.db hash changed during pytest run: start={_INITIAL_AUTH_DB_HASH}, current={current_hash}"
+    )
+    with sqlite3.connect(str(real_auth)) as conn:
+        c = conn.cursor()
+        c.execute("SELECT username FROM users ORDER BY id")
+        users = [r[0] for r in c.fetchall()]
+        assert users == ["admin_demo", "analyst_demo", "viewer_demo"], f"Unexpected users in real auth.db: {users}"
+        c.execute("SELECT COUNT(*) FROM sessions")
+        sess_count = c.fetchone()[0]
+        assert sess_count == 0, f"Real auth.db has {sess_count} sessions!"
+
 
 
 

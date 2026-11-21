@@ -80,15 +80,17 @@ def test_03_fusion_evaluation():
 
 
 def test_04_backend_model_card_endpoint():
+    import secrets
+    viewer_pwd = secrets.token_urlsafe(16) + "Aa1!"
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp_dir:
         auth_db_path = str(Path(temp_dir) / "test_auth_s3.db")
         auth_svc = AuthService(db_path=auth_db_path)
         set_auth_service(auth_svc)
-        auth_svc.create_user("viewer_s3", "ViewerPassword123!", role="viewer")
+        auth_svc.create_user("viewer_s3", viewer_pwd, role="viewer")
 
         try:
             with TestClient(app) as client:
-                login_resp = client.post("/api/auth/login", json={"username": "viewer_s3", "password": "ViewerPassword123!"})
+                login_resp = client.post("/api/auth/login", json={"username": "viewer_s3", "password": viewer_pwd})
                 assert login_resp.status_code == 200
 
                 resp = client.get("/api/model-card")

@@ -28,6 +28,11 @@ from backend.app.services.assistant_service import (
 )
 from backend.app.services.auth_service import AuthService
 from backend.app.services.decision_service import DecisionService
+import secrets
+
+_S4_ADMIN_PASS = secrets.token_urlsafe(16) + "Aa1!"
+_S4_ANALYST_PASS = secrets.token_urlsafe(16) + "Aa1!"
+_S4_VIEWER_PASS = secrets.token_urlsafe(16) + "Aa1!"
 
 
 @pytest.fixture(scope="module")
@@ -43,9 +48,9 @@ def stage4_env():
     auth_svc = AuthService(db_path=auth_db_path)
     set_auth_service(auth_svc)
 
-    admin_u = auth_svc.create_user("admin_s4", "AdminPass123!", role="admin")
-    analyst_u = auth_svc.create_user("analyst_s4", "AnalystPass123!", role="analyst")
-    viewer_u = auth_svc.create_user("viewer_s4", "ViewerPass123!", role="viewer")
+    admin_u = auth_svc.create_user("admin_s4", _S4_ADMIN_PASS, role="admin")
+    analyst_u = auth_svc.create_user("analyst_s4", _S4_ANALYST_PASS, role="analyst")
+    viewer_u = auth_svc.create_user("viewer_s4", _S4_VIEWER_PASS, role="viewer")
 
     test_dec_svc = DecisionService(db_path=dec_db_path)
     store.decision_service = test_dec_svc
@@ -146,7 +151,7 @@ def test_03_role_authorization_and_viewer_forbidden(stage4_env):
 
     with TestClient(app) as client:
         # Login as viewer
-        csrf_tok = login_client(client, "viewer_s4", "ViewerPass123!")
+        csrf_tok = login_client(client, "viewer_s4", _S4_VIEWER_PASS)
         headers = {"X-CSRF-Token": csrf_tok}
 
         # Evidence pack read is allowed for viewer
@@ -171,7 +176,7 @@ def test_04_analyst_generation_and_grounded_output(stage4_env):
 
     with TestClient(app) as client:
         # Login as analyst
-        csrf_tok = login_client(client, "analyst_s4", "AnalystPass123!")
+        csrf_tok = login_client(client, "analyst_s4", _S4_ANALYST_PASS)
         headers = {"X-CSRF-Token": csrf_tok}
 
         # Generate alert explanation
@@ -216,7 +221,7 @@ def test_05_rate_limiter_enforcement(stage4_env):
     assistant_rate_limiter.reset()
 
     with TestClient(app) as client:
-        csrf_tok = login_client(client, "analyst_s4", "AnalystPass123!")
+        csrf_tok = login_client(client, "analyst_s4", _S4_ANALYST_PASS)
         headers = {"X-CSRF-Token": csrf_tok}
 
         # Send 10 allowed requests

@@ -42,13 +42,9 @@ async def get_current_user(
     """
     token = request.cookies.get("prism_session")
     if not token and os.getenv("PRISM_DEMO_AUTO_AUTH") == "1":
-        user = auth_service.get_user_by_username("admin_user")
+        user = auth_service.get_user_by_username("admin_demo") or auth_service.get_user_by_username("admin_user")
         if not user:
-            try:
-                auth_service.create_user("admin_user", "AdminPassword123!", role="admin")
-                user = auth_service.get_user_by_username("admin_user")
-            except Exception:
-                user = {"id": 1, "username": "admin_user", "role": "admin", "must_change_password": False, "is_locked": False}
+            user = {"id": 1, "username": "admin_demo", "role": "admin", "must_change_password": False, "is_locked": False}
         if user:
             request.state.user = user
             request.state.csrf_token = "demo_csrf_token"

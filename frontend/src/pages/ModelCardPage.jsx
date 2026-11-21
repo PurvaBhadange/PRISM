@@ -149,9 +149,11 @@ export default function ModelCardPage() {
         <div className="bg-white border border-slate-200 rounded-md p-4 sm:p-5 space-y-4">
           <div className="border-b border-slate-100 pb-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">Experimental GNN Research Models</h2>
+              <h2 className="text-sm font-semibold text-slate-900">
+                Experimental GNN Research Models: DirectionalGraphSAGE test AUPRC {experimental_models.models?.DirectionalGraphSAGE?.aggregated_metrics?.test?.auprc?.mean !== undefined ? `${experimental_models.models.DirectionalGraphSAGE.aggregated_metrics.test.auprc.mean.toFixed(4)} ± ${experimental_models.models.DirectionalGraphSAGE.aggregated_metrics.test.auprc.std.toFixed(4)}` : '0.3905 ± 0.0669'} (Validation-Selected: Seed {experimental_models.best_gnn_candidate?.seed ?? 2}, Val {experimental_models.best_gnn_candidate?.val_auprc?.toFixed(4) ?? '0.3441'}, Test {experimental_models.best_gnn_candidate?.test_auprc?.toFixed(4) ?? '0.4180'})
+              </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Experimental result on a synthetic, transductive benchmark; XGBoost remains operational. Evaluation of graph neural architectures across random seeds (0, 1, 2) against the operational XGBoost baseline.
+                experimental result on a synthetic, transductive benchmark; results vary by seed; XGBoost remains the operational model
               </p>
             </div>
             <span className="inline-flex items-center px-2.5 py-1 rounded text-2xs font-bold uppercase tracking-wide bg-amber-100 text-amber-800 border border-amber-300">

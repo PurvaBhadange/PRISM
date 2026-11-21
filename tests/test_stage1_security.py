@@ -24,7 +24,17 @@ import sqlite3
 import tempfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+import secrets
 from typing import Dict
+
+def _rand_pwd():
+    return secrets.token_urlsafe(16) + "Aa1!"
+
+ADMIN_SEC_PASS = _rand_pwd()
+ANALYST_SEC_PASS = _rand_pwd()
+VIEWER_SEC_PASS = _rand_pwd()
+NEW_STRONG_PASS = _rand_pwd()
+VALID_USER_PASS = _rand_pwd()
 
 import pytest
 from fastapi.testclient import TestClient
@@ -52,9 +62,9 @@ def security_test_env():
     set_auth_service(auth_svc)
 
     # Provision standard test users
-    admin_u = auth_svc.create_user("admin_sec", "AdminSecPass123!", role="admin")
-    analyst_u = auth_svc.create_user("analyst_sec", "AnalystSecPass123!", role="analyst")
-    viewer_u = auth_svc.create_user("viewer_sec", "ViewerSecPass123!", role="viewer")
+    admin_u = auth_svc.create_user("admin_sec", ADMIN_SEC_PASS, role="admin")
+    analyst_u = auth_svc.create_user("analyst_sec", ANALYST_SEC_PASS, role="analyst")
+    viewer_u = auth_svc.create_user("viewer_sec", VIEWER_SEC_PASS, role="viewer")
 
     # Override decision service in data store for testing
     from backend.app.data_store import store
@@ -118,7 +128,7 @@ def test_rbac_decisions_matrix(security_test_env):
     """Viewer gets 403 on decisions, analyst and admin get 200."""
     with TestClient(app) as client:
         # 1. Viewer session
-        v_auth = login_user(client, "viewer_sec", "ViewerSecPass123!")
+        v_auth = login_user(client, "viewer_sec", VIEWER_SEC_PASS)
         res_v = client.post(
             "/api/incidents/INC-25610/decision",
             headers={"X-CSRF-Token": v_auth["csrf_token"]},
@@ -128,7 +138,7 @@ def test_rbac_decisions_matrix(security_test_env):
         assert "insufficient privileges" in res_v.text
 
         # 2. Analyst session
-        a_auth = login_user(client, "analyst_sec", "AnalystSecPass123!")
+        a_auth = login_user(client, "analyst_sec", ANALYST_SEC_PASS)
         res_a = client.post(
             "/api/incidents/INC-25610/decision",
             headers={"X-CSRF-Token": a_auth["csrf_token"]},
@@ -140,7 +150,7 @@ def test_rbac_decisions_matrix(security_test_env):
         assert dec_data["analyst_id"] == "analyst_sec"
 
         # 3. Admin session
-        ad_auth = login_user(client, "admin_sec", "AdminSecPass123!")
+        ad_auth = login_user(client, "admin_sec", ADMIN_SEC_PASS)
         res_ad = client.post(
             "/api/incidents/INC-25610/decision",
             headers={"X-CSRF-Token": ad_auth["csrf_token"]},
@@ -153,7 +163,7 @@ def test_rbac_decisions_matrix(security_test_env):
 def test_analyst_id_cannot_be_spoofed(security_test_env):
     """Client cannot supply analyst_id; request schema forbids extra fields (HTTP 422)."""
     with TestClient(app) as client:
-        a_auth = login_user(client, "analyst_sec", "AnalystSecPass123!")
+        a_auth = login_user(client, "analyst_sec", ANALYST_SEC_PASS)
         res_spoof = client.post(
             "/api/incidents/INC-25610/decision",
             headers={"X-CSRF-Token": a_auth["csrf_token"]},
@@ -226,7 +236,7 @@ def test_logout_and_password_change_invalidation(security_test_env):
 
     with TestClient(app) as client:
         # 1. Logout invalidation
-        auth_info = login_user(client, "analyst_sec", "AnalystSecPass123!")
+        auth_info = login_user(client, "analyst_sec", ANALYST_SEC_PASS)
         res_me = client.get("/api/auth/me")
         assert res_me.status_code == 200
 
@@ -238,35 +248,35 @@ def test_logout_and_password_change_invalidation(security_test_env):
         assert res_me_after.status_code == 401
 
         # 2. Password change invalidation
-        auth_info2 = login_user(client, "analyst_sec", "AnalystSecPass123!")
+        auth_info2 = login_user(client, "analyst_sec", ANALYST_SEC_PASS)
         res_cp = client.post(
             "/api/auth/change-password",
             headers={"X-CSRF-Token": auth_info2["csrf_token"]},
             json={
-                "current_password": "AnalystSecPass123!",
-                "new_password": "NewStrongPass2026!#",
+                "current_password": ANALYST_SEC_PASS,
+                "new_password": NEW_STRONG_PASS,
             },
         )
         assert res_cp.status_code == 200
 
         # Login with old password fails
-        res_old = client.post("/api/auth/login", json={"username": "analyst_sec", "password": "AnalystSecPass123!"})
+        res_old = client.post("/api/auth/login", json={"username": "analyst_sec", "password": ANALYST_SEC_PASS})
         assert res_old.status_code == 401
 
         # Login with new password succeeds
-        res_new = client.post("/api/auth/login", json={"username": "analyst_sec", "password": "NewStrongPass2026!#"})
+        res_new = client.post("/api/auth/login", json={"username": "analyst_sec", "password": NEW_STRONG_PASS})
         assert res_new.status_code == 200
 
 
 def test_csrf_missing_invalid_and_cross_origin_rejections(security_test_env):
     """Test CSRF token missing, invalid, or cross-origin headers are rejected with HTTP 403."""
     with TestClient(app) as client:
-        auth_info = login_user(client, "admin_sec", "AdminSecPass123!")
+        auth_info = login_user(client, "admin_sec", ADMIN_SEC_PASS)
 
         # 1. Missing CSRF header
         res_no_csrf = client.post(
             "/api/admin/users",
-            json={"username": "new_user_test", "password": "ValidPassword123!", "role": "viewer"},
+            json={"username": "new_user_test", "password": VALID_USER_PASS, "role": "viewer"},
         )
         assert res_no_csrf.status_code == 403
         assert "CSRF token missing" in res_no_csrf.text
@@ -275,7 +285,7 @@ def test_csrf_missing_invalid_and_cross_origin_rejections(security_test_env):
         res_bad_csrf = client.post(
             "/api/admin/users",
             headers={"X-CSRF-Token": "invalid_csrf_token_value"},
-            json={"username": "new_user_test", "password": "ValidPassword123!", "role": "viewer"},
+            json={"username": "new_user_test", "password": VALID_USER_PASS, "role": "viewer"},
         )
         assert res_bad_csrf.status_code == 403
 
@@ -286,7 +296,7 @@ def test_csrf_missing_invalid_and_cross_origin_rejections(security_test_env):
                 "X-CSRF-Token": auth_info["csrf_token"],
                 "Origin": "http://evil-attacker-site.com",
             },
-            json={"username": "new_user_test", "password": "ValidPassword123!", "role": "viewer"},
+            json={"username": "new_user_test", "password": VALID_USER_PASS, "role": "viewer"},
         )
         assert res_cors_bad.status_code == 403
         assert "Cross-origin request rejected" in res_cors_bad.text
@@ -325,9 +335,9 @@ def test_argon2_storage_and_secrets_absent_from_logs(security_test_env):
     log_file = Path("data/logs/security.log")
     if log_file.exists():
         content = log_file.read_text(encoding="utf-8")
-        assert "AdminSecPass123!" not in content
-        assert "AnalystSecPass123!" not in content
-        assert "NewStrongPass2026!#" not in content
+        assert ADMIN_SEC_PASS not in content
+        assert ANALYST_SEC_PASS not in content
+        assert NEW_STRONG_PASS not in content
 
 
 def test_security_headers_on_all_responses(security_test_env):

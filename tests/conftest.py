@@ -9,10 +9,18 @@ import os
 import sys
 import tempfile
 from pathlib import Path
+import hashlib
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
+
+# Snapshot real auth.db hash before ANY test runs to assert immutability
+_REAL_AUTH_DB = ROOT_DIR / "data" / "auth.db"
+_INITIAL_AUTH_DB_HASH = ""
+if _REAL_AUTH_DB.exists():
+    with open(_REAL_AUTH_DB, "rb") as f:
+        _INITIAL_AUTH_DB_HASH = hashlib.sha256(f.read()).hexdigest()
 
 # Module-level execution: runs at import time BEFORE any backend modules or tests load.
 _SESSION_TEMP_DIR = tempfile.TemporaryDirectory(prefix="prism_test_isolation_")

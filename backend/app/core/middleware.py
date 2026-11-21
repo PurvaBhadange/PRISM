@@ -30,27 +30,28 @@ class SecurityHardeningMiddleware(BaseHTTPMiddleware):
     """Adds security headers, enforces body size limits, and applies rate limiting."""
 
     async def dispatch(self, request: Request, call_next) -> Response:
-        # 1. Rate Limiting (in-memory sliding window)
-        client_ip = request.client.host if request.client else "127.0.0.1"
-        # If user is in cookie or state, rate limit per user, else per IP
-        rate_key = client_ip
-        session_cookie = request.cookies.get("prism_session")
-        if session_cookie:
-            rate_key = f"sess_{session_cookie[:16]}"
+        # 1. Rate Limiting (in-memory sliding window, /health is strictly exempt)
+        if request.url.path != "/health":
+            client_ip = request.client.host if request.client else "127.0.0.1"
+            # If user is in cookie or state, rate limit per user, else per IP
+            rate_key = client_ip
+            session_cookie = request.cookies.get("prism_session")
+            if session_cookie:
+                rate_key = f"sess_{session_cookie[:16]}"
 
-        now = time.time()
-        timestamps = _rate_limits[rate_key]
-        while timestamps and timestamps[0] < now - RATE_LIMIT_WINDOW:
-            timestamps.popleft()
+            now = time.time()
+            timestamps = _rate_limits[rate_key]
+            while timestamps and timestamps[0] < now - RATE_LIMIT_WINDOW:
+                timestamps.popleft()
 
-        # Check rate limit (allow up to configured requests/minute, default 300)
-        max_rate = int(os.getenv("PRISM_GLOBAL_RATE_LIMIT", "300"))
-        if len(timestamps) >= max_rate:
-            return JSONResponse(
-                status_code=429,
-                content={"error": "Too Many Requests", "detail": f"Rate limit exceeded ({max_rate} requests per minute)."},
-            )
-        timestamps.append(now)
+            # Check rate limit (allow up to configured requests/minute, default 300)
+            max_rate = int(os.getenv("PRISM_GLOBAL_RATE_LIMIT", "300"))
+            if len(timestamps) >= max_rate:
+                return JSONResponse(
+                    status_code=429,
+                    content={"error": "Too Many Requests", "detail": f"Rate limit exceeded ({max_rate} requests per minute)."},
+                )
+            timestamps.append(now)
 
         # 2. Request body size limit
         content_length = request.headers.get("content-length")

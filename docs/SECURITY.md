@@ -12,9 +12,9 @@ The Predictive Risk Intelligence & Suspicious Transaction Monitoring (PRISM) pla
 
 Security controls are layered across the entire transaction processing and analyst triage lifecycle:
 - **Zero-Trust Identity**: Strong Argon2id password hashing, cryptographically random server-side sessions, and role-based access control.
-- **Defensible Decision Integrity**: Cryptographic HMAC-SHA256 audit chaining for all triage decisions and generative assistant actions, preventing repudiation or undetected tampering.
+- **Defensible Decision Integrity**: Cryptographic HMAC-SHA256 audit chaining for all triage decisions and generative assistant actions, preventing repudiation or undetected tampering across both primary decisions and assistant audit chains.
 - **Grounding & Regulatory Guardrails**: Strict compliance safety filters prohibiting legal/adjudicative terms (`guilty`, `criminal`, `convicted`, `proven`) and mandating neutral disclaimers (`requires analyst review`).
-- **Defensive API Hardening**: Double-submit CSRF tokens, strict security response headers, and multi-tier rate limiting.
+- **Defensive API Hardening**: In-memory CSRF token validation via `X-CSRF-Token` headers, strict `prism_session` cookie flags (`HttpOnly=True`, `SameSite=Strict`, `Path=/`, `Max-Age=28800`), defensive response headers, and multi-tier rate limiting.
 
 ---
 
@@ -40,10 +40,10 @@ Security controls are layered across the entire transaction processing and analy
 | **SEC-AUTH-03** | Server-Side Session Lifecycle & Invalidation | `backend/app/services/auth_service.py` | VERIFIED |
 | **SEC-AUTH-04** | Brute-Force Protection & Account Lockout | `backend/app/services/auth_service.py` | VERIFIED (5 attempts / 15 min lock) |
 | **SEC-AUTH-05** | Role-Based Access Control (RBAC) | `backend/app/api/dependencies.py` | VERIFIED (`viewer`, `analyst`, `admin`) |
-| **SEC-CSRF-01** | Double-Submit CSRF Token Validation | `backend/app/core/middleware.py` | VERIFIED (mutating requests checked) |
-| **SEC-HDR-01** | Defensive HTTP Response Headers | `backend/app/core/middleware.py` | VERIFIED (CSP, HSTS, X-Frame-Options) |
-| **SEC-AUD-01** | Decision HMAC-SHA256 Audit Chain | `backend/app/services/decision_service.py` | VERIFIED (Genesis to Head chain) |
-| **SEC-AUD-02** | Assistant SAR Audit Chain | `backend/app/services/decision_service.py` | VERIFIED (`assistant_audit` ledger) |
+| **SEC-CSRF-01** | In-Memory CSRF Token Validation (`X-CSRF-Token` header) | `backend/app/core/middleware.py` | VERIFIED (mutating requests checked) |
+| **SEC-HDR-01** | Defensive HTTP Response Headers & Strict Cookie Flags (`HttpOnly=True`, `SameSite=Strict`, `Path=/`, `Max-Age=28800`) | `backend/app/core/middleware.py`, `backend/app/api/endpoints.py` | VERIFIED (CSP, HSTS, X-Frame-Options) |
+| **SEC-AUD-01** | Dual-Chain HMAC-SHA256 Audit Verification (`decisions` + `assistant_audit`) | `backend/app/services/decision_service.py`, `backend/app/api/endpoints.py` | VERIFIED (`/api/audit/verify` checks both chains) |
+| **SEC-AUD-02** | Assistant SAR Audit Chain (`assistant_audit` ledger) | `backend/app/services/decision_service.py` | VERIFIED (`assistant_audit` ledger verified) |
 | **SEC-AI-01** | Legal Adjudication Term Prohibition | `backend/app/services/assistant_service.py` | VERIFIED (0 banned words enforced) |
 | **SEC-AI-02** | Mandatory Review Caveat Enforcement | `backend/app/services/assistant_service.py` | VERIFIED ("requires analyst review") |
 | **SEC-AI-03** | Citation & Grounding Identifier Validation | `backend/app/services/assistant_service.py` | VERIFIED (exact entity/alert/txn match) |

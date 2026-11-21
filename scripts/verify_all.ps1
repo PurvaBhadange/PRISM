@@ -118,6 +118,11 @@ Log-Output "PRISM VERIFICATION RUNNER INITIALIZED (NON-INTERACTIVE)"
 Log-Output "Project Root: $root"
 Log-Output "Python Binary: $pythonExe"
 
+$initialAuthHash = if (Test-Path "$root/data/auth.db") {
+    (Get-FileHash "$root/data/auth.db" -Algorithm SHA256).Hash.ToLower()
+} else { "" }
+Log-Output "Initial data/auth.db SHA-256 Hash: $initialAuthHash"
+
 # STEP 1: Reset audit log (Timeout: 60s)
 Run-Step "1. Reset Analyst Audit Log" 60 {
     Invoke-ProcessWithTimeout `
@@ -196,6 +201,12 @@ Run-Step "4. Verify Audit Log Row Count Remains 0 After Full Pytest (Database Is
     $cnt = [int]$cntStr
     Log-Output "data/decisions.db row count after full test suite: $cnt"
     if ($cnt -ne 0) { throw "Test isolation violation: decisions.db changed to $cnt rows during pytest!" }
+
+    $authHashAfterPytest = (Get-FileHash "$root/data/auth.db" -Algorithm SHA256).Hash.ToLower()
+    if ($authHashAfterPytest -ne $initialAuthHash) {
+        throw "Test isolation violation: real data/auth.db changed during pytest! Before: $initialAuthHash, After: $authHashAfterPytest"
+    }
+    Log-Output "data/auth.db hash verified unchanged after full test suite: $authHashAfterPytest"
 }
 
 # STEP 5: Lint Frontend (Timeout: 300s)
@@ -218,40 +229,48 @@ Run-Step "6. Frontend Production Build (npm run build)" 300 {
         -StepDescription "npm run build"
 }
 
-# STEP 7: Smoke Test (auto-start detached backend if not running, Timeout: 180s)
-Run-Step "7. End-to-End Platform Smoke Test (smoke_demo.py)" 240 {
-    $backendStarted = $false
+# STEP 7: Smoke Test (Isolated detached backend on port 8019, Timeout: 300s)
+Run-Step "7. End-to-End Platform Smoke Test (smoke_demo.py on isolated port 8019)" 300 {
+    $backendPort = 8019
     $backendProcess = $null
-    $backendPort = 8000
 
-    # Check if backend is alive
-    $isAlive = $false
-    try {
-        $h = Invoke-RestMethod -Uri "http://127.0.0.1:$backendPort/health" -TimeoutSec 2 -ErrorAction Stop
-        if ($h.status -in @("ok", "healthy")) { $isAlive = $true }
-    } catch {
-        $isAlive = $false
+    # Create isolated temporary directory for smoke test databases
+    $smokeTempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("prism_smoke_" + [System.Guid]::NewGuid().ToString("N"))
+    New-Item -ItemType Directory -Path $smokeTempDir -Force | Out-Null
+    $smokeAuthDb = Join-Path $smokeTempDir "smoke_auth.db"
+    $smokeDecDb = Join-Path $smokeTempDir "smoke_decisions.db"
+
+    # Pre-copy real auth.db so demo users exist, without modifying real auth.db
+    if (Test-Path "$root/data/auth.db") {
+        Copy-Item -Path "$root/data/auth.db" -Destination $smokeAuthDb -Force
     }
 
-    if (-not $isAlive) {
-        Log-Output "Demo backend not running on port $backendPort; launching detached background instance..."
+    $prevAuthEnv = $env:PRISM_AUTH_DB_PATH
+    $prevDbEnv = $env:PRISM_DB_PATH
+    $prevApiUrl = $env:PRISM_API_URL
+
+    $env:PRISM_AUTH_DB_PATH = $smokeAuthDb
+    $env:PRISM_DB_PATH = $smokeDecDb
+    $env:PRISM_API_URL = "http://127.0.0.1:$backendPort"
+
+    try {
+        Log-Output "Launching isolated background backend instance on port $backendPort..."
         $backendProcess = Start-Process -FilePath $pythonExe `
-            -ArgumentList "-m uvicorn backend.app.main:app --port $backendPort" `
+            -ArgumentList "-m uvicorn backend.app.main:app --port $backendPort --host 127.0.0.1" `
             -WorkingDirectory $root `
             -RedirectStandardOutput "$root/smoke_backend.log" `
             -RedirectStandardError "$root/smoke_backend_err.log" `
             -PassThru -WindowStyle Hidden
-        $backendStarted = $true
 
-        # Wait up to 60 seconds for health
+        # Wait up to 120 seconds for health
         $swHealth = [System.Diagnostics.Stopwatch]::StartNew()
         $healthy = $false
-        while ($swHealth.Elapsed.TotalSeconds -lt 60) {
+        while ($swHealth.Elapsed.TotalSeconds -lt 120) {
             try {
                 $res = Invoke-RestMethod -Uri "http://127.0.0.1:$backendPort/health" -TimeoutSec 1 -ErrorAction Stop
                 if ($res.status -in @("ok", "healthy")) {
                     $healthy = $true
-                    Log-Output "Detached background backend started and healthy in $([math]::Round($swHealth.Elapsed.TotalSeconds, 2))s."
+                    Log-Output "Isolated backend started and healthy on port $backendPort in $([math]::Round($swHealth.Elapsed.TotalSeconds, 2))s."
                     break
                 }
             } catch {
@@ -259,25 +278,54 @@ Run-Step "7. End-to-End Platform Smoke Test (smoke_demo.py)" 240 {
             }
         }
         if (-not $healthy) {
-            throw "Backend failed to become healthy within 60 seconds."
+            Log-Output "CRITICAL: Backend failed to become healthy on port $backendPort within 120s!"
+            if (Test-Path "$root/smoke_backend.log") {
+                Log-Output "--- Last 40 lines of smoke_backend.log ---"
+                Get-Content "$root/smoke_backend.log" -Tail 40 | ForEach-Object { Log-Output $_ }
+            }
+            if (Test-Path "$root/smoke_backend_err.log") {
+                Log-Output "--- Last 40 lines of smoke_backend_err.log ---"
+                Get-Content "$root/smoke_backend_err.log" -Tail 40 | ForEach-Object { Log-Output $_ }
+            }
+            throw "Backend failed to become healthy within 120 seconds on port $backendPort."
         }
-    } else {
-        Log-Output "Detected existing running demo backend on port $backendPort."
-    }
 
-    try {
+        # Run smoke_demo.py targeting port 8019
         Invoke-ProcessWithTimeout `
             -FilePath $pythonExe `
             -ArgumentList "`"$root/scripts/smoke_demo.py`"" `
             -WorkingDirectory $root `
             -TimeoutSeconds 180 `
             -StepDescription "smoke_demo.py"
+
     } finally {
-        if ($backendStarted -and $backendProcess) {
-            Log-Output "Stopping temporary background backend process (PID $($backendProcess.Id))..."
-            Stop-Process -Id $backendProcess.Id -Force -ErrorAction SilentlyContinue
+        if ($backendProcess) {
+            Log-Output "Terminating isolated background backend process tree (PID $($backendProcess.Id))..."
+            try {
+                $tk = Start-Process -FilePath "taskkill.exe" -ArgumentList "/PID $($backendProcess.Id) /T /F" -WindowStyle Hidden -PassThru
+                if (-not $tk.WaitForExit(5000)) {
+                    try { $tk.Kill() } catch {}
+                }
+            } catch {}
+            try { Stop-Process -Id $backendProcess.Id -Force -ErrorAction SilentlyContinue } catch {}
         }
+        # Restore environment variables
+        $env:PRISM_AUTH_DB_PATH = $prevAuthEnv
+        $env:PRISM_DB_PATH = $prevDbEnv
+        $env:PRISM_API_URL = $prevApiUrl
+
+        # Clean up temporary smoke directory
+        try {
+            Remove-Item -Path $smokeTempDir -Recurse -Force -ErrorAction SilentlyContinue
+        } catch {}
     }
+
+    # Verify real data/auth.db and data/decisions.db are untouched
+    $authHash = (Get-FileHash "$root/data/auth.db" -Algorithm SHA256).Hash.ToLower()
+    if ($authHash -ne $initialAuthHash) {
+        throw "Real data/auth.db was modified during smoke test! Before: $initialAuthHash, After: $authHash"
+    }
+    Log-Output "Verified: real data/auth.db SHA-256 hash strictly preserved ($authHash)."
 }
 
 # STEP 8: Verify 7 artifact SHA-256 hashes (Timeout: 60s)

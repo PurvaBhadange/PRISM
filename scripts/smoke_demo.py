@@ -15,6 +15,7 @@ Validates:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shutil
@@ -22,6 +23,7 @@ import sqlite3
 import sys
 import tempfile
 import time
+import secrets
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -41,6 +43,10 @@ REQUIRED_PHRASES = ["requires analyst review"]
 checks_results: List[Tuple[str, str]] = []
 SESSION_COOKIE: str = ""
 CSRF_TOKEN: str = ""
+_EPHEMERAL_AUTH_DIR = None
+_START_AUTH_HASH = None
+if (ROOT_DIR / "data/auth.db").exists():
+    _START_AUTH_HASH = hashlib.sha256((ROOT_DIR / "data/auth.db").read_bytes()).hexdigest()
 
 
 def record_check(name: str, result: str) -> None:
@@ -48,9 +54,19 @@ def record_check(name: str, result: str) -> None:
 
 
 def init_session():
-    global SESSION_COOKIE, CSRF_TOKEN
+    global SESSION_COOKIE, CSRF_TOKEN, _EPHEMERAL_AUTH_DIR
     try:
-        auth = AuthService()
+        auth_db_env = os.getenv("PRISM_AUTH_DB_PATH")
+        real_auth = (ROOT_DIR / "data/auth.db").resolve()
+        if not auth_db_env or Path(auth_db_env).resolve() == real_auth:
+            _EPHEMERAL_AUTH_DIR = tempfile.mkdtemp(prefix="prism_smoke_auth_")
+            temp_auth_file = Path(_EPHEMERAL_AUTH_DIR) / "smoke_auth.db"
+            if real_auth.exists():
+                shutil.copy2(real_auth, temp_auth_file)
+            auth_db_env = str(temp_auth_file)
+            os.environ["PRISM_AUTH_DB_PATH"] = auth_db_env
+
+        auth = AuthService(db_path=auth_db_env)
         with auth._get_connection() as conn:
             c = conn.cursor()
             c.execute("SELECT id FROM users WHERE role IN ('analyst', 'admin') AND is_active = 1")
@@ -58,7 +74,8 @@ def init_session():
             if row:
                 uid = row["id"]
             else:
-                user = auth.create_user("smoke_analyst", "SmokePass123456!", "analyst")
+                rand_pwd = secrets.token_urlsafe(16) + "Aa1!"
+                user = auth.create_user("smoke_analyst", rand_pwd, "analyst")
                 uid = user["id"]
         raw_token, csrf = auth.create_session(uid)
         SESSION_COOKIE = f"prism_session={raw_token}"
@@ -319,7 +336,9 @@ def run_smoke_test() -> int:
     import subprocess
 
     real_db = ROOT_DIR / "data/decisions.db"
+    real_auth_file = ROOT_DIR / "data/auth.db"
     real_db_hash_before = hashlib.sha256(real_db.read_bytes()).hexdigest() if real_db.exists() else None
+    real_auth_hash_before = hashlib.sha256(real_auth_file.read_bytes()).hexdigest() if real_auth_file.exists() else None
     real_row_count_before = 0
     if real_db.exists():
         with sqlite3.connect(str(real_db)) as conn:
@@ -356,7 +375,7 @@ def run_smoke_test() -> int:
 
         # Provision analyst session in isolated instance
         iso_auth = AuthService(db_path=str(tmp_auth_db))
-        iso_user = iso_auth.create_user("smoke_iso_analyst", "SmokePass123456!", "analyst")
+        iso_user = iso_auth.create_user("smoke_iso_analyst", secrets.token_urlsafe(16) + "Aa1!", "analyst")
         iso_token, iso_csrf = iso_auth.create_session(iso_user["id"])
         iso_headers = {
             "Content-Type": "application/json",
@@ -405,7 +424,9 @@ def run_smoke_test() -> int:
         )
         real_db_hash_after = hashlib.sha256(real_db.read_bytes()).hexdigest() if real_db.exists() else None
         assert real_db_hash_before == real_db_hash_after, "Real decisions.db hash changed during isolated test!"
-        print(f"  [PASS] Isolated instance audit log contains posted decision #{rec['id']} and real DB row count unchanged ({real_row_count_after} rows).")
+        real_auth_hash_after = hashlib.sha256(real_auth_file.read_bytes()).hexdigest() if real_auth_file.exists() else None
+        assert real_auth_hash_before == real_auth_hash_after, "Real auth.db hash changed during isolated test!"
+        print(f"  [PASS] Isolated instance audit log contains posted decision #{rec['id']} and real DBs unchanged ({real_row_count_after} rows).")
         record_check("Decision Service Isolation & Real DB Row Count Immutability", "PASS")
 
         # 7. Check (b): POST with non-member alert_id is rejected (HTTP 422)
@@ -511,6 +532,22 @@ def run_smoke_test() -> int:
     passed_cnt = sum(1 for _, r in checks_results if r == "PASS")
     print(f"TOTAL CHECKS: {len(checks_results)} | PASSED: {passed_cnt} | FAILED: {len(checks_results) - passed_cnt}")
     print("=" * 70)
+
+    # Cleanup any ephemeral auth directory created for isolated execution
+    if _EPHEMERAL_AUTH_DIR:
+        try:
+            shutil.rmtree(_EPHEMERAL_AUTH_DIR, ignore_errors=True)
+        except Exception:
+            pass
+
+    # Final assertion: real auth.db was never touched
+    real_auth = ROOT_DIR / "data/auth.db"
+    if real_auth.exists() and _START_AUTH_HASH:
+        cur_hash = hashlib.sha256(real_auth.read_bytes()).hexdigest()
+        assert cur_hash == _START_AUTH_HASH, (
+            f"Audit integrity failure: data/auth.db was modified during smoke test! Before: {_START_AUTH_HASH}, After: {cur_hash}"
+        )
+
     return 0
 
 
