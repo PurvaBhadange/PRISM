@@ -7,20 +7,27 @@ from __future__ import annotations
 
 import math
 from typing import Any, Dict, List, Optional
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 
+from backend.app.api.dependencies import require_read_role, require_role, validate_id_format
 from backend.app.data_store import store
-from backend.app.schemas import (AccountOverview,AlertItem,DecisionCreateRequest,DecisionRecord,
-ExplanationResponse,GraphResponse,HealthResponse,IncidentItem,IncidentSummaryRequest,
-IncidentSummaryResponse,PaginatedAlertsResponse,PaginatedIncidentsResponse,SummaryResponse,)
+from backend.app.schemas import (AccountOverview, AlertItem, AuditVerifyResponse, DecisionCreateRequest, DecisionRecord,
+ExplanationResponse, GraphResponse, HealthResponse, IncidentItem, IncidentSummaryRequest,
+IncidentSummaryResponse, PaginatedAlertsResponse, PaginatedIncidentsResponse, SummaryResponse,)
 from backend.app.services.summary_service import generate_incident_evidence_summary
 
 router = APIRouter()
 
 
-@router.get("/health", response_model=HealthResponse, tags=["System"])
-def get_health() -> HealthResponse:
-    """Service health check and status."""
+@router.get("/health", tags=["System"])
+def get_public_health() -> Dict[str, str]:
+    """Public minimal health check."""
+    return {"status": "ok"}
+
+
+@router.get("/api/health", response_model=HealthResponse, tags=["System"])
+def get_authenticated_health(user: dict = Depends(require_read_role("viewer"))) -> HealthResponse:
+    """Authenticated service health and operational specifications."""
     return HealthResponse(
         status="healthy",
         service="PRISM Fraud Intelligence API",
@@ -31,7 +38,7 @@ def get_health() -> HealthResponse:
 
 
 @router.get("/api/summary", response_model=SummaryResponse, tags=["Surveillance"])
-def get_surveillance_summary() -> SummaryResponse:
+def get_surveillance_summary(user: dict = Depends(require_read_role("viewer"))) -> SummaryResponse:
     """Retrieve macro surveillance statistics, tier distributions, and operational model status."""
     s = store.summary
     tier_sum = s.get("tier_summary", {})
@@ -232,6 +239,7 @@ def list_alerts(
     severity: Optional[str] = Query(None, description="Severity: CRITICAL, HIGH, MEDIUM, LOW"),
     page: int = Query(1, ge=1, description="Page number (1-based)"),
     page_size: int = Query(50, ge=1, le=500, description="Page size (max 500)"),
+    user: dict = Depends(require_read_role("viewer")),
 ) -> PaginatedAlertsResponse:
     """List and filter surveillance alerts with pagination."""
     filtered = store.alerts_list
@@ -277,8 +285,9 @@ def list_alerts(
 
 
 @router.get("/api/alerts/{alert_id}", response_model=AlertItem, tags=["Alerts"])
-def get_alert(alert_id: str) -> AlertItem:
+def get_alert(alert_id: str, user: dict = Depends(require_read_role("viewer"))) -> AlertItem:
     """Retrieve details of a single alert by ID, including its latest analyst decision."""
+    validate_id_format(alert_id)
     alert = store.alerts_by_id.get(alert_id)
     if not alert:
         raise HTTPException(
@@ -301,6 +310,7 @@ def list_incidents(
     out_of_sample_only: Optional[bool] = Query(None, description="Show only incidents with at least one out-of-sample alert"),
     page: int = Query(1, ge=1, description="Page number (1-based)"),
     page_size: int = Query(50, ge=1, le=500, description="Page size (max 500)"),
+    user: dict = Depends(require_read_role("viewer")),
 ) -> PaginatedIncidentsResponse:
     """List and filter clustered Incidents with pagination."""
     filtered = store.incidents_list
@@ -347,8 +357,9 @@ def list_incidents(
 
 
 @router.get("/api/incidents/{incident_id}", response_model=IncidentItem, tags=["Incidents"])
-def get_incident(incident_id: str) -> IncidentItem:
+def get_incident(incident_id: str, user: dict = Depends(require_read_role("viewer"))) -> IncidentItem:
     """Retrieve an incident by ID, enriched with its historical analyst decisions."""
+    validate_id_format(incident_id)
     inc = store.incidents_by_id.get(incident_id)
     if not inc:
         raise HTTPException(
@@ -363,8 +374,9 @@ def get_incident(incident_id: str) -> IncidentItem:
 
 
 @router.get("/api/accounts/{account_id}", response_model=AccountOverview, tags=["Accounts"])
-def get_account_profile(account_id: str) -> AccountOverview:
+def get_account_profile(account_id: str, user: dict = Depends(require_read_role("viewer"))) -> AccountOverview:
     """Retrieve statistical transaction and surveillance overview for a bank account."""
+    validate_id_format(account_id)
     stats = store.account_stats.get(account_id)
     if not stats:
         # Check if it exists in raw dataframe
@@ -402,8 +414,10 @@ def get_account_subgraph(
     hops: int = Query(1, ge=1, le=3, description="Graph neighborhood search radius (1 to 3 hops)"),
     max_nodes: int = Query(100, ge=10, le=200, description="Maximum node count cap (max 200)"),
     max_edges: int = Query(150, ge=10, le=200, description="Maximum edge count cap (max 200)"),
+    user: dict = Depends(require_read_role("viewer")),
 ) -> GraphResponse:
     """Extract directed ego subgraph for interactive canvas visualization."""
+    validate_id_format(account_id)
     if account_id not in store.graph:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -414,8 +428,9 @@ def get_account_subgraph(
 
 
 @router.get("/api/alerts/{alert_id}/explanation", response_model=ExplanationResponse, tags=["Explainability"])
-def get_alert_explanation(alert_id: str) -> ExplanationResponse:
+def get_alert_explanation(alert_id: str, user: dict = Depends(require_read_role("viewer"))) -> ExplanationResponse:
     """Retrieve TreeSHAP attributions and fired heuristic rule corroboration for an alert."""
+    validate_id_format(alert_id)
     alert = store.alerts_by_id.get(alert_id)
     if not alert:
         raise HTTPException(
@@ -463,7 +478,7 @@ def get_alert_explanation(alert_id: str) -> ExplanationResponse:
 
 
 @router.get("/api/model-card", tags=["Governance"])
-def get_model_card() -> Dict[str, Any]:
+def get_model_card(user: dict = Depends(require_read_role("viewer"))) -> Dict[str, Any]:
     """Retrieve operational model card, performance benchmarks, and explicit system limitations."""
     val_metrics = {
         "auprc": 0.3242,
@@ -550,8 +565,10 @@ def get_model_card() -> Dict[str, Any]:
 def create_incident_summary(
     incident_id: str,
     request: Optional[IncidentSummaryRequest] = None,
+    user: dict = Depends(require_role("analyst")),
 ) -> IncidentSummaryResponse:
     """Generate a deterministic, evidence-grounded template summary tied exclusively to real IDs."""
+    validate_id_format(incident_id)
     inc = store.incidents_by_id.get(incident_id)
     if not inc:
         raise HTTPException(
@@ -578,8 +595,10 @@ def create_incident_summary(
 def submit_incident_decision(
     incident_id: str,
     body: DecisionCreateRequest,
+    user: dict = Depends(require_role("analyst")),
 ) -> DecisionRecord:
     """Record an analyst investigative decision in the SQLite audit trail."""
+    validate_id_format(incident_id)
     inc = store.incidents_by_id.get(incident_id)
     if not inc:
         raise HTTPException(
@@ -588,6 +607,7 @@ def submit_incident_decision(
         )
 
     if body.alert_id:
+        validate_id_format(body.alert_id)
         if body.alert_id not in inc.get("alert_ids", []):
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -599,7 +619,9 @@ def submit_incident_decision(
             incident_id=incident_id,
             action=body.action,
             note=body.note,
-            analyst_id=body.analyst_id,
+            user_id=user["id"],
+            user_role=user["role"],
+            username=user["username"],
             alert_id=body.alert_id,
         )
     except ValueError as e:
@@ -615,8 +637,10 @@ def submit_incident_decision(
 def submit_alert_decision(
     alert_id: str,
     body: DecisionCreateRequest,
+    user: dict = Depends(require_role("analyst")),
 ) -> DecisionRecord:
     """Record an analyst decision directly on an alert."""
+    validate_id_format(alert_id)
     alert = store.alerts_by_id.get(alert_id)
     if not alert:
         raise HTTPException(
@@ -626,6 +650,7 @@ def submit_alert_decision(
 
     # Validate attached incident_id if explicitly specified
     if body.incident_id:
+        validate_id_format(body.incident_id)
         target_inc = store.incidents_by_id.get(body.incident_id)
         if not target_inc or alert_id not in target_inc.get("alert_ids", []):
             raise HTTPException(
@@ -646,7 +671,9 @@ def submit_alert_decision(
             incident_id=incident_id,
             action=body.action,
             note=body.note,
-            analyst_id=body.analyst_id,
+            user_id=user["id"],
+            user_role=user["role"],
+            username=user["username"],
             alert_id=alert_id,
         )
     except ValueError as e:
@@ -659,8 +686,9 @@ def submit_alert_decision(
 
 
 @router.get("/api/alerts/{alert_id}/narrative", response_model=IncidentSummaryResponse, tags=["Alerts"])
-def get_alert_narrative(alert_id: str) -> IncidentSummaryResponse:
+def get_alert_narrative(alert_id: str, user: dict = Depends(require_read_role("viewer"))) -> IncidentSummaryResponse:
     """Retrieve deterministic evidence narrative for a single alert."""
+    validate_id_format(alert_id)
     alert = store.alerts_by_id.get(alert_id)
     if not alert:
         raise HTTPException(
@@ -689,16 +717,49 @@ def get_alert_narrative(alert_id: str) -> IncidentSummaryResponse:
 
 
 @router.get("/api/incidents/{incident_id}/narrative", response_model=IncidentSummaryResponse, tags=["Investigation"])
-def get_incident_narrative(incident_id: str) -> IncidentSummaryResponse:
+def get_incident_narrative(incident_id: str, user: dict = Depends(require_read_role("viewer"))) -> IncidentSummaryResponse:
     """Retrieve deterministic evidence narrative for an incident, aggregating all its alerts and transactions."""
-    return create_incident_summary(incident_id=incident_id)
+    validate_id_format(incident_id)
+    inc = store.incidents_by_id.get(incident_id)
+    if not inc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Incident with ID '{incident_id}' not found.",
+        )
+    alert_ids = inc.get("alert_ids", [])
+    alerts = [store.alerts_by_id[a_id] for a_id in alert_ids if a_id in store.alerts_by_id]
+    entities = set(inc.get("entities", []))
+    matched_txns: List[Dict[str, Any]] = []
+    if not store.df_clean.empty:
+        mask = store.df_clean["sender_id"].isin(entities) | store.df_clean["receiver_id"].isin(entities)
+        matched_txns = store.df_clean[mask].head(100).to_dict(orient="records")
+    summary_data = generate_incident_evidence_summary(inc, alerts, matched_txns)
+    return IncidentSummaryResponse(**summary_data)
 
 
 @router.get("/api/audit/logs", response_model=List[DecisionRecord], tags=["Audit"])
 def get_audit_logs(
     alert_id: Optional[str] = Query(None, description="Filter decisions by Alert ID"),
     incident_id: Optional[str] = Query(None, description="Filter decisions by Incident ID"),
+    user: dict = Depends(require_read_role("analyst")),
 ) -> List[DecisionRecord]:
     """Retrieve chronological audit trail of analyst decisions with optional alert_id and incident_id filters."""
+    if alert_id:
+        validate_id_format(alert_id)
+    if incident_id:
+        validate_id_format(incident_id)
     decisions = store.decision_service.get_all_decisions(alert_id=alert_id, incident_id=incident_id)
     return [DecisionRecord(**d) for d in decisions]
+
+
+@router.get("/api/audit/verify", response_model=AuditVerifyResponse, tags=["Audit"])
+def verify_audit_trail(user: dict = Depends(require_read_role("admin"))) -> AuditVerifyResponse:
+    """Verify cryptographic HMAC-SHA256 hash chaining of audit records (admin only)."""
+    is_valid, err_msg, count = store.decision_service.verify_chain()
+    head_hash = store.decision_service.get_head_hash()
+    return AuditVerifyResponse(
+        is_valid=is_valid,
+        records_evaluated=count,
+        head_hash=head_hash,
+        error_message=err_msg,
+    )

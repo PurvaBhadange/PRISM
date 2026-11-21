@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { api } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 
 export default function IncidentDetailPage() {
   const { id } = useParams();
@@ -9,10 +10,10 @@ export default function IncidentDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const { user } = useAuth();
   // Decision form
   const [action, setAction] = useState('escalate');
   const [note, setNote] = useState('');
-  const [analystId, setAnalystId] = useState('analyst_1');
   const [submitting, setSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
 
@@ -45,7 +46,6 @@ export default function IncidentDetailPage() {
       await api.postIncidentDecision(id, {
         action,
         note: note.trim(),
-        analyst_id: analystId,
       });
       setSubmitSuccess(true);
       setNote('');
@@ -174,52 +174,51 @@ export default function IncidentDetailPage() {
           <h2 className="text-sm font-semibold text-slate-900 border-b border-slate-100 pb-2">
             Record Incident Disposition
           </h2>
-          {submitSuccess && (
-            <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded text-xs font-medium">
-              Decision committed to audit trail.
+          {user?.role === 'viewer' ? (
+            <div className="p-4 bg-slate-50 border border-slate-200 text-slate-600 rounded text-xs leading-relaxed">
+              View-only role: analyst or admin credentials required to record decisions.
             </div>
+          ) : (
+            <>
+              {submitSuccess && (
+                <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded text-xs font-medium">
+                  Decision committed to audit trail.
+                </div>
+              )}
+              <form onSubmit={handleSubmitDecision} className="space-y-3 text-xs">
+                <div>
+                  <label className="block text-slate-600 font-medium mb-1">Disposition Action</label>
+                  <select
+                    value={action}
+                    onChange={(e) => setAction(e.target.value)}
+                    className="w-full border border-slate-200 rounded px-3 py-1.5 bg-white text-slate-900 font-mono"
+                  >
+                    <option value="escalate">Escalate for Review (SAR Draft)</option>
+                    <option value="dismiss">Dismiss as False Positive</option>
+                    <option value="needs-info">Needs Additional Information (KYC / RFI)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-slate-600 font-medium mb-1">Analyst Review Note</label>
+                  <textarea
+                    rows={3}
+                    required
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                    placeholder="State verified factual reasoning and risk indicators observed..."
+                    className="w-full border border-slate-200 rounded p-2 bg-white text-slate-900 font-sans"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={submitting || !note.trim()}
+                  className="px-4 py-2 bg-slate-900 text-white rounded font-medium hover:bg-slate-800 disabled:opacity-40"
+                >
+                  {submitting ? 'Recording...' : 'Commit Incident Decision'}
+                </button>
+              </form>
+            </>
           )}
-          <form onSubmit={handleSubmitDecision} className="space-y-3 text-xs">
-            <div>
-              <label className="block text-slate-600 font-medium mb-1">Disposition Action</label>
-              <select
-                value={action}
-                onChange={(e) => setAction(e.target.value)}
-                className="w-full border border-slate-200 rounded px-3 py-1.5 bg-white text-slate-900 font-mono"
-              >
-                <option value="escalate">Escalate for Review (SAR Draft)</option>
-                <option value="dismiss">Dismiss as False Positive</option>
-                <option value="needs-info">Needs Additional Information (KYC / RFI)</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-slate-600 font-medium mb-1">Analyst Identifier</label>
-              <input
-                type="text"
-                value={analystId}
-                onChange={(e) => setAnalystId(e.target.value)}
-                className="w-full border border-slate-200 rounded px-3 py-1.5 bg-white text-slate-900 font-mono"
-              />
-            </div>
-            <div>
-              <label className="block text-slate-600 font-medium mb-1">Analyst Review Note</label>
-              <textarea
-                rows={3}
-                required
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                placeholder="State verified factual reasoning and risk indicators observed..."
-                className="w-full border border-slate-200 rounded p-2 bg-white text-slate-900 font-sans"
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={submitting || !note.trim()}
-              className="px-4 py-2 bg-slate-900 text-white rounded font-medium hover:bg-slate-800 disabled:opacity-40"
-            >
-              {submitting ? 'Recording...' : 'Commit Incident Decision'}
-            </button>
-          </form>
         </div>
 
         {/* Audit Log for this Incident */}
@@ -240,7 +239,7 @@ export default function IncidentDetailPage() {
                     <span>{d.timestamp}</span>
                   </div>
                   <div className="text-slate-800 font-sans">{d.note}</div>
-                  <div className="text-2xs text-slate-400">Analyst: {d.analyst_id}</div>
+                  <div className="text-2xs text-slate-400">Operator: {d.user_id || d.analyst_id} {d.user_role ? `(${d.user_role})` : ''}</div>
                 </div>
               ))}
             </div>

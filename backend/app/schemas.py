@@ -6,7 +6,7 @@ Defines request and response schemas for all PRISM surveillance and intelligence
 from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class HealthResponse(BaseModel):
@@ -105,8 +105,12 @@ class DecisionRecord(BaseModel):
     alert_id: Optional[str] = None
     action: str
     note: str
-    analyst_id: str
+    user_id: int = 1
+    user_role: str = "analyst"
+    analyst_id: str = "analyst_1"
     timestamp: str
+    prev_hash: Optional[str] = None
+    row_hash: Optional[str] = None
 
 
 class IncidentItem(BaseModel):
@@ -204,8 +208,57 @@ class IncidentSummaryResponse(BaseModel):
 
 
 class DecisionCreateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     action: str = Field(..., description="Analyst action: 'escalate', 'dismiss', or 'needs-info'")
-    note: str = Field(..., min_length=3, description="Analyst justification note")
-    analyst_id: str = Field(default="analyst_1", description="Identifier of the investigating analyst")
+    note: str = Field(..., min_length=3, max_length=2000, description="Analyst justification note")
     alert_id: Optional[str] = Field(default=None, description="Optional alert ID if decision relates to an alert")
     incident_id: Optional[str] = Field(default=None, description="Optional incident ID if decision relates to an incident")
+
+
+class UserResponse(BaseModel):
+    id: int
+    username: str
+    role: str
+    is_active: bool
+    must_change_password: bool
+    created_at: str
+
+
+class LoginRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    username: str
+    password: str
+
+
+class LoginResponse(BaseModel):
+    user: UserResponse
+    csrf_token: str
+
+
+class ChangePasswordRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    current_password: str
+    new_password: str
+
+
+class AdminCreateUserRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    username: str
+    password: str
+    role: str
+    must_change_password: bool = False
+
+
+class AdminUpdateUserRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    role: Optional[str] = None
+    is_active: Optional[bool] = None
+    reset_password: Optional[str] = None
+
+
+class AuditVerifyResponse(BaseModel):
+    is_valid: bool
+    records_evaluated: int
+    head_hash: str
+    error_message: Optional[str] = None
+

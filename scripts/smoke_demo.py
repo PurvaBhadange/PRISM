@@ -27,6 +27,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
+from backend.app.services.auth_service import AuthService
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
@@ -37,15 +38,40 @@ FORBIDDEN_WORDS = ["guilty", "criminal", "convicted", "proven"]
 REQUIRED_PHRASES = ["requires analyst review"]
 
 checks_results: List[Tuple[str, str]] = []
+SESSION_COOKIE: str = ""
+CSRF_TOKEN: str = ""
 
 
 def record_check(name: str, result: str) -> None:
     checks_results.append((name, result))
 
 
+def init_session():
+    global SESSION_COOKIE, CSRF_TOKEN
+    try:
+        auth = AuthService()
+        with auth._get_connection() as conn:
+            c = conn.cursor()
+            c.execute("SELECT id FROM users WHERE role IN ('analyst', 'admin') AND is_active = 1")
+            row = c.fetchone()
+            if row:
+                uid = row["id"]
+            else:
+                user = auth.create_user("smoke_analyst", "SmokePass123456!", "analyst")
+                uid = user["id"]
+        raw_token, csrf = auth.create_session(uid)
+        SESSION_COOKIE = f"prism_session={raw_token}"
+        CSRF_TOKEN = csrf
+    except Exception as e:
+        print(f"Warning: could not initialize session from local auth.db: {e}")
+
+
 def http_get(path: str) -> Dict[str, Any]:
     url = f"{BASE_URL}{path}"
-    req = urllib.request.Request(url, headers={"User-Agent": "PRISM-SmokeTest/1.0"})
+    headers = {"User-Agent": "PRISM-SmokeTest/1.0"}
+    if SESSION_COOKIE:
+        headers["Cookie"] = SESSION_COOKIE
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=10) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
@@ -53,42 +79,59 @@ def http_get(path: str) -> Dict[str, Any]:
 def http_post(path: str, payload: Dict[str, Any]) -> Dict[str, Any]:
     url = f"{BASE_URL}{path}"
     data = json.dumps(payload).encode("utf-8")
+    headers = {
+        "Content-Type": "application/json",
+        "User-Agent": "PRISM-SmokeTest/1.0",
+        "Origin": BASE_URL,
+    }
+    if SESSION_COOKIE:
+        headers["Cookie"] = SESSION_COOKIE
+    if CSRF_TOKEN:
+        headers["X-CSRF-Token"] = CSRF_TOKEN
     req = urllib.request.Request(
         url,
         data=data,
-        headers={"Content-Type": "application/json", "User-Agent": "PRISM-SmokeTest/1.0"},
+        headers=headers,
     )
     with urllib.request.urlopen(req, timeout=10) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
 
 def run_smoke_test() -> int:
+    init_session()
     print("=" * 70)
     print("PRISM END-TO-END DEMO SMOKE TEST")
     print(f"Target API: {BASE_URL}")
     print("=" * 70)
 
     # 1. Health check with startup polling
-    print("\n[Check 1/9] Probing /health endpoint (waiting up to 30s if starting)...")
+    print("\n[Check 1/9] Probing /health and /api/health endpoints (waiting up to 30s if starting)...")
     health = None
     start_time = time.time()
     last_err = None
     while time.time() - start_time < 30:
         try:
             health = http_get("/health")
-            if health.get("status") == "healthy" and health.get("datasets_loaded") is True:
-                break
+            if health.get("status") in ("healthy", "ok"):
+                # Also probe /api/health
+                try:
+                    api_health = http_get("/api/health")
+                    if api_health.get("datasets_loaded") is True:
+                        health = api_health
+                        break
+                except Exception:
+                    pass
         except Exception as e:
             last_err = e
             time.sleep(1)
 
-    if not health or health.get("status") != "healthy":
+    if not health or health.get("status") not in ("healthy", "ok"):
         print(f"  [FAIL] Failed to reach healthy API at {BASE_URL}: {last_err}")
         print("  Please ensure PRISM backend is running (run ./start_demo.ps1).")
         record_check("System Health Endpoint (/health)", "FAIL")
         return 1
 
-    print(f"  [PASS] Health OK (Service: {health.get('service')}, Model: {health.get('operational_model')})")
+    print(f"  [PASS] Health OK (Service: {health.get('service', 'PRISM')}, Model: {health.get('operational_model', 'XGB_NoType_Seed_0')})")
     record_check("System Health Endpoint (/health)", "PASS")
 
     # 2. Summary parity check against pipeline_summary.json
@@ -282,8 +325,10 @@ def run_smoke_test() -> int:
     test_proc = None
     try:
         tmp_db = Path(tmp_dir) / "test_decisions.db"
+        tmp_auth_db = Path(tmp_dir) / "test_auth.db"
         test_env = os.environ.copy()
         test_env["PRISM_DB_PATH"] = str(tmp_db)
+        test_env["PRISM_AUTH_DB_PATH"] = str(tmp_auth_db)
         test_port = 8009
         test_proc = subprocess.Popen(
             [sys.executable, "-m", "uvicorn", "backend.app.main:app", "--port", str(test_port), "--log-level", "warning"],
@@ -303,16 +348,26 @@ def run_smoke_test() -> int:
                 time.sleep(0.5)
         assert ready, "Isolated test API instance failed to start on port 8009"
 
+        # Provision analyst session in isolated instance
+        iso_auth = AuthService(db_path=str(tmp_auth_db))
+        iso_user = iso_auth.create_user("smoke_iso_analyst", "SmokePass123456!", "analyst")
+        iso_token, iso_csrf = iso_auth.create_session(iso_user["id"])
+        iso_headers = {
+            "Content-Type": "application/json",
+            "Cookie": f"prism_session={iso_token}",
+            "X-CSRF-Token": iso_csrf,
+            "Origin": test_url,
+        }
+
         # (a) Post valid decision to isolated instance
         post_data = json.dumps({
             "action": "escalate",
             "note": "Automated smoke test escalation. High-velocity cyclic cluster flagged for SAR draft.",
-            "analyst_id": "smoke_test_analyst",
         }).encode("utf-8")
         req = urllib.request.Request(
             f"{test_url}/api/incidents/{inc_id}/decision",
             data=post_data,
-            headers={"Content-Type": "application/json"},
+            headers=iso_headers,
             method="POST",
         )
         with urllib.request.urlopen(req, timeout=5) as resp:
@@ -320,11 +375,15 @@ def run_smoke_test() -> int:
             rec = json.loads(resp.read().decode("utf-8"))
 
         assert rec["action"] == "escalate", "Recorded decision action mismatch"
-        assert rec["analyst_id"] == "smoke_test_analyst", "Analyst ID mismatch"
+        assert rec["user_role"] == "analyst", "User role mismatch"
         assert "timestamp" in rec, "Timestamp missing"
 
         # Query back via GET /api/audit/logs on isolated instance
-        with urllib.request.urlopen(f"{test_url}/api/audit/logs?incident_id={inc_id}", timeout=5) as resp:
+        audit_req = urllib.request.Request(
+            f"{test_url}/api/audit/logs?incident_id={inc_id}",
+            headers={"Cookie": f"prism_session={iso_token}"},
+        )
+        with urllib.request.urlopen(audit_req, timeout=5) as resp:
             audit_logs = json.loads(resp.read().decode("utf-8"))
         assert any(d["id"] == rec["id"] for d in audit_logs), "Recorded decision not found in isolated audit log!"
 
@@ -348,13 +407,12 @@ def run_smoke_test() -> int:
         bad_post_data = json.dumps({
             "action": "escalate",
             "note": "Testing non-member alert rejection",
-            "analyst_id": "smoke_test_analyst",
             "alert_id": "ALERT_NONEXISTENT_99999",
         }).encode("utf-8")
         bad_req = urllib.request.Request(
             f"{test_url}/api/incidents/{inc_id}/decision",
             data=bad_post_data,
-            headers={"Content-Type": "application/json"},
+            headers=iso_headers,
             method="POST",
         )
         rejected = False
@@ -373,13 +431,12 @@ def run_smoke_test() -> int:
         bad_alert_post = json.dumps({
             "action": "dismiss",
             "note": "Testing mismatched incident rejection",
-            "analyst_id": "smoke_test_analyst",
             "incident_id": "INC-NONEXISTENT-9999",
         }).encode("utf-8")
         bad_alert_req = urllib.request.Request(
             f"{test_url}/api/alerts/{alert_id}/decision",
             data=bad_alert_post,
-            headers={"Content-Type": "application/json"},
+            headers=iso_headers,
             method="POST",
         )
         alert_rejected = False

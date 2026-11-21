@@ -13,10 +13,30 @@ from backend.app.main import app
 from backend.app.data_store import store
 
 
+from backend.app.services.auth_service import AuthService
+from backend.app.api.dependencies import set_auth_service
+import os
+
 @pytest.fixture(scope="module")
 def client():
-    """Module-scoped test client that runs the lifespan context once."""
-    with TestClient(app) as test_client:
+    """Module-scoped test client that runs the lifespan context once and authenticates as analyst."""
+    auth_service = AuthService(db_path=os.environ.get("PRISM_AUTH_DB_PATH"))
+    set_auth_service(auth_service)
+    try:
+        auth_service.create_user("test_backend_analyst", "TestSecurePassword12345!", "analyst")
+    except ValueError:
+        pass
+
+    with TestClient(app, base_url="http://testserver") as test_client:
+        login_res = test_client.post("/api/auth/login", json={
+            "username": "test_backend_analyst",
+            "password": "TestSecurePassword12345!"
+        })
+        csrf_token = login_res.json().get("csrf_token", "")
+        test_client.headers.update({
+            "X-CSRF-Token": csrf_token,
+            "Origin": "http://testserver",
+        })
         yield test_client
 
 
@@ -25,9 +45,14 @@ def test_01_health_endpoint(client: TestClient):
     res = client.get("/health")
     assert res.status_code == 200
     data = res.json()
-    assert data["status"] == "healthy"
-    assert data["datasets_loaded"] is True
-    assert "operational_model" in data
+    assert data["status"] == "ok"
+
+    res_api = client.get("/api/health")
+    assert res_api.status_code == 200
+    data_api = res_api.json()
+    assert data_api["status"] == "healthy"
+    assert data_api["datasets_loaded"] is True
+    assert "operational_model" in data_api
 
 
 def test_02_summary_endpoint(client: TestClient):
@@ -190,14 +215,13 @@ def test_10_analyst_decision_audit_trail(client: TestClient):
     payload = {
         "action": "escalate",
         "note": "Suspicious circular layering structure detected with high out-velocity. Escalating to Senior AML Officer.",
-        "analyst_id": "analyst_agent_01",
     }
     res = client.post(f"/api/incidents/{inc_id}/decision", json=payload)
     assert res.status_code == 200
     dec_data = res.json()
     assert dec_data["incident_id"] == inc_id
     assert dec_data["action"] == "escalate"
-    assert dec_data["analyst_id"] == "analyst_agent_01"
+    assert dec_data["user_role"] == "analyst"
     assert "timestamp" in dec_data
 
     # 2. Verify incident detail now includes the recorded decision
@@ -233,7 +257,6 @@ def test_12_audit_logs_and_alert_decision(client: TestClient):
     payload = {
         "action": "needs-info",
         "note": "Requesting additional KYC documentation from sender counterparty.",
-        "analyst_id": "analyst_kyc",
         "alert_id": alert_id,
     }
     res_post = client.post(f"/api/incidents/{target_inc}/decision", json=payload)
@@ -304,7 +327,6 @@ def test_14_step0_enhancements(client: TestClient):
     res_dec = client.post(f"/api/alerts/{alert_id}/decision", json={
         "action": "dismiss",
         "note": "Low risk false positive reviewed.",
-        "analyst_id": "analyst_step0"
     })
     assert res_dec.status_code == 200
     assert res_dec.json()["action"] == "dismiss"
@@ -446,7 +468,6 @@ def test_16_stage5_prism_db_path_env_isolation(client: TestClient, monkeypatch, 
     res = client.post(f"/api/alerts/{alert_id}/decision", json={
         "action": "dismiss",
         "note": "Isolation test decision under PRISM_DB_PATH override",
-        "analyst_id": "test_isolation_analyst",
     })
     assert res.status_code == 200
     assert res.json()["action"] == "dismiss"
@@ -457,7 +478,7 @@ def test_16_stage5_prism_db_path_env_isolation(client: TestClient, monkeypatch, 
     temp_svc = DecisionService(db_path=str(temp_db))
     records = temp_svc.get_all_decisions()
     assert len(records) >= 1
-    assert any(r["analyst_id"] == "test_isolation_analyst" for r in records)
+    assert any(r["note"] == "Isolation test decision under PRISM_DB_PATH override" for r in records)
 
     # Verify real database hash is unchanged
     hash_after = hashlib.sha256(real_db.read_bytes()).hexdigest() if real_db.exists() else None
@@ -494,7 +515,6 @@ def test_18_incident_decision_membership_validation(client: TestClient):
         json={
             "action": "escalate",
             "note": "Testing non-member alert rejection",
-            "analyst_id": "test_analyst",
             "alert_id": fake_alert_id,
         },
     )
@@ -507,7 +527,6 @@ def test_18_incident_decision_membership_validation(client: TestClient):
         json={
             "action": "escalate",
             "note": "Testing valid member alert acceptance",
-            "analyst_id": "test_analyst",
             "alert_id": valid_alert_id,
         },
     )
@@ -532,7 +551,6 @@ def test_19_alert_decision_membership_validation(client: TestClient):
         json={
             "action": "dismiss",
             "note": "Testing mismatched incident rejection",
-            "analyst_id": "test_analyst",
             "incident_id": mismatched_inc_id,
         },
     )
@@ -545,7 +563,6 @@ def test_19_alert_decision_membership_validation(client: TestClient):
         json={
             "action": "dismiss",
             "note": "Testing matched incident acceptance",
-            "analyst_id": "test_analyst",
             "incident_id": inc_id,
         },
     )

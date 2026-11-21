@@ -1,6 +1,6 @@
 # scripts/prepare_demo.ps1
 # PRISM Clean Demonstration Preparation Automation Script
-# Performs stop_demo -> reset_audit_log -> start_demo -> verify 0 rows -> print /api/summary metrics
+# Performs stop_demo -> reset_audit_log -> provision demo users -> start_demo -> verify 0 rows -> print /api/summary metrics
 
 $ErrorActionPreference = "Stop"
 
@@ -13,21 +13,31 @@ $rootClean = $root.ToString().Replace('\', '/')
 $pythonExe = if (Test-Path "$root/.venv/Scripts/python.exe") { "$root/.venv/Scripts/python.exe" } else { "python" }
 
 # 1. Stop any running demo instances
-Write-Host "`n[1/5] Stopping any running PRISM services..." -ForegroundColor Yellow
+Write-Host "`n[1/6] Stopping any running PRISM services..." -ForegroundColor Yellow
 if (Test-Path "$root/stop_demo.ps1") {
     & "$root/stop_demo.ps1" -Quiet
 }
 
 # 2. Reset analyst audit log to 0 rows
-Write-Host "`n[2/5] Resetting analyst decision audit log..." -ForegroundColor Yellow
+Write-Host "`n[2/6] Resetting analyst decision audit log..." -ForegroundColor Yellow
 & "$root/reset_audit_log.ps1"
 
-# 3. Start demo workstation
-Write-Host "`n[3/5] Starting PRISM demo workstation services..." -ForegroundColor Yellow
+# 3. Provision demo users with fresh random passwords each run
+Write-Host "`n[3/6] Provisioning demo credentials (admin_demo, analyst_demo, viewer_demo)..." -ForegroundColor Yellow
+$adminOut = & $pythonExe "$root/scripts/create_user.py" admin_demo --role admin --random --upsert
+$analystOut = & $pythonExe "$root/scripts/create_user.py" analyst_demo --role analyst --random --upsert
+$viewerOut = & $pythonExe "$root/scripts/create_user.py" viewer_demo --role viewer --random --upsert
+
+Write-Host $adminOut
+Write-Host $analystOut
+Write-Host $viewerOut
+
+# 4. Start demo workstation
+Write-Host "`n[4/6] Starting PRISM demo workstation services..." -ForegroundColor Yellow
 & "$root/start_demo.ps1"
 
-# 4. Verify audit log row count is strictly 0
-Write-Host "`n[4/5] Verifying fresh audit log row count..." -ForegroundColor Yellow
+# 5. Verify audit log row count is strictly 0
+Write-Host "`n[5/6] Verifying fresh audit log row count..." -ForegroundColor Yellow
 $rowCountOutput = & $pythonExe -c "import sqlite3; conn = sqlite3.connect('$rootClean/data/decisions.db'); c = conn.cursor(); c.execute('SELECT COUNT(*) FROM decisions'); print(c.fetchone()[0])"
 $rowCount = [int]($rowCountOutput.Trim())
 if ($rowCount -ne 0) {
@@ -36,15 +46,30 @@ if ($rowCount -ne 0) {
 }
 Write-Host "  Audit Log Status: Clean (0 decisions recorded)" -ForegroundColor Green
 
-# 5. Read macro metrics from live /api/summary and verify frontend
-Write-Host "`n[5/5] Querying live /api/summary surveillance metrics and verifying UI..." -ForegroundColor Yellow
+# 6. Read macro metrics from live /api/summary and verify frontend
+Write-Host "`n[6/6] Querying live /api/summary surveillance metrics and verifying UI..." -ForegroundColor Yellow
 try {
     $feCheck = Invoke-WebRequest -Uri "http://localhost:5173" -UseBasicParsing -TimeoutSec 5 -ErrorAction Stop
     if ($feCheck.StatusCode -ne 200) {
         throw "Frontend on http://localhost:5173 returned status $($feCheck.StatusCode) instead of 200."
     }
 
-    $summary = Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/summary" -TimeoutSec 10 -ErrorAction Stop
+    $summaryJson = & $pythonExe -c @"
+import json, urllib.request, os
+from backend.app.services.auth_service import AuthService
+auth = AuthService()
+with auth._get_connection() as conn:
+    c = conn.cursor()
+    c.execute('SELECT id FROM users WHERE username = ?', ('viewer_demo',))
+    row = c.fetchone()
+    uid = row['id'] if row else 1
+raw_tok, _ = auth.create_session(uid)
+req = urllib.request.Request('http://127.0.0.1:8000/api/summary')
+req.add_header('Cookie', f'prism_session={raw_tok}')
+with urllib.request.urlopen(req) as resp:
+    print(resp.read().decode())
+"@
+    $summary = $summaryJson | ConvertFrom-Json
     $totalAlerts = $summary.total_alerts
     $tier1Alerts = $summary.tier_summary.tier1
     $totalIncidents = $summary.total_incidents

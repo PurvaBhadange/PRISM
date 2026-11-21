@@ -1,20 +1,46 @@
 /**
  * PRISM Central API Client
- * Provides unified, typed fetch requests with error handling to live endpoints.
+ * Provides unified, typed fetch requests with error handling, session cookies, CSRF protection, and 401 handling.
  */
 
 const BASE_URL = import.meta.env.VITE_API_URL || '';
 
+let inMemoryCsrfToken = '';
+
+export function setCsrfToken(token) {
+  inMemoryCsrfToken = token || '';
+}
+
+export function getCsrfToken() {
+  return inMemoryCsrfToken;
+}
+
 async function fetchJson(endpoint, options = {}) {
   const url = `${BASE_URL}${endpoint}`;
+  const method = (options.method || 'GET').toUpperCase();
+  const headers = {
+    'Content-Type': 'application/json',
+    ...options.headers,
+  };
+
+  // Attach in-memory CSRF token to state-mutating requests
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method) && inMemoryCsrfToken) {
+    headers['X-CSRF-Token'] = inMemoryCsrfToken;
+  }
+
   try {
     const res = await fetch(url, {
       ...options,
-      headers: {
-        'Content-Type': 'application/json',
-        ...options.headers,
-      },
+      credentials: 'same-origin',
+      headers,
     });
+
+    if (res.status === 401 && !endpoint.startsWith('/api/auth/login')) {
+      // Session expired or unauthenticated
+      if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/login')) {
+        window.location.href = '/login?expired=1';
+      }
+    }
 
     if (!res.ok) {
       let detail = `HTTP ${res.status}: ${res.statusText}`;
@@ -22,7 +48,9 @@ async function fetchJson(endpoint, options = {}) {
         const errorData = await res.json();
         if (errorData.detail) detail = errorData.detail;
       } catch (_) {}
-      throw new Error(detail);
+      const error = new Error(detail);
+      error.status = res.status;
+      throw error;
     }
 
     return await res.json();
@@ -33,8 +61,30 @@ async function fetchJson(endpoint, options = {}) {
 }
 
 export const api = {
+  // Auth & Admin
+  login: (credentials) => fetchJson('/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify(credentials),
+  }),
+  logout: () => fetchJson('/api/auth/logout', { method: 'POST' }),
+  getMe: () => fetchJson('/api/auth/me'),
+  changePassword: (data) => fetchJson('/api/auth/change-password', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  }),
+  getUsers: () => fetchJson('/api/admin/users'),
+  createUser: (data) => fetchJson('/api/admin/users', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  }),
+  updateUser: (id, data) => fetchJson(`/api/admin/users/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(data),
+  }),
+
   // System
   getHealth: () => fetchJson('/health'),
+  getApiHealth: () => fetchJson('/api/health'),
   getSummary: () => fetchJson('/api/summary'),
   getModelCard: () => fetchJson('/api/model-card'),
 
@@ -88,4 +138,5 @@ export const api = {
     if (params.incident_id) qs.set('incident_id', params.incident_id);
     return fetchJson(`/api/audit/logs?${qs.toString()}`);
   },
+  verifyAuditChain: () => fetchJson('/api/audit/verify'),
 };

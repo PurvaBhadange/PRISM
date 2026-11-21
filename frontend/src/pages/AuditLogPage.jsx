@@ -1,12 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { api } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 
 export default function AuditLogPage() {
+  const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [verifyStatus, setVerifyStatus] = useState(null);
+  const [verifying, setVerifying] = useState(false);
 
   const alertId = searchParams.get('alert_id') || '';
   const incidentId = searchParams.get('incident_id') || '';
@@ -31,13 +35,69 @@ export default function AuditLogPage() {
     fetchLogs();
   }, [alertId, incidentId]);
 
+  const handleVerifyChain = async () => {
+    setVerifying(true);
+    setVerifyStatus(null);
+    try {
+      const res = await api.verifyAuditChain();
+      setVerifyStatus(res);
+    } catch (err) {
+      setVerifyStatus({ valid: false, message: err.message });
+    } finally {
+      setVerifying(false);
+    }
+  };
+
+  // Determine head hash
+  const headHash = logs.length > 0 && logs[0].row_hash
+    ? logs[0].row_hash
+    : '0000000000000000000000000000000000000000000000000000000000000000 (GENESIS)';
+
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-lg font-semibold text-slate-900">Compliance Decision Audit Trail</h1>
-        <p className="text-xs text-slate-500 mt-0.5">
-          Chronological record of analyst dispositions (SQLite; not cryptographically tamper-proof).
-        </p>
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <h1 className="text-lg font-semibold text-slate-900">Compliance Decision Audit Trail</h1>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Hash-chained, tamper-evident against edits without the server key.
+          </p>
+        </div>
+        {user?.role === 'admin' && (
+          <div>
+            <button
+              onClick={handleVerifyChain}
+              disabled={verifying}
+              className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-mono rounded transition-colors disabled:opacity-50"
+            >
+              {verifying ? 'Verifying Hashes...' : 'Verify Chain Integrity'}
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Head Hash & Integrity Status Banner */}
+      <div className="bg-slate-900 text-slate-100 rounded-md p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs">
+        <div className="space-y-1">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            Chain Head Hash (HMAC-SHA256)
+          </div>
+          <div className="font-mono text-xs text-emerald-400 break-all select-all">
+            {headHash}
+          </div>
+        </div>
+        {verifyStatus && (
+          <div className="shrink-0">
+            {verifyStatus.valid ? (
+              <span className="inline-flex items-center px-2.5 py-1 rounded bg-emerald-950 text-emerald-400 border border-emerald-800 text-xs font-mono">
+                ✓ Cryptographic Chain Verified ({verifyStatus.total_records} rows)
+              </span>
+            ) : (
+              <span className="inline-flex items-center px-2.5 py-1 rounded bg-rose-950 text-rose-400 border border-rose-800 text-xs font-mono">
+                ✗ Integrity Tamper Detected: {verifyStatus.message}
+              </span>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Filter Toolbar */}
@@ -99,11 +159,12 @@ export default function AuditLogPage() {
                 <tr className="text-left">
                   <th className="py-2.5 px-3">Log ID</th>
                   <th className="py-2.5 px-3">Timestamp (UTC)</th>
-                  <th className="py-2.5 px-3">Disposition Action</th>
-                  <th className="py-2.5 px-3">Incident ID</th>
-                  <th className="py-2.5 px-3">Alert ID</th>
-                  <th className="py-2.5 px-3">Analyst</th>
+                  <th className="py-2.5 px-3">Action</th>
+                  <th className="py-2.5 px-3">Incident</th>
+                  <th className="py-2.5 px-3">Alert</th>
+                  <th className="py-2.5 px-3">Operator</th>
                   <th className="py-2.5 px-3">Justification Note</th>
+                  <th className="py-2.5 px-3 font-mono">Row Hash</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-mono">
@@ -113,12 +174,13 @@ export default function AuditLogPage() {
                     <td className="py-2.5 px-3 text-slate-500 whitespace-nowrap">{log.timestamp}</td>
                     <td className="py-2.5 px-3 font-sans">
                       <span
-                        className={`px-1.5 py-0.5 rounded text-2xs uppercase font-bold ${log.action === 'escalate'
-                          ? 'bg-red-50 text-red-700 border border-red-200'
-                          : log.action === 'dismiss'
+                        className={`px-1.5 py-0.5 rounded text-2xs uppercase font-bold ${
+                          log.action === 'escalate'
+                            ? 'bg-red-50 text-red-700 border border-red-200'
+                            : log.action === 'dismiss'
                             ? 'bg-slate-100 text-slate-700'
                             : 'bg-amber-50 text-amber-800 border border-amber-200'
-                          }`}
+                        }`}
                       >
                         {log.action}
                       </span>
@@ -137,8 +199,13 @@ export default function AuditLogPage() {
                         <span className="text-slate-400 font-sans">N/A</span>
                       )}
                     </td>
-                    <td className="py-2.5 px-3 text-slate-700 font-sans">{log.analyst_id}</td>
-                    <td className="py-2.5 px-3 font-sans text-slate-800 max-w-md truncate">{log.note}</td>
+                    <td className="py-2.5 px-3 text-slate-700 font-sans">
+                      {log.user_id || log.analyst_id} {log.user_role ? `(${log.user_role})` : ''}
+                    </td>
+                    <td className="py-2.5 px-3 font-sans text-slate-800 max-w-xs truncate">{log.note}</td>
+                    <td className="py-2.5 px-3 text-slate-400 font-mono text-[10px] max-w-[120px] truncate" title={log.row_hash}>
+                      {log.row_hash ? log.row_hash.substring(0, 16) + '...' : '—'}
+                    </td>
                   </tr>
                 ))}
               </tbody>

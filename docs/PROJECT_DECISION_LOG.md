@@ -796,6 +796,22 @@ Key upcoming decisions:
    - Confirmed `account_stats` is an in-memory dictionary created dynamically by `_precompute_account_stats()` inside `backend/app/data_store.py` by grouping `transactions.parquet`. No `account_stats.parquet` file exists on disk or in deployment requirements.
    - `transactions.parquet` is present in `prism_demo_bundle.zip` and verified by `check_demo_prereqs.py`.
 
+---
+
+## 23. Approved Dependencies for Production Hardening & Completion (Final Release)
+
+The following three dependencies were formally evaluated, approved, and installed in the PRISM environment:
+1. **`argon2-cffi` (v25.1.0)**:
+   - **Purpose**: Password hashing using modern Argon2id according to OWASP Password Storage guidelines.
+   - **Reason**: Replaces legacy / weak password hashing with memory-hard Argon2id, providing resistance against GPU/ASIC brute-force attacks. Configured with automatic rehashing on login when parameters evolve.
+2. **`falkordb` (v1.8.2)**:
+   - **Purpose**: Official Python client for FalkorDB property graph database.
+   - **Reason**: Required for FalkorDB graph backend implementation (Stage 2) implementing the `GraphBackend` abstraction alongside NetworkX.
+3. **`pip-audit` (v2.10.1)**:
+   - **Purpose**: Development/security audit tool for Python dependency vulnerability scanning.
+   - **Reason**: Used for automated CVE / security auditing in Stage 5 for `docs/SECURITY.md`.
+
+
 
 
 

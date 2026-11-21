@@ -1,11 +1,18 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import ChangePasswordModal from '../pages/ChangePasswordModal';
 
 export default function Layout({ children }) {
+  const { user, logout } = useAuth();
+
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+      {/* Forced Password Reset if required */}
+      {user && user.must_change_password && <ChangePasswordModal />}
+
       {/* Top Header / Navigation Bar */}
-      <header className="border-b border-slate-200 bg-white sticky top-0 z-50">
+      <header className="border-b border-slate-200 bg-white sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-14">
             <div className="flex items-center space-x-6">
@@ -68,12 +75,45 @@ export default function Layout({ children }) {
                 >
                   Model & Limitations
                 </NavLink>
+                {user?.role === 'admin' && (
+                  <NavLink
+                    to="/admin/users"
+                    className={({ isActive }) =>
+                      `px-3 py-1.5 rounded-md ${
+                        isActive ? 'bg-slate-100 text-slate-900 font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                      }`
+                    }
+                  >
+                    Users
+                  </NavLink>
+                )}
               </nav>
             </div>
-            <div className="flex items-center text-xs text-slate-500">
+            <div className="flex items-center space-x-3 text-xs">
               <span className="inline-flex items-center px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono">
                 Model: XGB_NoType_Seed_0 (Operational)
               </span>
+              {user && (
+                <div className="flex items-center space-x-2 pl-3 border-l border-slate-200">
+                  <span className="font-mono text-slate-700 font-medium">{user.username}</span>
+                  <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider ${
+                    user.role === 'admin'
+                      ? 'bg-purple-100 text-purple-800'
+                      : user.role === 'analyst'
+                      ? 'bg-blue-100 text-blue-800'
+                      : 'bg-slate-100 text-slate-600'
+                  }`}>
+                    {user.role}
+                  </span>
+                  <button
+                    onClick={logout}
+                    className="text-xs text-slate-500 hover:text-slate-900 ml-1 px-1.5 py-0.5 rounded hover:bg-slate-100"
+                    title="Sign out"
+                  >
+                    Logout
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>
