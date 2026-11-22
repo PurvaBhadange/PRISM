@@ -834,8 +834,8 @@ The following three dependencies were formally evaluated, approved, and installe
 - **Ensemble Fusion**: Grid search over rank-normalized fusion weights identified optimal validation performance at $w_{XGB}=0.30, w_{GNN}=0.70$ (Val AUPRC $0.1878$, $+0.0269$ over baseline).
 - **Model Governance Freeze**: In accordance with SR 11-7 model risk management principles, the operational pipeline was strictly frozen to the 24-feature XGBoost champion. GNN models were classified as experimental research prototypes and displayed exclusively in the Model Card UI under an amber governance warning banner.
 
-### 24.4 Grounded Compliance Assistant & FinCEN SAR Drafting (Stage 4)
-- **Decision**: Implemented an automated evidence synthesis service (`backend/app/services/assistant_service.py`) generating grounded alert forensics and 5-section FinCEN SAR drafts.
+### 24.4 Grounded Compliance Assistant & SAR Drafting (Stage 4)
+- **Decision**: Implemented an automated evidence synthesis service (`backend/app/services/assistant_service.py`) generating grounded alert forensics and 5-section SAR drafts.
 - **Grounding Guardrails**:
   - Zero tolerance for legal/adjudicative terms (`guilty`, `criminal`, `convicted`, `proven`).
   - Mandatory inclusion of regulatory review disclaimer: `"requires analyst review"`.
@@ -846,7 +846,7 @@ The following three dependencies were formally evaluated, approved, and installe
 ### 24.5 Packaging, High-Concurrency Benchmarking & Release Tag (Stage 5)
 - **Decision**: Containerized backend using multi-stage `Dockerfile` (Python 3.11-slim, unprivileged `prismuser`, healthcheck) and `docker-compose.yml` (backend + FalkorDB). Split dependencies into `requirements-runtime.txt` (lightweight production API server) and `requirements-full.txt` (offline research/training).
 - **High-Concurrency Load Benchmark**: Executed 4,000 HTTP requests across 20 concurrent threads benchmarking `/api/summary`, alerts list, alert detail, incidents list, and ego graph. Achieved 100% success rate (0 errors), p50 latency of 202.91 ms, and p95 latency of 1,352.56 ms (< 2.0s SLA).
-- **Vulnerability Scans**: Completed zero-vulnerability audit passes across Python (`pip-audit`: 0 CVEs) and frontend (`npm audit`: 0 vulnerabilities).
+- **Vulnerability Scans**: Completed comprehensive vulnerability audit passes across Python (`pip-audit`: 0 CVEs) and frontend (`npm audit`: 0 vulnerabilities).
 - **Release Verification**: Verified bitwise integrity of all 7 baseline artifacts, reset audit log to clean genesis state, and tagged release as `v1.0.0-rc1`.
 
 
