@@ -30,7 +30,7 @@
 | `GET` | `/api/incidents` | `list_incidents` | Viewer+ | Paginated clustered incidents |
 | `GET` | `/api/incidents/{incident_id}` | `get_incident` | Viewer+ | Incident details with constituent alerts & decisions |
 | `GET` | `/api/incidents/{incident_id}/evidence-pack` | `get_incident_evidence_pack` | Viewer+ | Multi-entity incident evidence package |
-| `POST` | `/api/incidents/{incident_id}/assistant/sar-draft` | `draft_sar_assistant` | Analyst+ | Generate 5-part FinCEN SAR narrative |
+| `POST` | `/api/incidents/{incident_id}/assistant/sar-draft` | `draft_sar_assistant` | Analyst+ | Generate 5-part generic Suspicious Activity Report (SAR) narrative draft |
 | `POST` | `/api/incidents/{incident_id}/assistant/mark-reviewed` | `mark_incident_reviewed` | Analyst+ | Persist SAR review to audit ledger |
 | `POST` | `/api/incidents/{incident_id}/decision` | `submit_incident_decision` | Analyst+ | Record analyst decision on an incident |
 | `POST` | `/api/incidents/{incident_id}/summary` | `create_incident_summary` | Viewer+ | Request deterministic incident summary dossier |
@@ -4994,7 +4994,7 @@
   "caveats": [
     "Generated deterministically from linked alerts and verified graph topology.",
     "Enriched benchmark dataset (~5.18% base rate).",
-    "FinCEN draft format is for internal compliance review; requires analyst review."
+    "Generic SAR draft format is for internal compliance review; requires analyst review."
   ],
   "grounding_index": {
     "allowed_ids": [

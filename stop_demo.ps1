@@ -9,12 +9,28 @@ if (-not $Quiet) {
     Write-Host "Stopping PRISM demonstration services..." -ForegroundColor Yellow
 }
 
+function Kill-ProcessTree([int]$targetPid) {
+    if ($targetPid -and $targetPid -ne 0 -and $targetPid -ne $PID) {
+        $proc = Get-Process -Id $targetPid -ErrorAction SilentlyContinue
+        if ($proc) {
+            try {
+                $p = Start-Process -FilePath "taskkill.exe" -ArgumentList "/PID", "$targetPid", "/T", "/F" -NoNewWindow -PassThru -ErrorAction SilentlyContinue
+                if ($p) {
+                    $p.WaitForExit(3000) | Out-Null
+                }
+            } catch {}
+            try {
+                Stop-Process -Id $targetPid -Force -ErrorAction SilentlyContinue
+            } catch {}
+        }
+    }
+}
+
 $backendPidFile = "$PSScriptRoot/.prism_backend.pid"
 if (Test-Path $backendPidFile) {
     $pid_val = Get-Content $backendPidFile -ErrorAction SilentlyContinue
     if ($pid_val) {
-        cmd.exe /c "taskkill /PID $pid_val /T /F 2>nul" | Out-Null
-        Stop-Process -Id $pid_val -Force -ErrorAction SilentlyContinue
+        Kill-ProcessTree ([int]$pid_val)
     }
     Remove-Item $backendPidFile -Force -ErrorAction SilentlyContinue
 }
@@ -23,8 +39,7 @@ $frontendPidFile = "$PSScriptRoot/.prism_frontend.pid"
 if (Test-Path $frontendPidFile) {
     $pid_val = Get-Content $frontendPidFile -ErrorAction SilentlyContinue
     if ($pid_val) {
-        cmd.exe /c "taskkill /PID $pid_val /T /F 2>nul" | Out-Null
-        Stop-Process -Id $pid_val -Force -ErrorAction SilentlyContinue
+        Kill-ProcessTree ([int]$pid_val)
     }
     Remove-Item $frontendPidFile -Force -ErrorAction SilentlyContinue
 }
@@ -36,22 +51,7 @@ foreach ($p in $ports) {
         $conns = Get-NetTCPConnection -LocalPort $p -State Listen -ErrorAction SilentlyContinue
         foreach ($c in $conns) {
             $ownerPid = $c.OwningProcess
-            if ($ownerPid -and $ownerPid -ne 0 -and $ownerPid -ne $PID) {
-                cmd.exe /c "taskkill /PID $ownerPid /T /F 2>nul" | Out-Null
-                Stop-Process -Id $ownerPid -Force -ErrorAction SilentlyContinue
-            }
-        }
-    } catch {}
-    try {
-        $netstatLines = cmd.exe /c "netstat -ano | findstr :$p"
-        foreach ($line in ($netstatLines -split "`r?`n")) {
-            if ($line -match 'LISTENING\s+(\d+)') {
-                $ownerPid = [int]$matches[1]
-                if ($ownerPid -gt 0 -and $ownerPid -ne $PID) {
-                    cmd.exe /c "taskkill /PID $ownerPid /T /F 2>nul" | Out-Null
-                    Stop-Process -Id $ownerPid -Force -ErrorAction SilentlyContinue
-                }
-            }
+            Kill-ProcessTree $ownerPid
         }
     } catch {}
 }

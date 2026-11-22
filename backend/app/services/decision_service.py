@@ -12,7 +12,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from backend.app.core.security import compute_audit_row_hash, get_prism_secret_key, log_security_event
+from backend.app.core.security import (
+    compute_audit_row_hash,
+    compute_assistant_audit_row_hash,
+    get_prism_secret_key,
+    log_security_event,
+)
 
 GENESIS_HASH = "0" * 64
 
@@ -26,12 +31,17 @@ class DecisionService:
         self._init_db()
 
     def _get_connection(self) -> sqlite3.Connection:
-        conn = sqlite3.connect(self.db_path)
+        conn = sqlite3.connect(self.db_path, timeout=30.0)
         conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA busy_timeout = 30000")
         return conn
 
     def _init_db(self) -> None:
         with self._get_connection() as conn:
+            try:
+                conn.execute("PRAGMA journal_mode = WAL")
+            except Exception:
+                pass
             conn.execute(
                 """
                 CREATE TABLE IF NOT EXISTS decisions (
@@ -135,6 +145,7 @@ class DecisionService:
 
         with self._get_connection() as conn:
             cursor = conn.cursor()
+            cursor.execute("BEGIN IMMEDIATE")
 
             # Retrieve previous row's hash
             cursor.execute("SELECT id, row_hash FROM decisions ORDER BY id DESC LIMIT 1")
@@ -342,9 +353,10 @@ class DecisionService:
                 "user_role": user_role,
                 "mode": mode,
                 "draft_sha256": draft_sha256,
+                "notes": notes,
                 "timestamp": now_iso,
             }
-            row_hash = compute_audit_row_hash(secret_key, row_dict, prev_hash)
+            row_hash = compute_assistant_audit_row_hash(secret_key, row_dict, prev_hash)
             cursor.execute("UPDATE assistant_audit SET row_hash = ? WHERE id = ?", (row_hash, event_id))
             conn.commit()
 
@@ -385,7 +397,7 @@ class DecisionService:
             cursor = conn.cursor()
             cursor.execute(
                 """
-                SELECT id, event_type, target_type, target_id, user_id, user_role, mode, draft_sha256, timestamp, prev_hash, row_hash
+                SELECT id, event_type, target_type, target_id, user_id, user_role, mode, draft_sha256, notes, timestamp, prev_hash, row_hash
                 FROM assistant_audit
                 ORDER BY id ASC
                 """
@@ -414,9 +426,10 @@ class DecisionService:
                 "user_role": row["user_role"],
                 "mode": row["mode"],
                 "draft_sha256": row["draft_sha256"],
+                "notes": row["notes"],
                 "timestamp": row["timestamp"],
             }
-            recomputed = compute_audit_row_hash(secret_key, row_dict, expected_prev_hash)
+            recomputed = compute_assistant_audit_row_hash(secret_key, row_dict, expected_prev_hash)
             if row["row_hash"] != recomputed:
                 return (
                     False,

@@ -142,6 +142,29 @@ def compute_audit_row_hash(secret_key: bytes, row: Dict[str, Any], prev_hash: st
     return hmac.new(secret_key, message, hashlib.sha256).hexdigest()
 
 
+def compute_assistant_audit_row_hash(secret_key: bytes, row: Dict[str, Any], prev_hash: str) -> str:
+    """
+    Computes an HMAC-SHA256 signature for an assistant audit row covering all event fields:
+    event_type, target_type, target_id, user_id, user_role, mode, draft_sha256, notes, timestamp.
+    Canonical JSON representation ensures cross-platform determinism.
+    """
+    payload_dict = {
+        "id": row.get("id"),
+        "event_type": str(row.get("event_type") or "").strip().lower(),
+        "target_type": str(row.get("target_type") or "").strip().lower(),
+        "target_id": str(row.get("target_id") or "").strip(),
+        "user_id": int(row.get("user_id", 0)),
+        "user_role": str(row.get("user_role") or "").strip().lower(),
+        "mode": str(row.get("mode") or "").strip().lower(),
+        "draft_sha256": str(row.get("draft_sha256") or "").strip(),
+        "notes": str(row.get("notes") or "").strip(),
+        "timestamp": str(row.get("timestamp") or "").strip(),
+    }
+    canonical_json = json.dumps(payload_dict, sort_keys=True, separators=(",", ":"))
+    message = f"{canonical_json}|{prev_hash}".encode("utf-8")
+    return hmac.new(secret_key, message, hashlib.sha256).hexdigest()
+
+
 # Setup Dedicated Security Event Logger (JSON lines, rotated)
 _sec_log_path = Path("data/logs/security.log")
 _sec_log_path.parent.mkdir(parents=True, exist_ok=True)

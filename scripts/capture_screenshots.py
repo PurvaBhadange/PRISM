@@ -346,7 +346,6 @@ async def run_capture():
     b_env["PRISM_DB_PATH"] = str(temp_dec_db)
     b_env["PRISM_AUTH_DB_PATH"] = str(temp_auth_db)
     b_env["PRISM_SERVE_FRONTEND"] = "1"
-    b_env["PRISM_DEMO_AUTO_AUTH"] = "0"  # STRICT: Real credential authentication required
 
     server_log_path = ROOT_DIR / "data/screenshots_server.log"
     server_log = open(server_log_path, "w", encoding="utf-8")

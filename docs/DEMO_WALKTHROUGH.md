@@ -29,7 +29,7 @@
 | Role | Username | Password | Permitted Actions | Restricted Actions |
 | :--- | :--- | :--- | :--- | :--- |
 | **Viewer** | `viewer_demo` | `ViewerPassword123!` | View dashboards, alerts, incidents, ego graphs, model cards, audit trail | Cannot submit case decisions, draft SAR narratives, or manage users |
-| **Analyst** | `analyst_1` | `AnalystPassword123!` | All Viewer actions + record case decisions, invoke Grounded Assistant, draft FinCEN SARs | Cannot provision or disable user accounts |
+| **Analyst** | `analyst_1` | `AnalystPassword123!` | All Viewer actions + record case decisions, invoke Grounded Assistant, draft generic SARs | Cannot provision or disable user accounts |
 | **Admin** | `admin_user` | `AdminPassword123!` | Full system access + User Management console (`/admin/users`), password resets | No operational restrictions |
 
 ---
@@ -99,12 +99,12 @@
 
 ---
 
-## Minute 4: Incident Clustering & FinCEN SAR Drafting
+## Minute 4: Incident Clustering & SAR Narrative Drafting
 
 ### What to Click
 - Click the link to **`INC-25610`** (`/incidents/INC-25610`).
 - Scroll to the **Compliance Assistant** panel.
-- Click **Draft SAR Narrative (FinCEN Format)**.
+- Click **Draft SAR Narrative (Generic Format)**.
 - Click **Inspect Evidence Pack JSON** to view the underlying verified data payload.
 
 ### What to Say
@@ -112,7 +112,7 @@
 >
 > *In `INC-25610`, the system grouped 12 member alerts across 12 interconnected accounts with a deduplicated flow of $99,677.77.*
 >
-> *In the Compliance Assistant panel, clicking 'Draft SAR Narrative' produces an official 5-part FinCEN narrative draft:*
+> *In the Compliance Assistant panel, clicking 'Draft SAR Narrative' produces a structured 5-part generic SAR narrative draft:*
 > *1. **Summary of Suspicious Activity** (Incident ID, date span, total amount).*
 > *2. **Subject & Entity Identification** (all participating accounts and institution IDs).*
 > *3. **Chronological Transaction Flow** (exact edge transactions).*

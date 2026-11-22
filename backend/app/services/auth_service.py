@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 import sqlite3
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Tuple
@@ -31,7 +32,32 @@ class AuthService:
         self.db_path = db_path if db_path is not None else os.getenv("PRISM_AUTH_DB_PATH", "data/auth.db")
         Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
         self._clock = clock if clock is not None else lambda: datetime.now(timezone.utc)
+        self._last_prune_time: float = 0.0
         self._init_db()
+        try:
+            self.prune_old_login_attempts(30)
+        except Exception:
+            pass
+
+    def prune_old_login_attempts(self, days: int = 30) -> int:
+        """Prunes login_attempts records older than specified days (default 30)."""
+        cutoff = (self._now() - timedelta(days=days)).isoformat()
+        with self._get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("DELETE FROM login_attempts WHERE timestamp < ?", (cutoff,))
+            pruned_count = cursor.rowcount
+            conn.commit()
+        return pruned_count
+
+    def prune_if_needed(self) -> None:
+        """Performs hourly cleanup of expired login attempts."""
+        now_ts = time.time()
+        if now_ts - self._last_prune_time >= 3600:
+            self._last_prune_time = now_ts
+            try:
+                self.prune_old_login_attempts(30)
+            except Exception:
+                pass
 
     def _now(self) -> datetime:
         return self._clock()
@@ -173,6 +199,7 @@ class AuthService:
         Returns (user_dict, error_message, http_status_code).
         Returns equalized timing and identical message for unknown/invalid credentials.
         """
+        self.prune_if_needed()
         username_clean = username.strip()
         now = self._now()
         fifteen_mins_ago = (now - timedelta(minutes=15)).isoformat()

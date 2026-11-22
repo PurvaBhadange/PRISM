@@ -5,6 +5,12 @@ import { useAuth } from '../context/AuthContext';
 import AssistantPanel from '../components/AssistantPanel';
 import { FORMAT_CURRENCY } from '../constants';
 
+const ALLOWED_ACTIONS = [
+  { value: 'escalate', label: 'Escalate', activeClass: 'bg-red-50 text-red-700 border-red-300 ring-1 ring-red-300' },
+  { value: 'dismiss', label: 'Dismiss', activeClass: 'bg-slate-100 text-slate-800 border-slate-300 ring-1 ring-slate-300' },
+  { value: 'needs-info', label: 'Needs Info', activeClass: 'bg-amber-50 text-amber-800 border-amber-300 ring-1 ring-amber-300' },
+];
+
 export default function IncidentDetailPage() {
   const { id } = useParams();
   const [incident, setIncident] = useState(null);
@@ -186,39 +192,20 @@ export default function IncidentDetailPage() {
                   Incident Action
                 </label>
                 <div className="grid grid-cols-3 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setAction('escalate')}
-                    className={`py-2 text-xs font-semibold rounded border transition-colors ${
-                      action === 'escalate'
-                        ? 'bg-red-50 text-red-700 border-red-300 ring-1 ring-red-300'
-                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                    }`}
-                  >
-                    Escalate
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAction('dismiss')}
-                    className={`py-2 text-xs font-semibold rounded border transition-colors ${
-                      action === 'dismiss'
-                        ? 'bg-slate-100 text-slate-800 border-slate-300 ring-1 ring-slate-300'
-                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                    }`}
-                  >
-                    Dismiss
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAction('re-evaluate')}
-                    className={`py-2 text-xs font-semibold rounded border transition-colors ${
-                      action === 're-evaluate'
-                        ? 'bg-amber-50 text-amber-800 border-amber-300 ring-1 ring-amber-300'
-                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                    }`}
-                  >
-                    Re-evaluate
-                  </button>
+                  {ALLOWED_ACTIONS.map((btn) => (
+                    <button
+                      key={btn.value}
+                      type="button"
+                      onClick={() => setAction(btn.value)}
+                      className={`py-2 text-xs font-semibold rounded border transition-colors ${
+                        action === btn.value
+                          ? btn.activeClass
+                          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                      }`}
+                    >
+                      {btn.label}
+                    </button>
+                  ))}
                 </div>
               </div>
 
@@ -238,7 +225,7 @@ export default function IncidentDetailPage() {
 
               {submitSuccess && (
                 <div className="p-2.5 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded text-xs font-mono">
-                  ✓ Incident disposition logged and chained to immutable audit log.
+                  ✓ Incident disposition logged and chained to tamper-evident audit log.
                 </div>
               )}
 

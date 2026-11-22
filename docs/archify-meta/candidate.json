@@ -6,7 +6,7 @@
     "output": ".archify/architecture-prism-system-20261122-031330/prism-architecture.html",
     "quality_profile": "showcase",
     "repository": {
-      "url": "https://github.com/local/PRISM.git",
+      "url": "https://github.com/PurvaBhadange/PRISM.git",
       "link_mode": "local-only",
       "revision": "1e17696c566bfcdea25e9641f6c1d545142d9d7f"
     }
@@ -101,7 +101,7 @@
       "id": "api",
       "type": "backend",
       "label": "FastAPI REST Server",
-      "sublabel": "16 Protected Routes :8000",
+      "sublabel": "29 Protected Routes :8000",
       "tag": "ASGI Engine",
       "pos": [320, 190],
       "size": [170, 64],
@@ -203,7 +203,7 @@
       "id": "xgb",
       "type": "backend",
       "label": "Operational ML Champion",
-      "sublabel": "30-Feature XGBoost Model",
+      "sublabel": "24-Feature XGBoost Model",
       "tag": "Seed 0 (F2=0.0094)",
       "pos": [320, 490],
       "size": [170, 64],
@@ -261,7 +261,7 @@
       "id": "conn-ui-mw",
       "from": "ui",
       "to": "mw",
-      "label": "HTTPS :8000",
+      "label": "HTTP :8000 (TLS via proxy)",
       "variant": "emphasis"
     },
     {
@@ -358,14 +358,14 @@
       "items": [
         "React 19 + Vite 8 SPA with Unslop design and role-based views (viewer, analyst, admin)",
         "Interactive topology visualizer rendering bounded directed ego subgraphs",
-        "Grounded Investigation Assistant panel for evidence-grounded FinCEN SAR drafting"
+        "Grounded Investigation Assistant panel for evidence-grounded suspicious activity report drafting"
       ]
     },
     {
       "dot": "emerald",
       "title": "Surveillance Core",
       "items": [
-        "FastAPI asynchronous REST engine serving 16 hardened surveillance endpoints",
+        "FastAPI asynchronous REST engine serving 29 protected surveillance endpoints (3 public)",
         "PRISMDataStore in-memory index loaded at startup for sub-millisecond query latency",
         "Pluggable GraphBackend supporting NetworkX in-memory and FalkorDB graph backends"
       ]
@@ -383,7 +383,7 @@
       "dot": "amber",
       "title": "Dual ML & GNN Architecture",
       "items": [
-        "Operational Champion: 30-feature XGBoost classifier with F2-calibrated optimal threshold (0.0094)",
+        "Operational Champion: 24-feature XGBoost classifier with F2-calibrated optimal threshold (0.0094)",
         "Experimental GNN Benchmark: Direction-preserving GraphSAGE and GAT models over dynamic transaction graphs",
         "Pre-registered fusion decision rule with validation-selected weights and paired bootstrap 95% CIs"
       ]

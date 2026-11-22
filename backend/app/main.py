@@ -87,17 +87,32 @@ app.include_router(router)
 
 # Optional Static Frontend Serving with SPA Fallback
 if os.getenv("PRISM_SERVE_FRONTEND", "0").strip() == "1":
-    dist_dir = Path(__file__).resolve().parent.parent.parent / "frontend/dist"
+    dist_dir = (Path(__file__).resolve().parent.parent.parent / "frontend/dist").resolve()
     if dist_dir.exists():
         from fastapi.staticfiles import StaticFiles
         app.mount("/assets", StaticFiles(directory=str(dist_dir / "assets")), name="assets")
 
         @app.get("/{full_path:path}")
         async def serve_spa(full_path: str):
-            target = dist_dir / full_path
+            if ".." in full_path or full_path.startswith("/") or "\\" in full_path or "%2e" in full_path.lower():
+                raise HTTPException(status_code=403, detail="Access denied")
+
+            base = dist_dir.resolve()
+            try:
+                target = (dist_dir / full_path).resolve()
+            except Exception:
+                raise HTTPException(status_code=403, detail="Access denied")
+
+            if not target.is_relative_to(base):
+                raise HTTPException(status_code=403, detail="Access denied")
+
             if target.is_file():
                 return FileResponse(target)
-            return FileResponse(dist_dir / "index.html")
+
+            if target.suffix:
+                raise HTTPException(status_code=404, detail="File not found")
+
+            return FileResponse(base / "index.html")
 
 
 if __name__ == "__main__":

@@ -298,7 +298,7 @@ The following core corrections have been applied to the PRISM development plan:
 
 ### Decision D-015: Mandatory UI Governance via Unslop Skill
 - **Status:** **APPROVED & LOCKED AS PERMANENT REQUIREMENT**
-- **Decision:** Adopt the Unslop skill (`C:\Users\purva\.gemini\config\skills\unslop\SKILL.md`) for the entire PRISM application UI across all screens (Shell, Dashboard, Alerts, Investigation Workspace, Incidents, Graph Visualizer, Entities, Analytics, Settings, and Error/Empty states).
+- **Decision:** Adopt the Unslop skill (`skills/unslop/SKILL.md`) for the entire PRISM application UI across all screens (Shell, Dashboard, Alerts, Investigation Workspace, Incidents, Graph Visualizer, Entities, Analytics, Settings, and Error/Empty states).
 - **Enforcement Rules:**
   - No frontend modifications or generation will take place prior to the formal frontend phase (Phase 7).
   - Every screen must undergo: (1) Slop audit against `references/signs.md`, (2) Propose 5-line visual direction, (3) Wait for explicit user confirmation, (4) Apply the 9 design passes in strict order (spacing, color, icons, copy, type, layout, details, visuals, motion), (5) Verify against the craft checklist.
@@ -549,11 +549,11 @@ Key upcoming decisions:
 - **Operational Model**: `prism_xgb_notype_seed0.pkl` (24 features, optimal threshold = `0.009403`).
 - **Reason**: Trained and scored strictly on deployment-valid features with zero entity-type look-ahead leakage. The legacy champion stays frozen as a historical reference.
 - **Provenance-First Decision**: Recorded transparently that legacy-on-clean-features scored slightly higher (Val AUPRC 0.3306 vs 0.3242; Test 0.3534 vs 0.3473); the choice is based on provenance integrity, not metrics gaming.
-- **Specification**: Written to [`data/models/OPERATIONAL_MODEL.json`](file:///c:/Users/purva/OneDrive/Desktop/PROJECTS/PRISM/PRISM/data/models/OPERATIONAL_MODEL.json) (SHA-256: `e48473fa5ca0e666a0fbe7381192b488f9da6d0305a7ff5be8ac39c8771ec9b4`).
+- **Specification**: Written to `data/models/OPERATIONAL_MODEL.json` (SHA-256: `e48473fa5ca0e666a0fbe7381192b488f9da6d0305a7ff5be8ac39c8771ec9b4`).
 
 #### 4. Parameterization of `runner.py` & Phase 3 Regeneration
 - Parameterized `run_prism_pipeline(..., model_path=None, feature_columns=None, output_dir=...)`.
-- Regenerated Phase 3 outputs into [`data/processed/pipeline_outputs_v2/`](file:///c:/Users/purva/OneDrive/Desktop/PROJECTS/PRISM/PRISM/data/processed/pipeline_outputs_v2/) (legacy `pipeline_outputs/` untouched):
+- Regenerated Phase 3 outputs into `data/processed/pipeline_outputs_v2/` (legacy `pipeline_outputs/` untouched):
   - **Total Alerts**: `39,036` (Legacy: `37,627`, difference: `+1,409`)
   - **Tier 1 (ML + Rule)**: `1,050` (Legacy: `1,056`, difference: `-6`)
   - **Tier 2 (ML Only)**: `37,956` (Legacy: `36,542`, difference: `+1,414`)

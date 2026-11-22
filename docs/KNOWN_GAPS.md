@@ -9,7 +9,7 @@
 - **CSRF Protection**: State-mutating requests (POST, PUT, DELETE, PATCH) require an in-memory CSRF token transmitted via the `X-CSRF-Token` header. The token is issued upon successful authentication and held strictly in client memory, preventing cross-site request forgery without persisting tokens in client-accessible cookies.
 
 ## 3. Audit Ledgers & Verification Scope
-- **Dual Ledgers**: Compliance decisions (`escalate`, `dismiss`, `re-evaluate`) and administrative user events are recorded in the primary `decisions` table with HMAC-SHA256 hash chaining. Grounded investigation assistant events and SAR draft verifications are recorded in a separate `assistant_audit` ledger table with its own independent HMAC-SHA256 hash chain (`head_hash` / `prev_hash`).
+- **Dual Ledgers**: Compliance decisions (`escalate`, `dismiss`, `needs-info`) and administrative user events are recorded in the primary `decisions` table with HMAC-SHA256 hash chaining. Grounded investigation assistant events and SAR draft verifications are recorded in a separate `assistant_audit` ledger table with its own independent HMAC-SHA256 hash chain (`head_hash` / `prev_hash`).
 - **Verification Endpoint Scope**: The `/api/audit/verify` endpoint comprehensively traverses and cryptographically validates both chains (`decisions` and `assistant_audit`) from their respective genesis records to current head hashes, confirming total record counts and independent ledger validity (`is_valid`, `decisions_valid`, `assistant_valid`).
 
 ## 4. Runtime Python Environment Differences

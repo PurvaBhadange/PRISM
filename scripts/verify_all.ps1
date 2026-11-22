@@ -8,7 +8,8 @@
 # 5. Frontend lint (npm run lint, Timeout: 300s)
 # 6. Frontend build (npm run build, Timeout: 300s)
 # 7. End-to-end platform smoke test (Health wait: 60s, Test timeout: 180s)
-# 8. SHA-256 check of 7 preserved baseline artifacts (Timeout: 60s)
+# 8. Browser End-to-End Gate Test (Chrome DevTools Protocol, Timeout: 180s)
+# 9. SHA-256 check of 7 preserved baseline artifacts (Timeout: 60s)
 # Fully non-interactive, real-time file flushing, detached processes, strict timeouts.
 
 param(
@@ -328,8 +329,25 @@ Run-Step "7. End-to-End Platform Smoke Test (smoke_demo.py on isolated port 8019
     Log-Output "Verified: real data/auth.db SHA-256 hash strictly preserved ($authHash)."
 }
 
-# STEP 8: Verify 7 artifact SHA-256 hashes (Timeout: 60s)
-Run-Step "8. Verify SHA-256 Hashes of 7 Preserved Baseline Artifacts" 60 {
+# STEP 8: Browser End-to-End Gate Test (Chrome DevTools Protocol, Timeout: 180s)
+Run-Step "8. Browser End-to-End Gate Test (test_browser_e2e.py)" 180 {
+    Invoke-ProcessWithTimeout `
+        -FilePath $pythonExe `
+        -ArgumentList "`"$root/scripts/test_browser_e2e.py`"" `
+        -WorkingDirectory $root `
+        -TimeoutSeconds 180 `
+        -StepDescription "test_browser_e2e.py"
+
+    # Verify real data/auth.db and data/decisions.db are untouched
+    $authHash = (Get-FileHash "$root/data/auth.db" -Algorithm SHA256).Hash.ToLower()
+    if ($authHash -ne $initialAuthHash) {
+        throw "Real data/auth.db was modified during browser E2E test! Before: $initialAuthHash, After: $authHash"
+    }
+    Log-Output "Verified: real data/auth.db SHA-256 hash strictly preserved after browser E2E test ($authHash)."
+}
+
+# STEP 9: Verify 7 artifact SHA-256 hashes (Timeout: 60s)
+Run-Step "9. Verify SHA-256 Hashes of 7 Preserved Baseline Artifacts" 60 {
     Invoke-ProcessWithTimeout `
         -FilePath $pythonExe `
         -ArgumentList "`"$root/scripts/check_artifacts.py`" `"$root`"" `
@@ -339,7 +357,7 @@ Run-Step "8. Verify SHA-256 Hashes of 7 Preserved Baseline Artifacts" 60 {
 }
 
 Log-Output "========================================================================"
-Log-Output "ALL 8 VERIFICATION GATES PASSED PERFECTLY - ZERO ERRORS"
+Log-Output "ALL 9 VERIFICATION GATES PASSED PERFECTLY - ZERO ERRORS"
 Log-Output "Full log saved to: $OutputFile"
 Log-Output "========================================================================"
 

@@ -96,13 +96,15 @@ found 0 vulnerabilities
 
 1. **Local Mode HTTP (No TLS)**:  
    Local and demonstration deployments bind over unencrypted HTTP (`http://127.0.0.1:8000`). Production deployments must be placed behind a reverse proxy (e.g., NGINX, Cloudflare, AWS ALB, Envoy) terminating TLS 1.3 with automated certificate renewal.
-2. **Single-Node SQLite Persistence**:  
-   Authentication credentials (`auth.db`) and decision logs (`decisions.db`) are stored in single-node SQLite databases using WAL mode. While suitable for high single-node throughput (100% success at 20 concurrent threads), multi-node horizontal scaling requires migrating state to an enterprise relational store (PostgreSQL / Google Cloud Spanner).
-3. **No Multi-Factor Authentication (MFA) / SSO**:  
+2. **Reverse Proxy & Client IP Lockout Caveat**:  
+   Authentication lockout (5 failed attempts per 15 minutes) is tracked per client IP (`request.client.host`). In production deployments behind a reverse proxy, load balancer, or API gateway, `request.client.host` reflects the upstream proxy IP unless trusted-proxy headers are handled. Operators must configure trusted-proxy middleware (`ProxyHeadersMiddleware` or inspecting validated `X-Forwarded-For` from known proxy CIDRs); otherwise, multiple failed login attempts could trigger a 15-minute IP lockout on the shared proxy IP, denying access to legitimate analysts.
+3. **Audit Ledger Tail-Truncation Caveat & External Anchoring**:  
+   Internal HMAC-SHA256 chaining across both `decisions` and `assistant_audit` ledgers guarantees cryptographic detection if an adversary alters, injects, or reorders records within the stored sequence starting from genesis. However, internal verification alone cannot detect deletion of the most recent $k$ records (tail truncation) if an attacker rolls back the database file to an earlier internally-consistent state. To ensure full non-repudiation, production deployments must anchor the head hash (`head_hash`) externally—such as by streaming audit records to write-once-read-many (WORM) storage, a signed external ledger, or an append-only enterprise SIEM system (Splunk / Google Cloud Logging).
+4. **Single-Node SQLite Persistence**:  
+   Authentication credentials (`auth.db`) and decision logs (`decisions.db`) are stored in single-node SQLite databases using WAL mode. While suitable for high single-node throughput, multi-node horizontal scaling requires migrating state to an enterprise relational store (PostgreSQL / Google Cloud Spanner).
+5. **No Multi-Factor Authentication (MFA) / SSO**:  
    PRISM currently supports local username/password authentication with Argon2id. Enterprise single sign-on (SAML 2.0 / OIDC) and hardware-backed MFA are deferred capabilities.
-4. **In-Memory Rate Limiting**:  
-   Rate limiting buckets are maintained in process memory. Restarting the backend process resets client rate limits. Multi-worker or distributed deployments should configure a shared Redis token bucket.
-5. **Audit Tail Truncation Caveat**:  
-   HMAC-SHA256 chaining guarantees detection if an attacker alters, injects, or reorders records within the ledger. However, an attacker with full filesystem access could potentially truncate the tail of the SQLite file back to an earlier valid state. Production deployments must stream audit records to write-once-read-many (WORM) storage or append-only SIEM systems (Splunk / Google Cloud Logging).
-6. **LLM Evidence Pack Third-Party Disclosure**:  
+6. **In-Memory Rate Limiting**:  
+   Rate limiting buckets are maintained in process memory with LRU eviction and periodic cleanup. Restarting the backend process resets client rate limits. Multi-worker or distributed deployments should configure a shared Redis token bucket.
+7. **LLM Evidence Pack Third-Party Disclosure**:  
    When `GEMINI_API_KEY` is provided, PRISM transmits structured transaction evidence packs to the Google Gemini API over TLS. Although evidence packs contain anonymized account IDs and synthesized transaction metadata from the benchmark dataset, compliance officers must review data residency policies before enabling LLM inference on proprietary customer data.

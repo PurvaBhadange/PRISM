@@ -3,7 +3,7 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path("c:/Users/purva/OneDrive/Desktop/PROJECTS/PRISM/PRISM")
+ROOT = Path(__file__).resolve().parent.parent
 tracked = subprocess.check_output(['git', 'ls-files'], cwd=ROOT).decode().splitlines()
 
 suspicious_patterns = [

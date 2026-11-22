@@ -37,8 +37,8 @@ export default function AssistantPanel({ type = 'alert', id }) {
   };
 
   const handleMarkReviewed = async () => {
-    if (!response || !response.grounding_audit) return;
-    const sha = response.grounding_audit.evidence_pack_sha256;
+    if (!response || !response.draft_sha256) return;
+    const sha = response.draft_sha256;
     try {
       let res;
       if (type === 'alert') {
@@ -130,7 +130,7 @@ export default function AssistantPanel({ type = 'alert', id }) {
           <div className="p-3 bg-slate-50 border border-slate-200 rounded text-xs space-y-1">
             <div className="flex flex-wrap items-center justify-between gap-1 text-2xs text-slate-500 font-mono">
               <span>Source Engine: <strong>{response.engine || 'PRISM Grounded Engine'}</strong></span>
-              <span>SHA-256: <code className="text-slate-700 select-all">{response.grounding_audit?.evidence_pack_sha256?.substring(0, 16)}...</code></span>
+              <span>SHA-256: <code className="text-slate-700 select-all">{(response.draft_sha256 || '').substring(0, 16)}...</code></span>
               <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">
                 ✓ Non-Guilt Verified
               </span>
@@ -139,7 +139,7 @@ export default function AssistantPanel({ type = 'alert', id }) {
 
           {/* Narrative Content */}
           <div className="p-4 bg-white border border-slate-200 rounded text-xs leading-relaxed font-sans whitespace-pre-wrap text-slate-800">
-            {type === 'alert' ? response.explanation : response.sar_draft}
+            {type === 'alert' ? response.explanation : (response.sar_narrative || response.sar_draft)}
           </div>
 
           {/* SAR Citations / Sections if Incident */}
