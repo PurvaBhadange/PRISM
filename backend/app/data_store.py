@@ -6,13 +6,11 @@ once at application startup to provide sub-millisecond query latency.
 
 from __future__ import annotations
 
-import gc
 import json
 import logging
 import os
-from collections.abc import Mapping
 from pathlib import Path
-from typing import Any, Dict, Iterator, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 import networkx as nx
 import numpy as np
@@ -23,43 +21,6 @@ from ml.preprocessing.splitter import chronological_split
 from backend.app.services.decision_service import DecisionService
 
 logger = logging.getLogger("PRISM.DataStore")
-
-
-class _LazyAccountStatsMapping(Mapping):
-    """Read-only mapping that computes account stats on demand from the NetworkX graph."""
-
-    def __init__(self, store_ref: "PRISMDataStore") -> None:
-        self._store = store_ref
-
-    def __getitem__(self, account_id: str) -> Dict[str, Any]:
-        g = self._store.graph
-        if account_id not in g:
-            raise KeyError(account_id)
-        tot_sent = float(sum(d.get("total_amount", 0.0) for _, _, d in g.out_edges(account_id, data=True)))
-        tot_recv = float(sum(d.get("total_amount", 0.0) for _, _, d in g.in_edges(account_id, data=True)))
-        out_txns = int(sum(d.get("transaction_count", 0) for _, _, d in g.out_edges(account_id, data=True)))
-        in_txns = int(sum(d.get("transaction_count", 0) for _, _, d in g.in_edges(account_id, data=True)))
-        return {
-            "account_id": account_id,
-            "in_degree": int(g.in_degree(account_id)),
-            "out_degree": int(g.out_degree(account_id)),
-            "total_sent_usd": tot_sent,
-            "total_received_usd": tot_recv,
-            "net_flow_usd": tot_recv - tot_sent,
-            "transaction_count": out_txns + in_txns,
-            "associated_alert_ids": self._store.account_to_alerts.get(account_id, []),
-            "associated_incident_ids": self._store.account_to_incidents.get(account_id, []),
-            "is_flagged": account_id in self._store.account_to_alerts,
-        }
-
-    def __iter__(self) -> Iterator[str]:
-        return iter(self._store.graph.nodes())
-
-    def __len__(self) -> int:
-        return self._store.graph.number_of_nodes()
-
-    def __contains__(self, account_id: object) -> bool:
-        return account_id in self._store.graph
 
 
 class PRISMDataStore:
@@ -91,7 +52,7 @@ class PRISMDataStore:
         self.account_to_alerts: Dict[str, List[str]] = {}
         self.account_to_incidents: Dict[str, List[str]] = {}
         self.alert_to_incident: Dict[str, str] = {}
-        self.account_stats: Mapping[str, Dict[str, Any]] = _LazyAccountStatsMapping(self)
+        self.account_stats: Dict[str, Dict[str, Any]] = {}
 
         # Deduplicated distinct alerted volumes and partition totals
         self.distinct_alerted_txn_ids: Set[str] = set()
@@ -173,15 +134,10 @@ class PRISMDataStore:
             logger.info(f"Loading and indexing transactions from {self.transactions_path}...")
             df_raw = pd.read_parquet(self.transactions_path)
             self.df_clean = clean_and_sort_transactions(df_raw, sort_chronological=True, apply_fx=True)
-            del df_raw
-            gc.collect()
+            grouped = self._build_networkx_graph()
+            self._precompute_account_stats(grouped)
             self._enrich_alerts_with_partition_and_recurrence()
             self._enrich_incidents_and_compute_distinct_flow()
-            gc.collect()
-            grouped = self._build_networkx_graph()
-            del grouped
-            gc.collect()
-            self._precompute_account_stats(pd.DataFrame())
             from backend.app.services.graph_backend import FalkorDBGraphBackend, NetworkXGraphBackend
             if self.active_graph_backend == "falkordb":
                 self.graph_backend = FalkorDBGraphBackend()
@@ -194,7 +150,6 @@ class PRISMDataStore:
             logger.info(f"Loaded {len(self.df_clean):,} cleaned transactions and initialized {self.active_graph_backend} graph backend.")
 
         self.is_loaded = True
-        gc.collect()
         logger.info("PRISMDataStore initialization complete.")
 
     def _enrich_alerts_with_partition_and_recurrence(self) -> None:
@@ -254,8 +209,6 @@ class PRISMDataStore:
             "val": float(val_df[amt_col].sum()),
             "test": float(test_df[amt_col].sum()),
         }
-        del train_df, val_df, test_df
-        gc.collect()
         total_v["oos"] = total_v["val"] + total_v["test"]
         total_v["total"] = total_v["train"] + total_v["oos"]
         self.total_volume_by_partition = {k: round(v, 2) for k, v in total_v.items()}
@@ -402,8 +355,47 @@ class PRISMDataStore:
         return grouped
 
     def _precompute_account_stats(self, grouped: pd.DataFrame) -> None:
-        """Retained for compatibility; account stats are served lazily from the graph."""
-        self.account_stats = _LazyAccountStatsMapping(self)
+        """Precompute degrees and total in/out volume for all entities."""
+        amt_col = "amount_usd" if "amount_usd" in self.df_clean.columns else "amount"
+
+        sent_df = self.df_clean.groupby("sender_id").agg(
+            total_sent=(amt_col, "sum"),
+            out_txns=("transaction_id", "count"),
+        )
+        recv_df = self.df_clean.groupby("receiver_id").agg(
+            total_recv=(amt_col, "sum"),
+            in_txns=("transaction_id", "count"),
+        )
+
+        out_deg_dict = grouped["sender_id"].value_counts().to_dict()
+        in_deg_dict = grouped["receiver_id"].value_counts().to_dict()
+
+        all_accounts = set(self.df_clean["sender_id"]).union(set(self.df_clean["receiver_id"]))
+        sent_dict = sent_df.to_dict(orient="index")
+        recv_dict = recv_df.to_dict(orient="index")
+
+        for acct in all_accounts:
+            s_info = sent_dict.get(acct)
+            r_info = recv_dict.get(acct)
+
+            tot_sent = float(s_info["total_sent"]) if s_info else 0.0
+            tot_recv = float(r_info["total_recv"]) if r_info else 0.0
+            out_deg = int(out_deg_dict.get(acct, 0))
+            in_deg = int(in_deg_dict.get(acct, 0))
+            n_txns = (int(s_info["out_txns"]) if s_info else 0) + (int(r_info["in_txns"]) if r_info else 0)
+
+            self.account_stats[acct] = {
+                "account_id": acct,
+                "in_degree": in_deg,
+                "out_degree": out_deg,
+                "total_sent_usd": tot_sent,
+                "total_received_usd": tot_recv,
+                "net_flow_usd": tot_recv - tot_sent,
+                "transaction_count": n_txns,
+                "associated_alert_ids": self.account_to_alerts.get(acct, []),
+                "associated_incident_ids": self.account_to_incidents.get(acct, []),
+                "is_flagged": len(self.account_to_alerts.get(acct, [])) > 0,
+            }
 
     def get_ego_graph(
         self,
