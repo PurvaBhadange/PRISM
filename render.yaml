@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: prism-backend
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: PRISM_ENV
+        value: production
+      - key: PRISM_COOKIE_SECURE
+        value: "1"
+      - key: PRISM_GRAPH_BACKEND
+        value: networkx
+      - key: PRISM_SECRET_KEY
+        generateValue: true
+      - key: PRISM_DB_PATH
+        value: /app/data/decisions.db
+      - key: PRISM_AUTH_DB_PATH
+        value: /app/data/auth.db
+      - key: PRISM_RUNTIME_DATA_URL
+        sync: false
+      - key: PRISM_BOOTSTRAP_ADMIN_USER
+        sync: false
+      - key: PRISM_BOOTSTRAP_ADMIN_PASSWORD
+        sync: false

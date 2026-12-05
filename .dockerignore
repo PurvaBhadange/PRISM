@@ -1,0 +1,33 @@
+# Exclude non-runtime files from Docker build context
+.git/
+.github/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Frontend (deployed separately on Vercel)
+frontend/
+
+# Non-runtime docs, tests, experiments, and reference materials
+docs/
+tests/
+experiments/
+reference/
+
+# Data & secrets (fetched at runtime via PRISM_RUNTIME_DATA_URL if configured)
+data/
+*.db
+*.pt
+*.pkl
+*.parquet
+*.csv
+*.joblib
+*.zip
+*.tar.gz
+.env
+.env.local
+.secret
+*.key
+*.pem

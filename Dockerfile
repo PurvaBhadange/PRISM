@@ -22,15 +22,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY requirements-runtime.txt .
 RUN pip install --no-cache-dir -r requirements-runtime.txt
 
-# Copy application source and data assets
+# Copy application source
 COPY backend/ ./backend/
 COPY ml/ ./ml/
-COPY data/models/ ./data/models/
-COPY data/processed/ ./data/processed/
-COPY docs/ ./docs/
+COPY scripts/ ./scripts/
 
-# Create runtime directories for SQLite databases
-RUN mkdir -p /app/data && chmod 700 /app/data
+# Create runtime directories for data, models, and SQLite databases
+RUN mkdir -p /app/data/models /app/data/processed && \
+    chmod 700 /app/data && \
+    chmod +x /app/scripts/docker_entrypoint.sh
 
 # Non-root unprivileged container user
 RUN useradd -u 1000 -m -s /bin/bash prismuser && \
@@ -39,7 +39,7 @@ USER prismuser
 
 EXPOSE 8000
 
-HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3 \
-    CMD curl -f http://localhost:8000/health || exit 1
+HEALTHCHECK --interval=15s --timeout=5s --start-period=60s --retries=3 \
+    CMD sh -c 'curl -f http://localhost:${PORT:-8000}/health || exit 1'
 
-CMD ["uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]
+CMD ["/app/scripts/docker_entrypoint.sh"]
